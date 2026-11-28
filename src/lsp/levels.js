@@ -151,7 +151,8 @@
   /**
    * A view's name as seen from the view above it: without the lead-in both names share
    * up to a separator, as the mark on a closed box names it. Seen from `Physical view —
-   * Survey Drone`, `Physical view — Drone` is `Drone`.
+   * Survey Drone`, `Physical view — Drone` is `Drone`, and so it is seen from `Physical
+   * view`, a name that is the lead-in itself.
    * @param {string} here
    * @param {string} there
    */
@@ -160,7 +161,8 @@
     for (const separator of ['—', '–', ' - ', ':']) {
       for (let at = there.indexOf(separator); at >= 0; at = there.indexOf(separator, at + 1)) {
         const after = at + separator.length;
-        if (after > end && here.startsWith(there.slice(0, after))) end = after;
+        const shared = here.startsWith(there.slice(0, after)) || here.trim() === there.slice(0, at).trim();
+        if (after > end && shared) end = after;
       }
     }
     const rest = end < 0 ? '' : there.slice(end).trimStart();

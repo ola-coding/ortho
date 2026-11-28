@@ -28,8 +28,9 @@ It is made for models that AI agents write and people review.
   in the preview* (Ctrl-., or Cmd-. on a Mac) turns the page to that view.
 - **Level by level.** A box that a view of its own shows one level down, such
   as a drone in a physical view of its own, carries a small mark of two linked
-  boxes in its bottom-right corner. On the physical view it is drawn closed,
-  its parts listed and its view named beside the mark. Double-click the box and
+  boxes in its bottom-right corner. On the physical and logical views it is
+  drawn closed, naming its view beside the mark; a closed part lists its
+  parts. Double-click the box and
   the same tab shows that level; the path above the diagram leads back up.
 - **Problems as you type,** in every file of the model, not only the one
   open: a name that does not resolve, a syntax error, or two views that

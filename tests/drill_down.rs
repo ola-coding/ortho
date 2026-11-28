@@ -2,10 +2,10 @@
 //! one level down that shows what it holds.
 use ortho::diagrams::deployment::extract_deployment_graph;
 use ortho::diagrams::implementation::extract_implementation_graph;
-use ortho::diagrams::logical::extract_logical_graph;
+use ortho::diagrams::logical::{extract_folded_logical_graph, extract_logical_graph};
 use ortho::diagrams::physical::{extract_folded_physical_graph, extract_physical_graph};
 use ortho::diagrams::use_case::extract_use_case_graph;
-use ortho::model::graph::GraphNode;
+use ortho::model::graph::{EdgeKind, GraphNode};
 use ortho::model::views::{
     DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, name_seen_from, view_heading,
 };
@@ -292,6 +292,8 @@ fn names_the_view_a_box_opens_without_the_lead_in_both_names_share() {
     assert_eq!(name_seen_from(here, "Physical view — Ground station"), "Ground station");
     // The lead-in ends at a separator, so what follows it is kept whole.
     assert_eq!(name_seen_from("Physical view — Drone", "Physical view — Drone propulsion"), "Drone propulsion");
+    // A name that is the lead-in itself shares it.
+    assert_eq!(name_seen_from("Logical view", "Logical view — Prepare water"), "Prepare water");
     assert_eq!(name_seen_from("Fysisk vy: Drönare", "Fysisk vy: Radio"), "Radio");
     assert_eq!(name_seen_from("Hardware - Drone", "Hardware - Radio"), "Radio");
     // A hyphen inside a word separates nothing.
@@ -299,4 +301,62 @@ fn names_the_view_a_box_opens_without_the_lead_in_both_names_share() {
     // Nothing shared, or nothing after it, and the name is kept whole.
     assert_eq!(name_seen_from("Drone hardware", "Physical view — Radio"), "Physical view — Radio");
     assert_eq!(name_seen_from("Physical view: Drone", "Physical view:"), "Physical view:");
+}
+
+/// A tree with a view for one branch, and a refinement from a function in that branch
+/// to the use case the view above draws.
+const BRANCHED: &str = "
+    package SystemUseCases {
+        use case def Brew;
+    }
+    package Functions {
+        private import ModelingMetadata::*;
+        action def MakeBeverage {
+            action prepareWater {
+                action pumpWater;
+                action heatWater;
+            }
+            action brew;
+        }
+        #refinement dependency MakeBeverage::prepareWater::heatWater to SystemUseCases::Brew;
+        view 'Logical view' : GeneralView { expose MakeBeverage; expose SystemUseCases::Brew; }
+        view 'Logical view — Prepare water' : GeneralView { expose MakeBeverage::prepareWater; }
+    }
+";
+
+#[test]
+fn draws_a_branch_with_a_view_of_its_own_closed_with_its_functions_listed() {
+    let workspace = parse_ok(BRANCHED);
+    let ast = &workspace.ast;
+    let levels = Levels::new(ast, &all_views(&workspace));
+    let upper = view(&workspace, "Logical view");
+    let exposed = exposed_elements(ast, upper);
+    let graph = extract_folded_logical_graph(ast, &exposed, &workspace.packages(), &levels.exposed_elsewhere(upper));
+    assert_eq!(names(graph.nodes.iter()), ["MakeBeverage", "prepareWater", "brew", "Brew"]);
+    // Closed, the branch is its box alone, as other tools draw a function whose
+    // decomposition is elsewhere: the functions under it are not listed.
+    assert!(graph.nodes[1].compartments.is_empty());
+    let edges: Vec<(EdgeKind, &str, &str)> =
+        graph.edges.iter().map(|e| (e.kind, e.source_id.as_str(), e.target_id.as_str())).collect();
+    // The branch is drawn one level down; the refinement from inside it starts at
+    // the closed function.
+    assert_eq!(
+        edges,
+        [
+            (EdgeKind::Decomposition, "Functions::MakeBeverage", "Functions::MakeBeverage::prepareWater"),
+            (EdgeKind::Decomposition, "Functions::MakeBeverage", "Functions::MakeBeverage::brew"),
+            (EdgeKind::Dependency, "Functions::MakeBeverage::prepareWater", "SystemUseCases::Brew"),
+        ]
+    );
+    // The view of the branch draws it in full, and the closed box names it.
+    let views = rendered(&workspace);
+    let svg = |file: &str| &views.iter().find(|(written, _)| written == file).unwrap().1;
+    assert!(svg("logical-view.svg").contains(">Prepare water</text>"));
+    assert!(svg("logical-view-prepare-water.svg").contains(">heatWater</text>"));
+    // `::**` asks for every level: the branch is drawn open, and still marked.
+    let open = parse_ok(&BRANCHED.replace("expose MakeBeverage;", "expose MakeBeverage::**;"));
+    let views = rendered(&open);
+    let all = &views.iter().find(|(written, _)| written == "logical-view.svg").unwrap().1;
+    assert_eq!(all.matches("<g data-file=").count(), 6, "every function, and the use case");
+    assert!(all.contains("<a href=\"logical-view-prepare-water.svg\">"));
 }

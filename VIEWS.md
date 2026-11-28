@@ -90,6 +90,10 @@ A use case the view exposes stands above its tree, with a dashed arrow up to
 it. The lowest level of a branch is listed vertically, so a broad tree keeps a
 page's proportions.
 
+A branch that a logical view of its own draws, one level down, is drawn closed:
+its box alone, the functions under it left to that view, which it names beside
+the mark. A refinement from a function inside it starts at that box. A view that exposes `Tree::**` draws every level open.
+
 ## Implementation view
 
 The static structure of the software: modules, and the dependencies between

@@ -95,6 +95,7 @@ test('names a view without the lead-in it shares with the view above, as ortho d
   const here = 'Physical view — Survey Drone';
   assert.equal(levels.nameSeenFrom(here, 'Physical view — Drone'), 'Drone');
   assert.equal(levels.nameSeenFrom('Physical view — Drone', 'Physical view — Drone propulsion'), 'Drone propulsion');
+  assert.equal(levels.nameSeenFrom('Logical view', 'Logical view — Prepare water'), 'Prepare water');
   assert.equal(levels.nameSeenFrom('Fysisk vy: Drönare', 'Fysisk vy: Radio'), 'Radio');
   assert.equal(levels.nameSeenFrom('Hardware - Drone', 'Hardware - Radio'), 'Radio');
   assert.equal(levels.nameSeenFrom('Wi-Fi router', 'Wi-Fi antenna'), 'Wi-Fi antenna');

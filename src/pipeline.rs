@@ -1,7 +1,7 @@
 //! A view, from what it exposes to its SVG, or for a table of requirements its Markdown.
 use crate::diagrams::deployment::extract_deployment_graph;
 use crate::diagrams::implementation::extract_implementation_graph;
-use crate::diagrams::logical::extract_logical_graph;
+use crate::diagrams::logical::extract_folded_logical_graph;
 use crate::diagrams::physical::extract_folded_physical_graph;
 use crate::diagrams::requirements::{documentation, extract_requirements, has_derivation, has_verification_case};
 use crate::diagrams::sequence::extract_sequence_model;
@@ -51,13 +51,11 @@ fn render_diagram(
     let ast = &workspace.ast;
     let exposed = &exposed_elements(ast, view);
     let levels = Levels::new(ast, &model_views(workspace));
-    // A part with a view of its own is drawn closed on the physical view, unless the
-    // view asks for every level.
-    let folded = if kind == DiagramKind::Physical && !exposes_every_level(ast, view) {
-        levels.exposed_elsewhere(view)
-    } else {
-        HashSet::new()
-    };
+    // A part or a branch of functions with a view of its own is drawn closed on the
+    // physical or the logical view, unless the view asks for every level.
+    let folding = matches!(kind, DiagramKind::Physical | DiagramKind::Logical);
+    let folded =
+        if folding && !exposes_every_level(ast, view) { levels.exposed_elsewhere(view) } else { HashSet::new() };
     let (mut graph, layout) = match kind {
         DiagramKind::Requirements => return Err("A table of requirements is no diagram.".to_string()),
         DiagramKind::Process => {
@@ -71,7 +69,9 @@ fn render_diagram(
             });
         }
         DiagramKind::UseCase => (extract_use_case_graph(ast, exposed), Layout::UseCases),
-        DiagramKind::Logical => (extract_logical_graph(ast, exposed, &workspace.packages()), Layout::Tree),
+        DiagramKind::Logical => {
+            (extract_folded_logical_graph(ast, exposed, &workspace.packages(), &folded), Layout::Tree)
+        }
         DiagramKind::Implementation => (
             extract_implementation_graph(ast, exposed),
             Layout::Elk(LayoutOptions { grid_leaves: true, ..LayoutOptions::default() }),

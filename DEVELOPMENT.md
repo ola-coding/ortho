@@ -177,7 +177,10 @@ parsed but not yet read.
   (`extract_folded_physical_graph`): its parts listed, an end inside it that a
   line from outside reaches moved to its border, at a port named by the path,
   `radio.rf`, and the view's name beside the mark (`name_seen_from`), the box
-  widened for it (`mark_width`). A view exposing with `::**` draws every level.
+  widened for it (`mark_width`). On the logical view, such a branch is its box
+  alone (`extract_folded_logical_graph`), a `#refinement` from inside it moved
+  to it. A view exposing with `::**` draws
+  every level.
 - **Drawn for landscape A4** (`src/render/page.rs`): `ortho render` warns of a
   view whose 12 px names would print below 6 pt on A4 inside 10 mm margins,
   which allows about 1570 × 1077 px.
@@ -536,9 +539,19 @@ Open, in priority order:
     gets a choice of them. Each tab keeps its own place, since levels do not
     line up across kinds. With an older ortho, whose SVGs name no kind, a view
     keeps a tab of its own.
-  - [ ] **Fold on the logical view:** a branch with a view of its own,
-    `expose MakeBeverage::prepareWater;`, is one box with the mark, without
-    its sub-tree.
+  - [x] **Fold on the logical view** (`extract_folded_logical_graph`): a
+    branch another logical view exposes, `expose MakeBeverage::prepareWater;`,
+    is one box with the mark, without its sub-tree, naming its view beside the
+    mark. It lists nothing: tried with an *actions* compartment, as a closed
+    part lists its parts, the box was awkward and spared little, since the
+    tree already sets a branch's lowest level out as a column; other tools
+    draw such a function as its box alone, with the rake (Cameo), in italics
+    (Capella) or by its number (FFBD) (decided with Ola on 2026-11-28). A
+    `#refinement` from a function inside it starts at the closed box. The
+    survey drone's tree, its guidance branch closed, is 330 px tall instead of
+    480. A view named as the lead-in
+    itself shares it too: seen from `Logical view`, `Logical view — Prepare
+    water` is `Prepare water`.
   - [ ] **Fold on the implementation and deployment views:** a package with a
     view of its own is a closed package box listing its modules, its imports
     kept; a device with one lists what it holds. Since the levels stay within

@@ -164,8 +164,8 @@ breakdown, the way MBSE practice divides a model. More views, each about one
 thing, read better than one crowded one:
 
 - **Logical view:** expose one branch of a big tree, `expose MakeBeverage::prepareWater;`,
-  in a view of its own, and keep the whole tree's view to its upper levels by
-  exposing a smaller tree. A tree of more than about twenty functions, or more
+  in a view of its own. The whole tree's view then draws the branch closed,
+  as one box linked to the branch's view. A tree of more than about twenty functions, or more
   than seven side by side under one parent, rarely fits.
 - **Use case view:** one view for each actor, or each kind of use case,
   exposing a package of its own.
@@ -244,6 +244,8 @@ package Functions {
 | `action name;` or `action name { ... }` nested in another | an «action» box under its parent, which owns it: a filled diamond at the parent's end |
 | `action name : Def;` in a package | nothing. It is the usage a `perform` chain starts from. |
 | `expose Tree::branch;` in the view, naming a nested `action` | that branch alone, the function at its root: a tree too big for one page, split |
+| another logical view exposing a branch, `expose Tree::branch;`, that this one draws under another function | that branch closed: its box alone, without the functions under it, and a mark naming that view, linked to it |
+| `expose Tree::**;` in the view | every level drawn open, a branch with a view of its own still marked |
 | `#refinement dependency Tree to SystemUseCases::Name;` in a package | a dashed arrow from the tree's root up to the use case, when the view exposes both. `Name` may be a use case or its definition; the examples refine the use cases themselves, `makeEspresso`, and leave them off their logical views, which draw the trees alone; the use case view draws the use cases. |
 | `expose SystemUseCases::Name;` in the view | the use case, above the trees that refine it. One nothing refines stands alone. |
 

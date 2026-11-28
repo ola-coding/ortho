@@ -203,13 +203,15 @@ pub fn diagram_kind(ast: &Ast, view: NodeId) -> DiagramKind {
 /// The name a box gives the view it opens, beside its mark: that view's name without
 /// the lead-in it shares with the name of the view the box is on, up to a separator,
 /// since the reader is there already. Seen from 'Physical view — Survey Drone',
-/// 'Physical view — Drone' is 'Drone'. A dash, a spaced hyphen or a colon separates;
-/// a name that shares no lead-in, or nothing else, is kept whole.
+/// 'Physical view — Drone' is 'Drone', and so it is seen from 'Physical view', a name
+/// that is the lead-in itself. A dash, a spaced hyphen or a colon separates; a name
+/// that shares no lead-in, or nothing else, is kept whole.
 pub fn name_seen_from(here: &str, there: &str) -> String {
     let lead_in = ["—", "–", " - ", ":"]
         .iter()
-        .flat_map(|separator| there.match_indices(separator).map(move |(at, _)| at + separator.len()))
-        .filter(|end| here.starts_with(&there[..*end]))
+        .flat_map(|separator| there.match_indices(separator).map(move |(at, _)| (at, at + separator.len())))
+        .filter(|(at, end)| here.starts_with(&there[..*end]) || here.trim() == there[..*at].trim())
+        .map(|(_, end)| end)
         .max();
     match lead_in.map(|end| there[end..].trim_start()) {
         Some(rest) if !rest.is_empty() => rest.to_string(),

@@ -37,8 +37,9 @@ to install.
   panel and actual size.
 - **Level by level.** A box that a view of its own shows one level down, such
   as a drone in a physical view of its own, carries a small mark of two linked
-  boxes in its bottom-right corner. On the physical view it is drawn closed,
-  its parts listed and its view named beside the mark. Double-click the box and
+  boxes in its bottom-right corner. On the physical and logical views it is
+  drawn closed, naming its view beside the mark; a closed part lists its
+  parts. Double-click the box and
   the same tab shows that level; the path above the diagram leads back up.
 - **The requirements as a table,** in a tab of its own, as GitHub shows the
   Markdown ortho writes: a box for each requirement, and what satisfies each.

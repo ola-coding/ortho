@@ -169,6 +169,13 @@ Settled with Ola on 2026-11-28, trying each step in the VS Code preview:
 - **The three questions** under option 2: a connection ends at `radio.rf`; a
   closed box names its view beside the mark, without the lead-in both names
   share; `::**` draws every level.
+- **A closed branch of functions is its box alone,** with the mark and its
+  view's name. Listing the functions under it, as a closed part lists its
+  parts, was tried and dropped: the box was awkward and spared little, since
+  the tree already sets a branch's lowest level out as a column. Cameo marks
+  such a function with the rake, Capella sets it in italics, and an FFBD gives
+  it a number; none lists its children. A refinement from inside it starts at
+  the box.
 - **One tab for each kind of view** in the previews, not one for each view. A
   tab starts at the top of its kind and shows the level below in its place,
   with a path above the diagram back up, and a choice of views where a kind
