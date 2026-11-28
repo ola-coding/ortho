@@ -125,6 +125,12 @@ pub fn render_frame(width: f64, height: f64, title: &DiagramTitle, t: &Theme) ->
     )
 }
 
+/// An SVG marked with which of ortho's views it is, `data-kind="physical"` on its
+/// root, so a viewer can give each kind of view one tab and show its levels there.
+pub fn marked_with_kind(svg: &str, kind: &str) -> String {
+    svg.replacen("<svg ", &format!("<svg data-kind=\"{kind}\" "), 1)
+}
+
 /// The SVG's `<title>`: the view, and the file it was generated from.
 pub fn title_text(title: &DiagramTitle) -> String {
     let name = if title.heading.is_empty() { title.definition.as_deref().unwrap_or("") } else { &title.heading };
@@ -398,9 +404,10 @@ pub fn mark_width(link: &ViewLink) -> f64 {
 /// down: two small rounded boxes joined by a line, as UML marks a composite state
 /// whose insides are drawn elsewhere and Enterprise Architect a composite element.
 /// A box drawn closed names the view beside it too, small, for a reader on paper.
-/// Mark and name are a link to that view's file, beside this one's, so it opens in a
-/// browser too, and the link's area reaches past them, so it is easy to hit. A box
-/// that opens no view has none.
+/// Mark and name are a link to that view's file, beside this one's, the way down
+/// in a browser, where the link's area reaches past them so it is easy to hit; the
+/// previews read the levels from it, and open one on a double-click on the box. A
+/// box that opens no view has none.
 fn opens_mark(n: &LaidOutNode, right: f64, bottom: f64, t: &Theme) -> String {
     let Some(opens) = &n.opens else {
         return String::new();

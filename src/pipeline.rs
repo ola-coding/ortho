@@ -20,7 +20,7 @@ use crate::parser::workspace::Workspace;
 use crate::render::page::{page_warning, svg_size};
 use crate::render::requirements::{Specification, render_requirements_markdown, requirements_summary};
 use crate::render::sequence::render_sequence_svg;
-use crate::render::svg::{DiagramTitle, mark_width, render_svg};
+use crate::render::svg::{DiagramTitle, mark_width, marked_with_kind, render_svg};
 use crate::render::theme::Theme;
 use std::collections::{HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
@@ -66,7 +66,7 @@ fn render_diagram(
                 lifeline.source = source_mark(workspace, lifeline.element);
             }
             return Ok(RenderResult {
-                content: render_sequence_svg(&sequence, title, theme),
+                content: marked_with_kind(&render_sequence_svg(&sequence, title, theme), kind.name()),
                 summary: format!("{} lifeline(s), {} message(s)", sequence.lifelines.len(), sequence.messages.len()),
             });
         }
@@ -107,7 +107,7 @@ fn render_diagram(
         node.opens = node.element.and_then(|element| links.get(&element)).cloned();
     }
     Ok(RenderResult {
-        content: render_svg(&laid_out, title, theme),
+        content: marked_with_kind(&render_svg(&laid_out, title, theme), kind.name()),
         summary: format!("{} node(s), {} edge(s)", laid_out.nodes.len(), graph.edges.len()),
     })
 }

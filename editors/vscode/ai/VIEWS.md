@@ -53,7 +53,8 @@ A box that another view of the same kind shows one level down, as a physical
 view exposing `system::drone` shows the drone, carries a small mark in its
 bottom-right corner: two small rounded boxes joined by a line, as UML marks a
 composite state whose insides are drawn elsewhere, and Enterprise Architect a
-composite element. The mark links to that view's diagram, beside this one.
+composite element. In the previews, double-click the box to open that level;
+in the SVG on its own, the mark links to that view's diagram, beside this one.
 The levels stay within one kind of view, each about one concern: hardware goes
 up and down on the physical view, software on the implementation view. SysML
 v2 defines no such mark; it is how ortho lets you move between levels.

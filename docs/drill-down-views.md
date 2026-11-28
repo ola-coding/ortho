@@ -72,15 +72,7 @@ new SysML v2 viewers (SysON, Tom Sawyer) **expand and collapse in place**.
 ### 1. Links between the views you already have (small)
 
 A box whose element another view exposes gets a small mark in its bottom-right
-corner, as in EA and Cameo. **Decided on 2026-11-28:** the mark is two small
-rounded boxes joined by a line, the icon UML gives a composite state whose
-insides are drawn elsewhere (UML 2.5, Fig. 14.8, shown there but not defined)
-and EA gives any composite element. SysML v2 defines none. **Also decided:**
-the levels stay within one kind of view, each about one concern, as UML's
-icon opens a diagram of the same kind. Hardware goes up and down on the
-physical view, software on the implementation view. The deployment view draws
-the drone too, but for another concern, so it opens no physical view; moving
-between kinds of view, if wanted, gets a look of its own. In the previews, clicking the mark opens that
+corner, as in EA and Cameo. In the previews, clicking the mark opens that
 view's tab, and the view's tab offers a way back up. In the SVG it is a plain
 `<a href>` to the other SVG, so it also works when the file is opened in a
 browser. Clicking anywhere else on a box still opens its source line, as it
@@ -159,6 +151,33 @@ and logical views, where the hierarchy is deepest. It follows the standard's
 own idea of nested views and compartments, matches what Cameo, EA and Capella
 users expect, and solves A4 the MBSE way: one view per level, each readable on
 its own page, and none of them dropping anything.
+
+## Decided
+
+Settled with Ola on 2026-11-28, trying each step in the VS Code preview:
+
+- **Option 2,** links first and then folding.
+- **The mark** is two small rounded boxes joined by a line, the icon UML gives
+  a composite state whose insides are drawn elsewhere (UML 2.5, Fig. 14.8,
+  shown there but not defined) and EA gives any composite element. SysML v2
+  defines none.
+- **The levels stay within one kind of view,** each about one concern, as
+  UML's icon opens a diagram of the same kind. Hardware goes up and down on the
+  physical view, software on the implementation view. The deployment view
+  draws the drone too, but for another concern, so it opens no physical view;
+  moving between kinds of view, if wanted, gets a look of its own.
+- **The three questions** under option 2: a connection ends at `radio.rf`; a
+  closed box names its view beside the mark, without the lead-in both names
+  share; `::**` draws every level.
+- **One tab for each kind of view** in the previews, not one for each view. A
+  tab starts at the top of its kind and shows the level below in its place,
+  with a path above the diagram back up, and a choice of views where a kind
+  has several at the top.
+- **A double-click on a box goes down a level;** a single click still opens
+  its line, as in Cameo, EA, Capella and Structurizr. In the previews the mark
+  and the name beside it are signs, not links of their own, and a box with a
+  level below thickens its mark on hover. The SVG keeps the mark's `<a href>`,
+  the way down where no preview runs, and how the previews find the levels.
 
 ## Sources
 

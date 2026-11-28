@@ -17,6 +17,9 @@ use std::time::{Duration, Instant};
 const PAGE: &str = include_str!("preview.html");
 /// The page's reader of a table of requirements, a copy of the VS Code extension's.
 const MARKDOWN: &str = include_str!("markdown.js");
+/// What sorts the views into a tab for each kind and its levels, a copy of the VS
+/// Code extension's.
+const LEVELS: &str = include_str!("levels.js");
 
 /// How long a page's request for a newer render is held before it is answered with
 /// the same one, to ask again.
@@ -211,6 +214,7 @@ fn answer(stream: TcpStream, shared: &Shared) -> io::Result<()> {
         _ if !ours => ("403 Forbidden", "text/plain", "Not the preview's address.".to_string()),
         ("GET", "/") => ("200 OK", "text/html; charset=utf-8", PAGE.to_string()),
         ("GET", "/markdown.js") => ("200 OK", "text/javascript; charset=utf-8", MARKDOWN.to_string()),
+        ("GET", "/levels.js") => ("200 OK", "text/javascript; charset=utf-8", LEVELS.to_string()),
         ("GET", "/state") => match state(shared, query, &stream) {
             Some(state) => ("200 OK", json, state.to_string()),
             // The page has gone, and nothing is there to answer.

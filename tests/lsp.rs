@@ -460,10 +460,14 @@ fn the_preview_draws_the_model_again_as_it_is_typed_and_its_table_opens_lines() 
     std::fs::write(folder.parent().unwrap().join("other.sysml"), "").unwrap();
     assert_eq!(post(port, "/open", json!({ "link": "../../other.sysml#L1" })), json!({ "ok": false }));
 
-    // The page reads the table with the VS Code preview's reader.
+    // The page reads the table with the VS Code preview's reader, and sorts the views
+    // into tabs and levels as that preview does.
     let (status, reader) = http(port, "GET", "/markdown.js", &format!("Host: 127.0.0.1:{port}\r\n"), "");
     assert_eq!(status, 200);
     assert!(reader.contains("orthoMarkdown"));
+    let (status, levels) = http(port, "GET", "/levels.js", &format!("Host: 127.0.0.1:{port}\r\n"), "");
+    assert_eq!(status, 200);
+    assert!(levels.contains("orthoLevels"));
 }
 
 #[test]

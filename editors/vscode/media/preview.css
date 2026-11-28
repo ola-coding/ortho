@@ -112,36 +112,55 @@ main svg [data-line] {
 main svg [data-line]:hover {
   filter: brightness(0.93);
 }
-/* The mark on a box with a view of its own opens that view. */
-main svg a[href]:hover g {
+/* A box with a view of its own opens it on a double-click; hovering it thickens its
+   mark, a sign that it goes deeper. The mark is no link of its own here. */
+main svg a[href] {
+  cursor: inherit;
+}
+main svg [data-line]:hover a[href] g {
   stroke-width: 2.25;
 }
-main svg a[href]:hover text {
-  text-decoration: underline;
-}
-/* The way back up from a view one level down. */
-.up {
+/* Where the tab stands: the views from its top down to the one shown. */
+.path {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 4px;
   margin: 0 0 8px;
 }
-.up button {
-  padding: 2px 10px;
-  border: 1px solid var(--vscode-button-border, transparent);
+.path button {
+  padding: 2px 6px;
+  border: none;
   border-radius: 2px;
   color: var(--vscode-textLink-foreground);
   background: transparent;
   font: inherit;
   cursor: pointer;
 }
-.up button:hover {
+.path button:hover {
   background: var(--vscode-list-hoverBackground);
+  text-decoration: underline;
 }
-.up button:focus-visible {
+.path button:focus-visible,
+.path select:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: 1px;
+}
+.path .step {
+  color: var(--vscode-descriptionForeground);
+}
+.path .here {
+  padding: 2px 6px;
+  font-weight: 600;
+}
+.path select {
+  padding: 2px 4px;
+  border: 1px solid var(--vscode-dropdown-border, transparent);
+  border-radius: 2px;
+  color: var(--vscode-dropdown-foreground);
+  background: var(--vscode-dropdown-background);
+  font: inherit;
 }
 .summary {
   margin: 8px 0 0;

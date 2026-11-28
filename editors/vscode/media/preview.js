@@ -1,6 +1,8 @@
 // @ts-check
-// The preview panel's page: a tab for each view ortho drew, the chosen view's diagram or
-// table of requirements, and what ortho reported. The extension sends each render as a
+// The preview panel's page: a tab for each kind of view ortho drew, the chosen view's
+// diagram or table of requirements, and what ortho reported. A tab shows one level of
+// its kind at a time: the top first, the levels below opened from the boxes that link
+// to them, and the way back up above the diagram. The extension sends each render as a
 // message.
 (function () {
   // @ts-ignore acquireVsCodeApi is given to webviews by VS Code
@@ -35,7 +37,15 @@
     saveAll.title = why || 'Save every view into a folder';
   }
 
-  /** @type {{ folder?: string, selected?: string, actualSize?: boolean }} */
+  // @ts-ignore levels.js, loaded before this script, sets it
+  const levels = window.orthoLevels;
+  /** How long a first click on a box with a level below waits for a second, in ms. */
+  const DOUBLE_CLICK = 250;
+
+  /**
+   * The tab chosen, where each tab stands, as the files from its top down, and the size.
+   * @type {{ folder?: string, tab?: string, paths?: Record<string, string[]>, actualSize?: boolean }}
+   */
   const state = vscode.getState() || {};
   /** @type {{ file: string, title: string, heading: string, summary: string, svg: string, markdown: string }[]} */
   let views = [];
@@ -45,8 +55,32 @@
    */
   let requirements = { byId: {}, byName: {} };
 
+  /** The views in tabs, one for each kind. */
+  function tabGroups() {
+    return levels.groups(views);
+  }
+
+  /** The tab chosen, or else the first. */
+  function selectedGroup() {
+    const groups = tabGroups();
+    return groups.find((group) => group.key === state.tab) || groups[0];
+  }
+
+  /**
+   * Where a tab stands: the files from its top down to the view it shows.
+   * @param {{ key: string, views: { file: string }[] }} group
+   * @returns {string[]}
+   */
+  function pathOf(group) {
+    return levels.place(group, state.paths?.[group.key]);
+  }
+
+  /** The view on screen: the one the chosen tab stands at. */
   function selectedView() {
-    return views.find((v) => v.title === state.selected) || views[0];
+    const group = selectedGroup();
+    if (!group) return undefined;
+    const file = pathOf(group).at(-1);
+    return views.find((v) => v.file === file);
   }
 
   function save() {
@@ -69,16 +103,19 @@
   }
 
   function showSelected() {
+    const group = selectedGroup();
     const view = selectedView();
     for (const button of tabs.querySelectorAll('button')) {
-      button.setAttribute('aria-selected', String(button.textContent === view?.title));
+      button.setAttribute('aria-selected', String(button.getAttribute('data-key') === group?.key));
     }
     diagram.replaceChildren();
     diagram.classList.toggle('actual-size', Boolean(state.actualSize) && !view?.markdown);
     showActions();
-    if (!view) return;
+    if (!group || !view) return;
     // The extension saves the view on screen.
     vscode.postMessage({ type: 'showing', file: view.file });
+    const where = pathBar(group);
+    if (where) diagram.append(where);
     if (view.markdown) {
       diagram.append(tableOfRequirements(view));
       return;
@@ -95,60 +132,119 @@
       const file = box.getAttribute('data-file') || '';
       const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
       tip.textContent = `Open ${file.split('/').pop()} line ${box.getAttribute('data-line')}`;
+      // A box with a view of its own one level down carries a mark, a link to it in
+      // the SVG, which here is no more than a sign: the box opens it on a double-click.
+      const link = box.querySelector('a[href]');
+      if (link) {
+        link.querySelector('title')?.remove();
+        const below = views.find((v) => v.file === link.getAttribute('href'));
+        if (below) tip.textContent += ` · double-click to open ${levels.nameSeenFrom(nameOf(view), nameOf(below))}`;
+      }
       box.prepend(tip);
     }
+    /** The line a box with a level below opens, held until a second click could come. */
+    let pending = 0;
     svg.addEventListener('click', (event) => {
-      // The mark on a box with a view of its own opens that view's tab; the rest of a
-      // box opens the line that declares it; anywhere else switches between fitting
+      // A box opens the line that declares it; anywhere else switches between fitting
       // the panel and actual size.
-      const link = /** @type {Element} */ (event.target).closest('a[href]');
-      if (link) {
-        // VS Code would open the link itself, as a file.
-        event.preventDefault();
-        event.stopPropagation();
-        showView(link.getAttribute('href') || '');
-        return;
-      }
       const box = /** @type {Element} */ (event.target).closest('[data-line]');
       if (box) {
-        vscode.postMessage({ type: 'open', file: box.getAttribute('data-file'), line: box.getAttribute('data-line') });
+        // VS Code would open the mark's link itself, as a file.
+        event.preventDefault();
+        event.stopPropagation();
+        const open = () =>
+          vscode.postMessage({ type: 'open', file: box.getAttribute('data-file'), line: box.getAttribute('data-line') });
+        clearTimeout(pending);
+        // A box with a level below waits, so a double-click does not open the line too.
+        if (box.querySelector('a[href]')) pending = setTimeout(open, DOUBLE_CLICK);
+        else open();
         return;
       }
       state.actualSize = !state.actualSize;
       save();
       diagram.classList.toggle('actual-size', state.actualSize);
     });
-    const up = viewsAbove(view);
-    if (up) diagram.append(up);
+    svg.addEventListener('dblclick', (event) => {
+      // A box with a view of its own opens it, one level down, in this tab.
+      const link = /** @type {Element} */ (event.target).closest('[data-line]')?.querySelector('a[href]');
+      if (!link) return;
+      clearTimeout(pending);
+      showView(link.getAttribute('href') || '');
+    });
+    // A double-click on a box selects no text.
+    svg.addEventListener('mousedown', (event) => {
+      if (event.detail > 1 && /** @type {Element} */ (event.target).closest('[data-line]')) event.preventDefault();
+    });
     diagram.append(svg, element('p', { class: 'summary' }, view.summary));
   }
 
   /**
-   * Turns to the view rendered to `file`, as its tab would.
-   * @param {string} file
+   * Puts a tab at `path`, the files from its top down, and shows it.
+   * @param {{ key: string }} group
+   * @param {string[]} path
    */
-  function showView(file) {
-    const view = views.find((v) => v.file === file);
-    if (!view) return;
-    state.selected = view.title;
+  function stand(group, path) {
+    state.tab = group.key;
+    state.paths = { ...state.paths, [group.key]: path };
     save();
+    showTabs();
     showSelected();
   }
 
   /**
-   * The way back up from a view one level down: a button for each view with a box
-   * that links to it, or nothing when none does.
-   * @param {{ file: string }} view
+   * Opens the view rendered to `file`, one level down from the view on screen, in the
+   * tab of its kind.
+   * @param {string} file
    */
-  function viewsAbove(view) {
-    const above = views.filter((other) => other !== view && other.svg.includes(`<a href="${view.file}">`));
-    if (above.length === 0) return undefined;
-    const nav = element('nav', { class: 'up', 'aria-label': 'The views above' });
-    for (const other of above) {
-      const button = element('button', { type: 'button', title: `Back up to ${other.heading}` }, `↑ ${other.title}`);
-      button.addEventListener('click', () => showView(other.file));
-      nav.append(button);
+  function showView(file) {
+    const group = tabGroups().find((g) => g.views.some((v) => v.file === file));
+    if (!group) return;
+    const from = group === selectedGroup() ? pathOf(group) : [];
+    stand(group, levels.down(group, from, file));
+  }
+
+  /**
+   * A view's name as its model declares it, or else as its file reads.
+   * @param {{ heading: string, svg: string, markdown: string, file: string }} view
+   */
+  function nameOf(view) {
+    return levels.viewName(view) || view.heading;
+  }
+
+  /**
+   * Where the tab stands, above its diagram: the views from its top down to the one
+   * shown, each but the last a button back up to it, and a choice of the views at the
+   * top when there are several. Nothing for a tab of one view.
+   * @param {{ key: string, views: { file: string, heading: string, svg: string, markdown: string }[] }} group
+   */
+  function pathBar(group) {
+    if (group.views.length < 2) return undefined;
+    const path = pathOf(group);
+    const steps = path.map((file) => /** @type {any} */ (group.views.find((v) => v.file === file)));
+    const nav = element('nav', { class: 'path', 'aria-label': 'Where you are' });
+    const tops = levels.tops(group);
+    if (tops.length > 1) {
+      const choice = /** @type {HTMLSelectElement} */ (element('select', { title: 'The views at the top' }));
+      for (const top of tops) {
+        const option = /** @type {HTMLOptionElement} */ (element('option', { value: top.file }, nameOf(top)));
+        option.selected = top.file === path[0];
+        choice.append(option);
+      }
+      choice.addEventListener('change', () => stand(group, [choice.value]));
+      nav.append(choice);
     }
+    steps.forEach((step, i) => {
+      if (i === 0 && tops.length > 1) return;
+      const name = i === 0 ? nameOf(step) : levels.nameSeenFrom(nameOf(steps[i - 1]), nameOf(step));
+      if (nav.childElementCount > 0) nav.append(element('span', { class: 'step', 'aria-hidden': 'true' }, '›'));
+      if (i === steps.length - 1) {
+        nav.append(element('span', { class: 'here', 'aria-current': 'page', title: nameOf(step) }, name));
+      } else {
+        const button = element('button', { type: 'button', title: `Back up to ${nameOf(step)}` }, name);
+        button.addEventListener('click', () => stand(group, path.slice(0, i + 1)));
+        nav.append(button);
+      }
+    });
     return nav;
   }
 
@@ -275,10 +371,14 @@
 
   function showTabs() {
     tabs.replaceChildren(
-      ...views.map((view) => {
-        const button = element('button', { role: 'tab', type: 'button', title: view.heading }, view.title);
+      ...tabGroups().map((group) => {
+        // A view from an ortho that names no kind keeps a tab of its own, as before.
+        const label = group.label ?? /** @type {any} */ (group.views[0]).title;
+        const shown = views.find((v) => v.file === pathOf(group).at(-1));
+        const button = element('button', { role: 'tab', type: 'button', 'data-key': group.key }, label);
+        if (shown) button.title = nameOf(shown);
         button.addEventListener('click', () => {
-          state.selected = view.title;
+          state.tab = group.key;
           save();
           showSelected();
         });

@@ -167,10 +167,13 @@ parsed but not yet read.
   its bottom-right corner, an `<a href>` to that view's file, so it works in a
   browser too. A box holding nothing else is made `MARK_ROOM` taller before
   the layout, so the mark clears its name and compartments; one holding others
-  has the room below them. The previews open the view's tab when the mark is
-  clicked, and above a view that boxes link to, put a button back up to each
-  view that does, found by its `<a href>`. The levels stay within one kind of
-  view. On the physical view, such a part is drawn closed
+  has the room below them. The levels stay within one kind of view, and each
+  SVG names its kind on its root, `data-kind="physical"`, so the previews give
+  each kind one tab and show its levels there (`levels.js`): the top first,
+  the level below in its place when a box with a mark is double-clicked, and
+  the path back up above it. There the mark is a sign, not a link of its own;
+  a single click on a box still opens its line, held a quarter second on a box
+  with a level below. On the physical view, such a part is drawn closed
   (`extract_folded_physical_graph`): its parts listed, an end inside it that a
   line from outside reaches moved to its border, at a port named by the path,
   `radio.rf`, and the view's name beside the mark (`name_seen_from`), the box
@@ -257,7 +260,9 @@ reported privately, as `SECURITY.md` says.
   only the extension's folder; its CHANGELOG is written by hand. It is plain
   JavaScript with no dependencies and no build step: `src/extension.js` holds
   the commands, the preview and the Problems, and `media/` the preview's
-  page, which reads the table of requirements with `media/markdown.js`. The
+  page, which reads the table of requirements with `media/markdown.js` and
+  sorts the views into a tab for each kind and its levels with
+  `media/levels.js`. The
   preview renders as the model is typed: ortho runs on a copy of the model's
   files, with what the editors hold, laid out as in the workspace, so it names
   each file as it would the file itself, and writes the table into
@@ -282,9 +287,9 @@ reported privately, as `SECURITY.md` says.
   of their own, so the server can wait for the pause. The page waits on
   `state` for each newer render and posts `open` when a box, a requirement or
   a link in the table is clicked, which the server passes to the editor as
-  `window/showDocument`. It reads the table with a copy of the VS Code
-  extension's `media/markdown.js`, which `cargo xtask zed-grammar` keeps in
-  `src/lsp/`. The page opens in the browser when a model file is
+  `window/showDocument`. It reads the table and sorts the views with copies of
+  the VS Code extension's `media/markdown.js` and `media/levels.js`, which
+  `cargo xtask zed-grammar` keeps in `src/lsp/`. The page opens in the browser when a model file is
   opened and none is open; the port comes from the project's path, so a page
   left open finds the server again. It follows the model last opened, edited
   or saved, and closes with the last model file where the editor says so;
@@ -493,10 +498,11 @@ Open, in priority order:
     defining it) and Enterprise Architect a composite element, which in the
     SVG is an `<a href>` to the other view's file, so the link works in a
     browser too. A box holding nothing else grows 20 px to make room for it.
-    In the VS Code preview and the browser preview of `ortho lsp`, clicking
-    the mark opens that view's tab, and above the lower view a button goes
-    back up to each view that links to it. A click anywhere else on a box
-    still opens its line. `tests/views/` has a view per level for a part with
+    In the VS Code preview and the browser preview of `ortho lsp`, a
+    double-click on the box opens that view, as in Cameo, EA, Capella and
+    Structurizr, and a single click still opens its line (decided with Ola on
+    2026-11-28); there the mark is a sign, thickened while the box is
+    hovered. `tests/views/` has a view per level for a part with
     parts, a part with none, a package and a branch of a function tree. A
     lifeline on the process view links nowhere yet.
   - [x] **Settle three questions,** with Ola on a mock-up to click through
@@ -518,6 +524,18 @@ Open, in priority order:
     system, the drone and the ground station, the survey drone's top view is
     three boxes and one line, 310 × 554 px instead of 784 × 1008; the examples
     themselves are split by level under *Docs and checks*.
+  - [x] **A tab for each kind of view** in both previews, not one for each
+    view, so the tabs stay seven however many levels a model has (decided
+    with Ola on 2026-11-28). Each SVG names its kind, `data-kind="physical"`
+    on its root, and `editors/vscode/media/levels.js`, which `ortho lsp`
+    serves a copy of, sorts the views by it. A tab starts at the top of its
+    kind, the view no other of its kind links to; a double-click on a box with
+    a mark shows the level below in the same tab, and a path above the diagram, `Physical view — Survey
+    Drone › Drone`, leads back up, each step named as the mark names it. A
+    kind with several views at the top, such as one scenario per process view,
+    gets a choice of them. Each tab keeps its own place, since levels do not
+    line up across kinds. With an older ortho, whose SVGs name no kind, a view
+    keeps a tab of its own.
   - [ ] **Fold on the logical view:** a branch with a view of its own,
     `expose MakeBeverage::prepareWater;`, is one box with the mark, without
     its sub-tree.
@@ -530,6 +548,28 @@ Open, in priority order:
   - [ ] **Docs and checks:** VIEWS.md, LANGUAGE.md's *Keeping a view on one
     page* and the AI instructions in `ai/` say to add a view per level; the
     A4 warning suggests it; the examples split their largest views by level.
+- [ ] **From every symbol to its line,** as a box opens the line that
+  declares it. Each symbol on a diagram stands for an element with a
+  declaration of its own, so nothing is invented. Decided with Ola on
+  2026-11-28: a click opens the source and a hover traces, one meaning per
+  gesture, as on boxes.
+  - [ ] **Clicking lines, flows and ports:** a line opens the `connect`,
+    `interface` or `connection` that draws it, a flow's arrowhead or label its
+    `flow`, and a port its `port` declaration, the one in its part definition
+    wherever the part is fitted; a port on a closed part's border, `radio.rf`,
+    opens the inner port's. The other views' lines with a declaration open it
+    too: a `#refinement` arrow, an «include», an «import»; a decomposition line
+    on the logical view has none, since its child box opens the line. Each
+    line gets an invisible wider stroke to catch the click; where ELK merges
+    lines into a trunk, the one drawn on top opens. ortho writes `data-file`
+    and `data-line` on them as on boxes, so the previews need little more than
+    a hover style; the committed diagrams with lines change.
+  - [ ] **Highlighting on hover:** hovering a port, a line or a flow
+    highlights the whole connection and the ports at both ends, and every
+    connection of a port that has several, so a cable can be followed through
+    a crowded diagram; a click still opens the source. The SVG records the
+    ports each line joins, for the previews to find. Later, perhaps, the other
+    way: the `connect` under the editor's cursor highlighted in the preview.
 - [ ] **Publish the Zed extension:** zed-industries/extensions#8349, opened on
   2026-11-15, waits for review. Try it on macOS and on a Linux desktop. When
   Nomograph fixes `dependency A::b to C;`, which their grammar reads only with
