@@ -24,6 +24,9 @@ pub const USAGE_RADIUS: f64 = 10.0;
 pub const COMPARTMENT_LINE_HEIGHT: f64 = 15.0;
 pub const COMPARTMENT_TITLE_HEIGHT: f64 = 13.0;
 pub const COMPARTMENT_PADDING: f64 = 8.0;
+/// Room kept at the bottom of a box that opens a view one level down, for the mark
+/// there, below whatever the box lists.
+pub const MARK_ROOM: f64 = 20.0;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum EdgeKind {

@@ -34,6 +34,11 @@ to install.
 - **The diagrams beside the model,** a tab for each view. Click a box to open
   the line that declares it; click elsewhere to switch between fitting the
   panel and actual size.
+- **Level by level.** A box that a view of its own shows one level down, such
+  as a drone in a physical view of its own, carries a small mark of two linked
+  boxes in its bottom-right corner. On the physical view it is drawn closed,
+  its parts listed and its view named beside the mark. Click it to open that view, and the button above it to
+  go back up.
 - **The requirements as a table,** in a tab of its own, as GitHub shows the
   Markdown ortho writes: a box for each requirement, and what satisfies each.
   Click a requirement, or a part that satisfies it, to open its line.

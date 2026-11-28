@@ -251,4 +251,20 @@ package ByHand {
     view 'Deployed' : GeneralView {
         expose Deployed;
     }
+
+    // A view per level. A box with a view of its own one level down carries a mark
+    // linking to it, whether it holds other boxes, as n and the store do, or none,
+    // as a and the narrow function do, which make room for it.
+    view 'Product n' : InterconnectionView {
+        expose Product::product::n;
+    }
+    view 'Product a' : InterconnectionView {
+        expose Product::product::a;
+    }
+    view 'Store' : GeneralView {
+        expose Software::Store;
+    }
+    view 'Narrow' : GeneralView {
+        expose WideRoot::'A function whose name is far wider than anything below it'::narrow;
+    }
 }

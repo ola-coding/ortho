@@ -98,6 +98,13 @@ main.actual-size svg { max-width: none; cursor: zoom-out; }
 /* A box opens the line that declares it. */
 main svg [data-line] { cursor: pointer; }
 main svg [data-line]:hover { filter: brightness(0.93); }
+/* The mark on a box with a view of its own opens that view. */
+main svg a[href]:hover g { stroke-width: 2.25; }
+main svg a[href]:hover text { text-decoration: underline; }
+/* The way back up from a view one level down. */
+.up { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0 0 8px; }
+.up button { color: var(--accent); background: transparent; }
+.up button:hover { background: var(--note); }
 .summary { margin: 8px 0 0; text-align: center; color: var(--dim); }
 .empty { color: var(--dim); }
 /* A table of requirements, set as GitHub sets the Markdown ortho writes. */
@@ -242,8 +249,15 @@ main.stale .doc { opacity: 0.45; }
       box.prepend(tip);
     }
     svg.addEventListener('click', (event) => {
-      // A box opens the line that declares it; anywhere else switches between fitting
+      // The mark on a box with a view of its own opens that view's tab; the rest of a
+      // box opens the line that declares it; anywhere else switches between fitting
       // the window and actual size.
+      const link = event.target.closest('a[href]');
+      if (link) {
+        event.preventDefault();
+        showView(link.getAttribute('href'));
+        return;
+      }
       const box = event.target.closest('[data-line]');
       if (box) {
         post('open', { file: box.getAttribute('data-file'), line: Number(box.getAttribute('data-line')) });
@@ -253,7 +267,35 @@ main.stale .doc { opacity: 0.45; }
       remember();
       diagram.classList.toggle('actual-size', state.actualSize);
     });
+    const up = viewsAbove(view);
+    if (up) diagram.append(up);
     diagram.append(svg, element('p', { class: 'summary' }, view.summary));
+  }
+
+  /** Turns to the view rendered to `file`, as its tab would. */
+  function showView(file) {
+    if (!views.some((view) => view.file === file)) return;
+    state.selected = file;
+    remember();
+    showSelected();
+  }
+
+  /**
+   * The way back up from a view one level down: a button for each view with a box
+   * that links to it, or nothing when none does.
+   */
+  function viewsAbove(view) {
+    const above = views.filter((other) => other !== view && other.svg.includes(`<a href="${view.file}">`));
+    if (above.length === 0) return undefined;
+    const titles = tabTitles(views.map((other) => other.file));
+    const nav = element('nav', { class: 'up', 'aria-label': 'The views above' });
+    for (const other of above) {
+      const title = titles[views.indexOf(other)];
+      const button = element('button', { type: 'button', title: `Back up to ${other.heading}` }, `↑ ${title}`);
+      button.addEventListener('click', () => showView(other.file));
+      nav.append(button);
+    }
+    return nav;
   }
 
   /**

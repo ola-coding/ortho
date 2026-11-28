@@ -16,6 +16,11 @@ struct Instance {
     node: GraphNode,
     /// The usage this box stands for.
     usage: NodeId,
+    /// The part it is nested in, as an index into the instances.
+    parent: Option<usize>,
+    /// Whether it is drawn closed, its parts listed rather than drawn, since a view of
+    /// its own draws them one level down.
+    folded: bool,
     /// Each nested part by name, as an index into the instances.
     children: HashMap<String, usize>,
     /// The nested parts in order, as indices into the instances.
@@ -131,6 +136,8 @@ fn part_box(ast: &Ast, id: String, part: NodeId, ty: Option<NodeId>) -> GraphNod
 
 struct Extraction<'a> {
     ast: &'a Ast,
+    /// The parts drawn closed wherever they are nested.
+    folded: &'a HashSet<NodeId>,
     instances: Vec<Instance>,
     pending: Vec<Pending>,
     /// The flows, each with the part whose body declares it.
@@ -138,8 +145,9 @@ struct Extraction<'a> {
 }
 
 impl Extraction<'_> {
-    fn add(&mut self, node: GraphNode, usage: NodeId) -> usize {
-        self.instances.push(Instance { node, usage, children: HashMap::new(), nested: Vec::new() });
+    fn add(&mut self, node: GraphNode, usage: NodeId, parent: Option<usize>) -> usize {
+        let folded = parent.is_some() && self.folded.contains(&usage);
+        self.instances.push(Instance { node, usage, parent, folded, children: HashMap::new(), nested: Vec::new() });
         self.instances.len() - 1
     }
 
@@ -154,7 +162,7 @@ impl Extraction<'_> {
             let part_type = ast.target(part, Prop::Type);
             let name = effective_name(ast, part).unwrap_or("");
             let id = format!("{}.{name}", self.instances[owner].node.id);
-            let child = self.add(part_box(ast, id, part, part_type), part);
+            let child = self.add(part_box(ast, id, part, part_type), part, Some(owner));
             self.instances[owner].children.insert(name.to_string(), child);
             self.instances[owner].nested.push(child);
             if part_type.is_some_and(|part_type| path.contains(&part_type)) {
@@ -177,13 +185,56 @@ impl Extraction<'_> {
         }
     }
 
-    /// Both ends of a connection or a flow, unless one names nothing drawn or both
-    /// name the same.
-    fn ends(&self, pending: &Pending) -> Option<(End, End)> {
+    /// Both ends of a connection or a flow, unless one names nothing drawn, both name
+    /// the same, or both are inside one part drawn closed, which a view of its own
+    /// draws one level down. An end inside a closed part lands on its border, at a
+    /// port named by the path from it, `radio.rf`, added to it the first time.
+    fn ends(&mut self, pending: &Pending) -> Option<(End, End)> {
         let ast = self.ast;
         let source = self.resolve_end(ast.child(pending.connection, Prop::Source), pending.context)?;
         let target = self.resolve_end(ast.child(pending.connection, Prop::Target), pending.context)?;
-        (source != target).then_some((source, target))
+        let (source, target) = (self.landing(source), self.landing(target));
+        let inside_one = source.0 == target.0 && (source.2.is_some() || target.2.is_some());
+        if source.1 == target.1 || inside_one {
+            return None;
+        }
+        Some((self.place(source), self.place(target)))
+    }
+
+    /// Where an end on `instance`, at its port `port`, is drawn: on that box, or else
+    /// on the outermost closed part it is inside, with the port's label there.
+    fn landing(&self, (instance, port): (usize, Option<String>)) -> (usize, End, Option<String>) {
+        let mut outermost = None;
+        let mut at = self.instances[instance].parent;
+        while let Some(parent) = at {
+            if self.instances[parent].folded {
+                outermost = Some(parent);
+            }
+            at = self.instances[parent].parent;
+        }
+        let Some(folded) = outermost else {
+            let id = self.instances[instance].node.id.clone();
+            let port = port.map(|port| format!("{id}#{port}"));
+            return (instance, (id, port), None);
+        };
+        let id = self.instances[folded].node.id.clone();
+        let inner = &self.instances[instance].node.id[id.len() + 1..];
+        let label = match port {
+            Some(port) => format!("{inner}.{port}"),
+            None => inner.to_string(),
+        };
+        (folded, (id.clone(), Some(format!("{id}#{label}"))), Some(label))
+    }
+
+    /// An end as it is drawn, its port on a closed part's border added once.
+    fn place(&mut self, (instance, end, label): (usize, End, Option<String>)) -> End {
+        if let (Some(label), Some(port_id)) = (label, &end.1) {
+            let ports = &mut self.instances[instance].node.ports;
+            if !ports.iter().any(|port| &port.id == port_id) {
+                ports.push(GraphPort { id: port_id.clone(), label });
+            }
+        }
+        end
     }
 
     /// Walks a connector end (`drone.rfLink`, `radio.rf`) from the part whose body
@@ -192,7 +243,7 @@ impl Extraction<'_> {
     /// and is drawn at the port too.
     /// Resolving per instance is the point: the drone's radio and the ground
     /// station's radio share a type but are two boxes, each wired on its own.
-    fn resolve_end(&self, end: Option<NodeId>, context: usize) -> Option<(String, Option<String>)> {
+    fn resolve_end(&self, end: Option<NodeId>, context: usize) -> Option<(usize, Option<String>)> {
         let ast = self.ast;
         let mut current = context;
         let segments = end.map(|end| ast.references_of(end, Prop::Segments)).unwrap_or_default();
@@ -213,17 +264,29 @@ impl Extraction<'_> {
                     let node = &self.instances[current].node;
                     let port_id = format!("{}#{name}", node.id);
                     let on_box = node.ports.iter().any(|port| port.id == port_id);
-                    return Some((node.id.clone(), on_box.then_some(port_id)));
+                    return Some((current, on_box.then(|| name.to_string())));
                 }
                 _ => break,
             }
         }
-        Some((self.instances[current].node.id.clone(), None))
+        Some((current, None))
     }
 
-    /// The box of an instance with the boxes nested in it.
+    /// The box of an instance with the boxes nested in it. A closed part lists its
+    /// parts in a `parts` compartment instead, as declared (§7.11), above what it
+    /// performs.
     fn tree(&mut self, instance: usize) -> GraphNode {
         let nested = std::mem::take(&mut self.instances[instance].nested);
+        if self.instances[instance].folded {
+            let mut node = self.instances[instance].node.clone();
+            if !nested.is_empty() {
+                let lines = nested.iter().map(|child| self.instances[*child].node.name.clone()).collect();
+                node.compartments.insert(0, Compartment { title: Some("parts".to_string()), lines });
+                (node.width, node.height) =
+                    box_size(&node.name, &node.compartments, MIN_WIDTH, HEADER_HEIGHT, &node.keyword);
+            }
+            return node;
+        }
         let children: Vec<GraphNode> = nested.iter().map(|child| self.tree(*child)).collect();
         let mut node = self.instances[instance].node.clone();
         if !children.is_empty() {
@@ -246,19 +309,27 @@ impl Extraction<'_> {
 ///
 /// The top-level boxes are the exposed parts.
 pub fn extract_physical_graph(ast: &Ast, exposed: &[NodeId]) -> DiagramGraph {
-    let mut extraction = Extraction { ast, instances: Vec::new(), pending: Vec::new(), flows: Vec::new() };
+    extract_folded_physical_graph(ast, exposed, &HashSet::new())
+}
+
+/// The physical view with the parts in `folded` drawn closed wherever they are
+/// nested, as a view per level splits the product: each lists its parts instead of
+/// drawing them, and keeps its ports and the connections and flows that reach in
+/// from outside it, on its border. What is inside it is drawn one level down.
+pub fn extract_folded_physical_graph(ast: &Ast, exposed: &[NodeId], folded: &HashSet<NodeId>) -> DiagramGraph {
+    let mut extraction = Extraction { ast, folded, instances: Vec::new(), pending: Vec::new(), flows: Vec::new() };
     let mut roots = Vec::new();
     for usage in exposed.iter().copied().filter(|element| ast[*element].ty == Type::PartUsage) {
         let ty = ast.target(usage, Prop::Type);
-        let root = extraction.add(part_box(ast, qualified_name(ast, usage), usage, ty), usage);
+        let root = extraction.add(part_box(ast, qualified_name(ast, usage), usage, ty), usage, None);
         let members: Vec<NodeId> = ast.children(usage, Prop::Members).collect();
         extraction.expand(root, ty, &members, &Vec::from_iter(ty));
         roots.push(root);
     }
 
     let mut edges: Vec<GraphEdge> = Vec::new();
-    for pending in &extraction.pending {
-        let Some((source, target)) = extraction.ends(pending) else {
+    for pending in std::mem::take(&mut extraction.pending) {
+        let Some((source, target)) = extraction.ends(&pending) else {
             continue;
         };
         // A connection is labelled as declared (§8.2.3.13): `: Interface` for an
@@ -275,8 +346,8 @@ pub fn extract_physical_graph(ast: &Ast, exposed: &[NodeId]) -> DiagramGraph {
     // arrowhead labelled with what flows; any other is a line of its own, since a
     // flow connects its ends by itself (§7.16.2, §8.2.3.16).
     let end_of = |id: &String, port: &Option<String>| (id.clone(), port.clone());
-    for pending in &extraction.flows {
-        let Some((source, target)) = extraction.ends(pending) else {
+    for pending in std::mem::take(&mut extraction.flows) {
+        let Some((source, target)) = extraction.ends(&pending) else {
             continue;
         };
         let (payload, name) = payload_and_name(ast, pending.connection);

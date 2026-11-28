@@ -40,6 +40,19 @@ pub struct LaidOutNode {
     pub element: Option<NodeId>,
     /// Where that element is declared, written into the SVG so a viewer can open it.
     pub source: Option<SourceMark>,
+    /// The view one level down the box opens, when it has one.
+    pub opens: Option<ViewLink>,
+}
+
+/// A view a box links to: the file it is rendered to, and its name.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct ViewLink {
+    pub file: String,
+    pub heading: String,
+    /// What the box names the view beside the mark, if it does: a box drawn closed
+    /// does, since what it holds is drawn only there, which a reader on paper has to
+    /// find.
+    pub name: Option<String>,
 }
 
 /// A file and a line, 1-based, as ortho reports a problem at.

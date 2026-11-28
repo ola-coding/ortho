@@ -72,7 +72,15 @@ new SysML v2 viewers (SysON, Tom Sawyer) **expand and collapse in place**.
 ### 1. Links between the views you already have (small)
 
 A box whose element another view exposes gets a small mark in its bottom-right
-corner, as in EA and Cameo. In the previews, clicking the mark opens that
+corner, as in EA and Cameo. **Decided on 2026-11-28:** the mark is two small
+rounded boxes joined by a line, the icon UML gives a composite state whose
+insides are drawn elsewhere (UML 2.5, Fig. 14.8, shown there but not defined)
+and EA gives any composite element. SysML v2 defines none. **Also decided:**
+the levels stay within one kind of view, each about one concern, as UML's
+icon opens a diagram of the same kind. Hardware goes up and down on the
+physical view, software on the implementation view. The deployment view draws
+the drone too, but for another concern, so it opens no physical view; moving
+between kinds of view, if wanted, gets a look of its own. In the previews, clicking the mark opens that
 view's tab, and the view's tab offers a way back up. In the SVG it is a plain
 `<a href>` to the other SVG, so it also works when the file is opened in a
 browser. Clicking anywhere else on a box still opens its source line, as it
@@ -119,15 +127,22 @@ The same rule works in the other views:
   listing its modules, and its imports are kept.
 - **Physical and Deployment:** as in the mock-up.
 
-Questions to settle before building it:
+Questions settled on 2026-11-28, on a mock-up of the survey drone in the VS
+Code preview:
 
 - **A connection into a folded part.** In the mock-up, `drone.radio.rf` ends
   at the drone's border. Should the port carry its full path (`radio.rf`), or
-  only the name of the port inside?
+  only the name of the port inside? **The path, `radio.rf`,** as the model
+  writes the chain; the name alone would repeat where two parts inside have
+  ports of one name, as the drone's `fc` and `companion` both have `powerIn`.
 - **Paper.** On a printout the mark cannot be clicked. Should the mark stay
-  only an icon, or should the folded box also name its view?
+  only an icon, or should the folded box also name its view? **It names its
+  view, small, beside the mark,** without the lead-in both views' names share
+  up to a separator, since the reader is in that kind of view already:
+  `Drone`, not `Physical view — Drone`. A name that shares none is kept whole.
 - **Opt-out.** Should a view be able to draw everything anyway? The strict way
   would be `expose system::**;`, which, read literally, asks for all levels.
+  **Yes, `::**` draws every level,** the marks kept.
 
 ### 3. Expand and collapse in the preview (not recommended)
 

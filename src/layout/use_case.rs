@@ -59,6 +59,7 @@ fn laid_out(n: &GraphNode, id: String, x: f64, y: f64) -> LaidOutNode {
         height: n.height,
         element: n.element,
         source: None,
+        opens: None,
     }
 }
 

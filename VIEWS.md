@@ -47,6 +47,15 @@ names the view, and its bottom-right corner the file that declares it. The
 notation leaves colour open, so ortho's carries no meaning: one flat tint marks
 a box's name, and the keyword says what the box is.
 
+A box that another view of the same kind shows one level down, as a physical
+view exposing `system::drone` shows the drone, carries a small mark in its
+bottom-right corner: two small rounded boxes joined by a line, as UML marks a
+composite state whose insides are drawn elsewhere, and Enterprise Architect a
+composite element. The mark links to that view's diagram, beside this one.
+The levels stay within one kind of view, each about one concern: hardware goes
+up and down on the physical view, software on the implementation view. SysML
+v2 defines no such mark; it is how ortho lets you move between levels.
+
 ## Use case view
 
 How the system is used, and by whom — nothing about how it works.
@@ -110,6 +119,15 @@ along a connection is a filled arrowhead on its line, pointing the way it goes,
 beside the name of what flows, `Water` (§8.2.3.16); a flow between ports no
 connection joins is a line of its own. A part lists the functions it realizes.
 Attribute values are not drawn.
+
+A part that a physical view of its own draws, one level down, is drawn closed:
+it lists its parts in a *parts* compartment instead of drawing them (§7.11),
+and a connection from outside to a port inside it ends on its border, at a
+port named by the path inside it, `radio.rf`. Beside the mark it names the
+view that draws it, without the words both views' names begin with, so a
+reader on paper knows where to look: `Drone`, in `Physical view — Survey
+Drone`. A view that exposes `system::**`, every level below (§7.26.2), draws
+them all open.
 
 ## Deployment view
 

@@ -163,6 +163,18 @@ parsed but not yet read.
   come from what it draws (`box_of`). Each box carries the file and line that
   declare it, as `data-file` and `data-line`, so a viewer can open the line
   when the box is clicked.
+- **A box with a view of its own one level down** (`Levels`) carries a mark in
+  its bottom-right corner, an `<a href>` to that view's file, so it works in a
+  browser too. A box holding nothing else is made `MARK_ROOM` taller before
+  the layout, so the mark clears its name and compartments; one holding others
+  has the room below them. The previews open the view's tab when the mark is
+  clicked, and above a view that boxes link to, put a button back up to each
+  view that does, found by its `<a href>`. The levels stay within one kind of
+  view. On the physical view, such a part is drawn closed
+  (`extract_folded_physical_graph`): its parts listed, an end inside it that a
+  line from outside reaches moved to its border, at a port named by the path,
+  `radio.rf`, and the view's name beside the mark (`name_seen_from`), the box
+  widened for it (`mark_width`). A view exposing with `::**` draws every level.
 - **Drawn for landscape A4** (`src/render/page.rs`): `ortho render` warns of a
   view whose 12 px names would print below 6 pt on A4 inside 10 mm margins,
   which allows about 1570 × 1077 px.
@@ -469,34 +481,52 @@ Open, in priority order:
     at the top of its diagram opens a view that exposes only some of the boxes
     there, as a view of one package of software is below the view of all of
     them, each exposed; a view of the same boxes stands beside it. Where two
-    views are below, the one declared first. The levels are read from what
-    each diagram draws, not only from what it exposes, so the deployment view's
-    drone opens the drone's physical view, while its `system`, a frame at its
-    top as on the physical view, opens nothing. A table of requirements draws
-    no box, and opens nothing.
-  - [ ] **Links:** such a box gets a small mark in its bottom-right corner, as
-    Cameo and Enterprise Architect mark one, and in the SVG an `<a href>` to
-    the other view's file, so the link works in a browser too. In the VS Code
-    preview and the browser preview of `ortho lsp`, clicking the mark opens
-    that view's tab, and the lower view offers a way back up to the view that
-    links to it. A click anywhere else on a box still opens its line.
-  - [ ] **Settle three questions** before folding, with Ola, on a mock-up:
-    how a connection into a folded part ends on its border (`radio.rf`, the
-    path from the folded part, or the inner port's name alone); whether the
-    printed page needs more than the mark, such as the view's name in the
-    folded box; and whether `expose X::**;`, read as the spec reads it, draws
-    every level anyway.
-  - [ ] **Fold on the physical view:** a part another view exposes is drawn
-    closed, with its parts in a `parts` textual compartment, as §7.11 lists
-    them, the ports that connections from outside reach on its border, and
-    those connections and flows kept. The survey drone splits into the system,
-    the drone and the ground station.
+    views are below, the one declared first. The levels stay within one kind
+    of view, each about one concern: hardware goes up and down on the physical
+    view, software on the implementation view. The deployment view draws the
+    drone too, but for another concern, so its drone opens no physical view
+    (decided with Ola on 2026-11-28). A table of requirements draws no box, and
+    opens nothing.
+  - [x] **Links:** such a box gets a mark in its bottom-right corner, two
+    small rounded boxes joined by a line, as UML marks a composite state whose
+    insides are drawn elsewhere (UML 2.5, Fig. 14.8, which shows it without
+    defining it) and Enterprise Architect a composite element, which in the
+    SVG is an `<a href>` to the other view's file, so the link works in a
+    browser too. A box holding nothing else grows 20 px to make room for it.
+    In the VS Code preview and the browser preview of `ortho lsp`, clicking
+    the mark opens that view's tab, and above the lower view a button goes
+    back up to each view that links to it. A click anywhere else on a box
+    still opens its line. `tests/views/` has a view per level for a part with
+    parts, a part with none, a package and a branch of a function tree. A
+    lifeline on the process view links nowhere yet.
+  - [x] **Settle three questions,** with Ola on a mock-up to click through
+    (decided on 2026-11-28). A connection into a closed part ends on its
+    border at a port named by the path from it, `radio.rf`, as the model
+    writes the chain; the inner port's name alone, `rf`, would repeat where
+    two parts inside have ports of one name. A closed box names the view it
+    opens beside the mark, small, for a reader on paper, without the lead-in
+    both views' names share up to a separator: `Drone`, seen from `Physical
+    view — Survey Drone` (`name_seen_from`). And `expose X::**;`, read as the
+    spec reads it, draws every level, the marks kept, while `expose X;` draws
+    the parts with views of their own closed.
+  - [x] **Fold on the physical view** (`extract_folded_physical_graph`): a
+    part another physical view exposes is drawn closed where it is nested,
+    with its parts in a `parts` textual compartment, as §7.11 lists them,
+    above what it performs. It keeps its own ports, and gets one on its border
+    for each end inside it that a connection or flow from outside reaches;
+    what connects and flows inside it is drawn one level down. Split into the
+    system, the drone and the ground station, the survey drone's top view is
+    three boxes and one line, 310 × 554 px instead of 784 × 1008; the examples
+    themselves are split by level under *Docs and checks*.
   - [ ] **Fold on the logical view:** a branch with a view of its own,
     `expose MakeBeverage::prepareWater;`, is one box with the mark, without
     its sub-tree.
   - [ ] **Fold on the implementation and deployment views:** a package with a
     view of its own is a closed package box listing its modules, its imports
-    kept; a device with one lists what it holds.
+    kept; a device with one lists what it holds. Since the levels stay within
+    one kind of view, a device needs a deployment view of its own, and how to
+    write one is open: a deployment view exposes packages of allocations, not
+    the devices it draws.
   - [ ] **Docs and checks:** VIEWS.md, LANGUAGE.md's *Keeping a view on one
     page* and the AI instructions in `ai/` say to add a view per level; the
     A4 warning suggests it; the examples split their largest views by level.

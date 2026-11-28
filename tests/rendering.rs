@@ -28,6 +28,7 @@ fn node(shape: NodeShape, keyword: &str, name: &str) -> LaidOutNode {
         height: 90.0,
         element: None,
         source: None,
+        opens: None,
     }
 }
 

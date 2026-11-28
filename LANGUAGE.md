@@ -171,7 +171,9 @@ thing, read better than one crowded one:
   exposing a package of its own.
 - **Implementation view:** expose fewer packages, `expose Onboard;`, in a view
   for each layer or stack, rather than the whole software at once.
-- **Physical view:** expose one subsystem's `part`, not the whole product.
+- **Physical view:** a view for each subsystem, `expose system::drone;`,
+  beside the product's. The product's view then draws the subsystem closed,
+  its parts listed, linked to the subsystem's view.
 - **Process view:** one scenario per view; a scenario with more than about
   eight lifelines is two scenarios.
 - **Deployment view:** one view for each host, or each kind of host.
@@ -459,6 +461,8 @@ package Hardware {
 | `interface def` with its `end`s, `port def` | nothing. They type interfaces and ports. |
 | `attribute name : Type = value;` | nothing |
 | `perform Functions::use.branch.leaf;` in a part or its definition | a line in its *perform actions* compartment |
+| another physical view, `expose system::drone;`, exposing a part this one draws nested | that part closed: its parts in a *parts* compartment, a connection from outside to a port inside it ending on its border at a port named by the path, `radio.rf`, and a mark naming that view, linked to it |
+| `expose system::**;` in the view | every level drawn open, a part with a view of its own still marked |
 
 What a part inherits through `:>`, or performs through its definition, is
 drawn as if declared.

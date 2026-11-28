@@ -2,25 +2,27 @@
 use crate::diagrams::deployment::extract_deployment_graph;
 use crate::diagrams::implementation::extract_implementation_graph;
 use crate::diagrams::logical::extract_logical_graph;
-use crate::diagrams::physical::extract_physical_graph;
+use crate::diagrams::physical::extract_folded_physical_graph;
 use crate::diagrams::requirements::{documentation, extract_requirements, has_derivation, has_verification_case};
 use crate::diagrams::sequence::extract_sequence_model;
 use crate::diagrams::use_case::extract_use_case_graph;
-use crate::layout::SourceMark;
 use crate::layout::elk::{Algorithm, LayoutOptions, layout_graph};
 use crate::layout::tree::layout_tree;
 use crate::layout::use_case::layout_use_cases;
-use crate::model::graph::DiagramGraph;
+use crate::layout::{SourceMark, ViewLink};
+use crate::model::graph::{GraphNode, MARK_ROOM};
 use crate::model::views::{
-    DiagramKind, declared_views, diagram_kind, exposed_elements, view_file_name, view_heading, why_undrawable,
+    DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, exposes_every_level, name_seen_from,
+    view_file_name, view_heading, why_undrawable,
 };
 use crate::parser::ast::{NodeId, Prop};
 use crate::parser::workspace::Workspace;
 use crate::render::page::{page_warning, svg_size};
 use crate::render::requirements::{Specification, render_requirements_markdown, requirements_summary};
 use crate::render::sequence::render_sequence_svg;
-use crate::render::svg::{DiagramTitle, render_svg};
+use crate::render::svg::{DiagramTitle, mark_width, render_svg};
 use crate::render::theme::Theme;
+use std::collections::{HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
 
 pub struct RenderResult {
@@ -29,33 +31,35 @@ pub struct RenderResult {
     pub summary: String,
 }
 
-/// Renders the diagram a view of `kind` exposing `exposed` shows, or why ELK could not lay it out.
-pub fn render_exposed(
+/// How a diagram is laid out: by ortho itself, for the use case and logical views,
+/// whose shape is fully determined, or else by ELK.
+enum Layout {
+    UseCases,
+    Tree,
+    Elk(LayoutOptions),
+}
+
+/// Renders the diagram `view`, a view of `kind`, or why ELK could not lay it out. A
+/// box with a view of its own one level down links to that view's file.
+fn render_diagram(
     workspace: &Workspace,
+    view: NodeId,
     kind: DiagramKind,
-    exposed: &[NodeId],
     title: &DiagramTitle,
     theme: &Theme,
 ) -> Result<RenderResult, String> {
     let ast = &workspace.ast;
-    let elk = |graph: DiagramGraph, options: LayoutOptions| -> Result<_, String> {
-        let laid_out = layout_graph(&graph, options)?;
-        Ok((graph, laid_out))
+    let exposed = &exposed_elements(ast, view);
+    let levels = Levels::new(ast, &model_views(workspace));
+    // A part with a view of its own is drawn closed on the physical view, unless the
+    // view asks for every level.
+    let folded = if kind == DiagramKind::Physical && !exposes_every_level(ast, view) {
+        levels.exposed_elsewhere(view)
+    } else {
+        HashSet::new()
     };
-    // The use case and logical views are laid out by ortho itself rather than ELK,
-    // since their shape is fully determined.
-    let (graph, laid_out) = match kind {
+    let (mut graph, layout) = match kind {
         DiagramKind::Requirements => return Err("A table of requirements is no diagram.".to_string()),
-        DiagramKind::UseCase => {
-            let graph = extract_use_case_graph(ast, exposed);
-            let laid_out = layout_use_cases(&graph);
-            (graph, laid_out)
-        }
-        DiagramKind::Logical => {
-            let graph = extract_logical_graph(ast, exposed, &workspace.packages());
-            let laid_out = layout_tree(&graph);
-            (graph, laid_out)
-        }
         DiagramKind::Process => {
             let mut sequence = extract_sequence_model(ast, exposed);
             for lifeline in &mut sequence.lifelines {
@@ -66,24 +70,68 @@ pub fn render_exposed(
                 summary: format!("{} lifeline(s), {} message(s)", sequence.lifelines.len(), sequence.messages.len()),
             });
         }
-        DiagramKind::Implementation => {
-            let options = LayoutOptions { grid_leaves: true, ..LayoutOptions::default() };
-            elk(extract_implementation_graph(ast, exposed), options)?
+        DiagramKind::UseCase => (extract_use_case_graph(ast, exposed), Layout::UseCases),
+        DiagramKind::Logical => (extract_logical_graph(ast, exposed, &workspace.packages()), Layout::Tree),
+        DiagramKind::Implementation => (
+            extract_implementation_graph(ast, exposed),
+            Layout::Elk(LayoutOptions { grid_leaves: true, ..LayoutOptions::default() }),
+        ),
+        DiagramKind::Physical => {
+            (extract_folded_physical_graph(ast, exposed, &folded), Layout::Elk(LayoutOptions::default()))
         }
-        DiagramKind::Physical => elk(extract_physical_graph(ast, exposed), LayoutOptions::default())?,
-        DiagramKind::Deployment => {
-            let options = LayoutOptions { algorithm: Algorithm::RectPacking, ..LayoutOptions::default() };
-            elk(extract_deployment_graph(ast, exposed, &workspace.packages()), options)?
-        }
+        DiagramKind::Deployment => (
+            extract_deployment_graph(ast, exposed, &workspace.packages()),
+            Layout::Elk(LayoutOptions { algorithm: Algorithm::RectPacking, ..LayoutOptions::default() }),
+        ),
     };
-    let mut laid_out = laid_out;
+    // A box drawn closed is one nested in another that has a view of its own.
+    let top = graph.top_elements();
+    let links: HashMap<NodeId, ViewLink> = levels
+        .opened(view, &graph)
+        .into_iter()
+        .map(|(element, below)| {
+            let heading = view_heading(ast, below);
+            let closed = folded.contains(&element) && !top.contains(&element);
+            let name = closed.then(|| name_seen_from(view_heading(ast, view), heading));
+            (element, ViewLink { file: view_file_name(ast, below), heading: heading.to_string(), name })
+        })
+        .collect();
+    make_room_for_marks(&mut graph.nodes, &links);
+    let mut laid_out = match layout {
+        Layout::UseCases => layout_use_cases(&graph),
+        Layout::Tree => layout_tree(&graph),
+        Layout::Elk(options) => layout_graph(&graph, options)?,
+    };
     for node in &mut laid_out.nodes {
         node.source = source_mark(workspace, node.element);
+        node.opens = node.element.and_then(|element| links.get(&element)).cloned();
     }
     Ok(RenderResult {
         content: render_svg(&laid_out, title, theme),
         summary: format!("{} node(s), {} edge(s)", laid_out.nodes.len(), graph.edges.len()),
     })
+}
+
+/// Every view the model declares, in the order declared: file by file, as the files were given.
+fn model_views(workspace: &Workspace) -> Vec<NodeId> {
+    workspace.documents.iter().flat_map(|document| declared_views(&workspace.ast, document.root)).collect()
+}
+
+/// Room at the bottom of each box that opens a view, for the mark there, clear of
+/// what the box lists, and across it for the name of the view when it names it. A
+/// box holding others has room below them already.
+fn make_room_for_marks(nodes: &mut [GraphNode], links: &HashMap<NodeId, ViewLink>) {
+    for node in nodes {
+        let link = node.element.and_then(|element| links.get(&element));
+        if let Some(link) = link {
+            node.width = node.width.max(mark_width(link));
+        }
+        match node.children.as_deref_mut() {
+            Some(children) if !children.is_empty() => make_room_for_marks(children, links),
+            _ if link.is_some() => node.height += MARK_ROOM,
+            _ => {}
+        }
+    }
 }
 
 /// Where an element a box stands for is declared, the file named from the working
@@ -105,7 +153,7 @@ pub fn render_view(
     let ast = &workspace.ast;
     match diagram_kind(ast, view) {
         DiagramKind::Requirements => Ok(render_requirements(workspace, view, out)),
-        kind => render_exposed(workspace, kind, &exposed_elements(ast, view), title, theme),
+        kind => render_diagram(workspace, view, kind, title, theme),
     }
 }
 

@@ -3,14 +3,19 @@
 use ortho::diagrams::deployment::extract_deployment_graph;
 use ortho::diagrams::implementation::extract_implementation_graph;
 use ortho::diagrams::logical::extract_logical_graph;
-use ortho::diagrams::physical::extract_physical_graph;
+use ortho::diagrams::physical::{extract_folded_physical_graph, extract_physical_graph};
 use ortho::diagrams::use_case::extract_use_case_graph;
-use ortho::model::views::{DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, view_heading};
+use ortho::model::graph::GraphNode;
+use ortho::model::views::{
+    DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, name_seen_from, view_heading,
+};
 use ortho::parser::ast::NodeId;
 use ortho::parser::workspace::{Severity, Workspace};
+use ortho::pipeline::render_views;
+use ortho::render::theme::LIGHT;
 
 mod common;
-use common::{all_nodes, parse_ok, repository};
+use common::{all_nodes, lines_of, names, parse_ok, repository};
 
 /// Every view the model declares, in the order declared.
 fn all_views(workspace: &Workspace) -> Vec<NodeId> {
@@ -87,16 +92,15 @@ fn survey_drone_in_levels() -> Workspace {
 }
 
 #[test]
-fn a_part_opens_the_view_that_exposes_it_from_every_view_that_draws_it() {
+fn a_part_opens_the_view_of_the_same_kind_that_exposes_it() {
     let workspace = survey_drone_in_levels();
     let drone = ("drone : SurveyDrone", "Physical view — Drone");
     let ground = ("ground : GroundStation", "Physical view — Ground station");
     assert_eq!(opened(&workspace, "Physical view — Survey Drone"), pairs(&[drone, ground]));
-    // The deployment view draws them as the devices the computers are fitted in, in
-    // the order the computers are allocated to, so they open the same views. The
-    // system frames both at the top, so the system's view stands beside the
-    // deployment view, and its frame opens nothing.
-    assert_eq!(opened(&workspace, "Deployment view — Survey Drone"), pairs(&[ground, drone]));
+    // The deployment view draws them too, as the devices the computers are fitted
+    // in, but for another concern: which hardware runs which software. A physical
+    // view is no level below it, so they open nothing there.
+    assert_eq!(opened(&workspace, "Deployment view — Survey Drone"), pairs(&[]));
     // One level down, the drone is what the view exposes: it opens nothing, and
     // neither does the system's view above it, which no box here stands for.
     assert_eq!(opened(&workspace, "Physical view — Drone"), pairs(&[]));
@@ -161,4 +165,138 @@ fn of_two_views_below_the_one_declared_first_opens_a_box() {
     // Two views of the drone stand side by side, and open neither the other.
     assert_eq!(opened(&workspace, "Drone power"), pairs(&[]));
     assert_eq!(opened(&workspace, "Drone data"), pairs(&[]));
+}
+
+/// The SVG of each view a model renders to, by its file.
+fn rendered(workspace: &Workspace) -> Vec<(String, String)> {
+    let rendering = render_views(workspace, &LIGHT, "diagrams").unwrap();
+    rendering.rendered.into_iter().map(|view| (view.file, view.result.content)).collect()
+}
+
+/// Each box of an SVG that links to another view: the line that declares the box,
+/// and the file it links to.
+fn links(svg: &str) -> Vec<(usize, String)> {
+    svg.split("<g data-file=\"")
+        .skip(1)
+        .filter_map(|group| {
+            let line = group.split_once("data-line=\"")?.1.split_once('"')?.0.parse().ok()?;
+            let href = group.split_once("<a href=\"")?.1.split_once('"')?.0;
+            Some((line, href.to_string()))
+        })
+        .collect()
+}
+
+#[test]
+fn links_a_box_with_a_view_of_its_own_to_that_views_file() {
+    let views = rendered(&survey_drone_in_levels());
+    let svg = |file: &str| &views.iter().find(|(written, _)| written == file).unwrap().1;
+    // `part drone : SurveyDrone;` and `part ground : GroundStation;`, on lines 166 and 167.
+    let below =
+        vec![(166, "physical-view-drone.svg".to_string()), (167, "physical-view-ground-station.svg".to_string())];
+    assert_eq!(links(svg("physical-view-survey-drone.svg")), below);
+    assert!(svg("physical-view-survey-drone.svg").contains("<title>Open Physical view — Drone</title>"));
+    // Drawn closed, the drone names its view beside the mark, for a reader on paper,
+    // without the lead-in both views' names share.
+    assert!(svg("physical-view-survey-drone.svg").contains(">Drone</text>"));
+    // Every other view of the model, the drone's own and the deployment view
+    // included, links nowhere.
+    for (file, content) in &views {
+        if file != "physical-view-survey-drone.svg" {
+            assert!(!content.contains("<a href"), "{file} links to a view");
+        }
+    }
+}
+
+#[test]
+fn makes_room_for_the_mark_in_a_box_that_holds_nothing_else() {
+    let model = |levels: &str| {
+        parse_ok(&format!(
+            "package Hardware {{
+                part def Radio;
+                part def System {{ part radio : Radio; }}
+                part system : System;
+                view 'System' : InterconnectionView {{ expose system; }}
+                {levels}
+            }}"
+        ))
+    };
+    let radio = |workspace: &Workspace| {
+        let views = rendered(workspace);
+        let svg = &views.iter().find(|(file, _)| file == "system.svg").unwrap().1;
+        let group = svg.split("<g data-file=\"").find(|group| group.contains(">radio : Radio<")).unwrap();
+        group.split_once("height=\"").unwrap().1.split_once('"').unwrap().0.parse::<f64>().unwrap()
+    };
+    let alone = radio(&model(""));
+    let with_its_own = radio(&model("view 'Radio' : InterconnectionView { expose system::radio; }"));
+    assert_eq!(with_its_own - alone, 20.0);
+}
+
+#[test]
+fn draws_a_part_with_a_view_of_its_own_closed_with_its_parts_listed() {
+    let workspace = survey_drone_in_levels();
+    let ast = &workspace.ast;
+    let levels = Levels::new(ast, &all_views(&workspace));
+    let view = view(&workspace, "Physical view — Survey Drone");
+    let graph = extract_folded_physical_graph(ast, &exposed_elements(ast, view), &levels.exposed_elsewhere(view));
+    let nodes = all_nodes(&graph.nodes);
+    assert_eq!(
+        names(nodes.iter().copied()),
+        ["system : SurveyDroneSystem", "drone : SurveyDrone", "ground : GroundStation"]
+    );
+    assert_eq!(lines_of(nodes[2], "parts"), ["tablet : OperatorTablet", "radio : IpRadio"]);
+    // What connects and flows inside the drone is drawn one level down. The radio
+    // link reaches into both, so it lands on their borders, at a port named by the
+    // path to the radio's.
+    let [link] = &graph.edges[..] else { panic!("{:?}", graph.edges) };
+    assert_eq!(link.label.as_deref(), Some(": RadioLink"));
+    let port = |node: &GraphNode, id: &Option<String>| {
+        node.ports.iter().find(|port| Some(&port.id) == id.as_ref()).map(|port| port.label.clone())
+    };
+    assert_eq!(port(nodes[1], &link.source_port_id).as_deref(), Some("radio.rf"));
+    assert_eq!(port(nodes[2], &link.target_port_id).as_deref(), Some("radio.rf"));
+}
+
+#[test]
+fn draws_every_level_of_a_view_that_asks_for_them() {
+    let model = |expose: &str| {
+        parse_ok(&format!(
+            "package Hardware {{
+                part def Radio;
+                part def Drone {{ part radio : Radio; }}
+                part def System {{ part drone : Drone; }}
+                part system : System;
+                view 'System' : InterconnectionView {{ expose {expose}; }}
+                view 'Drone' : InterconnectionView {{ expose system::drone; }}
+            }}"
+        ))
+    };
+    let system =
+        |workspace: &Workspace| rendered(workspace).into_iter().find(|(file, _)| file == "system.svg").unwrap().1;
+    let folded = system(&model("system"));
+    assert!(folded.contains(">parts</text>") && folded.contains(">radio : Radio</text>"));
+    let boxes = |svg: &str| svg.matches("<g data-file=").count();
+    assert_eq!(boxes(&folded), 2, "the system, and the drone closed, its radio listed");
+    // `::**` exposes every level below (§7.26.2): the drone is drawn open, and still
+    // opens its own view.
+    assert!(folded.contains(">Drone</text>"), "a closed box names its view");
+    let open = system(&model("system::**"));
+    assert_eq!(boxes(&open), 3);
+    assert!(open.contains("<a href=\"drone.svg\">"));
+    assert!(!open.contains(">Drone</text>"), "an open box draws what it holds, so it names no view");
+}
+
+#[test]
+fn names_the_view_a_box_opens_without_the_lead_in_both_names_share() {
+    let here = "Physical view — Survey Drone";
+    assert_eq!(name_seen_from(here, "Physical view — Drone"), "Drone");
+    assert_eq!(name_seen_from(here, "Physical view — Ground station"), "Ground station");
+    // The lead-in ends at a separator, so what follows it is kept whole.
+    assert_eq!(name_seen_from("Physical view — Drone", "Physical view — Drone propulsion"), "Drone propulsion");
+    assert_eq!(name_seen_from("Fysisk vy: Drönare", "Fysisk vy: Radio"), "Radio");
+    assert_eq!(name_seen_from("Hardware - Drone", "Hardware - Radio"), "Radio");
+    // A hyphen inside a word separates nothing.
+    assert_eq!(name_seen_from("Wi-Fi router", "Wi-Fi antenna"), "Wi-Fi antenna");
+    // Nothing shared, or nothing after it, and the name is kept whole.
+    assert_eq!(name_seen_from("Drone hardware", "Physical view — Radio"), "Physical view — Radio");
+    assert_eq!(name_seen_from("Physical view: Drone", "Physical view:"), "Physical view:");
 }

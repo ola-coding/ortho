@@ -1,7 +1,7 @@
 //! Which views a model declares, and how ortho draws each.
 use crate::model::graph::DiagramGraph;
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
@@ -116,6 +116,12 @@ pub fn exposed_elements(ast: &Ast, view: NodeId) -> Vec<NodeId> {
     ast.children(view, Prop::Exposes).filter_map(|expose| ast.target(expose, Prop::Element)).collect()
 }
 
+/// Whether a view exposes anything with every level below it, `expose system::**;`,
+/// which asks for all of them (§7.26.2), so it draws none of them closed.
+pub fn exposes_every_level(ast: &Ast, view: NodeId) -> bool {
+    ast.children(view, Prop::Exposes).any(|expose| ast.flag(expose, Prop::Recursive))
+}
+
 /// Why ortho cannot draw a view, or nothing when it can. A model may declare any
 /// view; one other than these is skipped, for this reason.
 pub fn why_undrawable(ast: &Ast, view: NodeId) -> Option<String> {
@@ -194,14 +200,36 @@ pub fn diagram_kind(ast: &Ast, view: NodeId) -> DiagramKind {
     diagram_kind_of(ast, standard_view(ast, view), &exposed_elements(ast, view))
 }
 
+/// The name a box gives the view it opens, beside its mark: that view's name without
+/// the lead-in it shares with the name of the view the box is on, up to a separator,
+/// since the reader is there already. Seen from 'Physical view — Survey Drone',
+/// 'Physical view — Drone' is 'Drone'. A dash, a spaced hyphen or a colon separates;
+/// a name that shares no lead-in, or nothing else, is kept whole.
+pub fn name_seen_from(here: &str, there: &str) -> String {
+    let lead_in = ["—", "–", " - ", ":"]
+        .iter()
+        .flat_map(|separator| there.match_indices(separator).map(move |(at, _)| at + separator.len()))
+        .filter(|end| here.starts_with(&there[..*end]))
+        .max();
+    match lead_in.map(|end| there[end..].trim_start()) {
+        Some(rest) if !rest.is_empty() => rest.to_string(),
+        _ => there.to_string(),
+    }
+}
+
 /// Which view a box opens, one level down. A big model is split into levels by a view
 /// per level: `expose system;` draws the whole system and `expose system::drone;` the
 /// drone, and a branch of a function tree or a package of software has a view of its
 /// own the same way. SysML v2 defines no navigation, but views nest (§7.26.5), so the
-/// model's own views say where the levels are.
+/// model's own views say where the levels are. The levels stay within one kind of
+/// view, each about one concern: hardware goes up and down on the physical view,
+/// software on the implementation view. A box that another kind of view also draws,
+/// as the deployment view draws the drone, is the same element seen for another
+/// concern, not a level below.
 pub struct Levels {
-    /// The views that draw a diagram, in the order declared, each with what it exposes.
-    views: Vec<(NodeId, Vec<NodeId>)>,
+    /// The views that draw a diagram, in the order declared, each with its kind and
+    /// what it exposes.
+    views: Vec<(NodeId, DiagramKind, Vec<NodeId>)>,
 }
 
 impl Levels {
@@ -210,22 +238,37 @@ impl Levels {
     pub fn new(ast: &Ast, views: &[NodeId]) -> Levels {
         let views = views
             .iter()
-            .filter(|view| {
-                why_undrawable(ast, **view).is_none() && diagram_kind(ast, **view) != DiagramKind::Requirements
-            })
-            .map(|view| (*view, exposed_elements(ast, *view)))
+            .filter(|view| why_undrawable(ast, **view).is_none())
+            .map(|view| (*view, diagram_kind(ast, *view), exposed_elements(ast, *view)))
+            .filter(|(_, kind, _)| *kind != DiagramKind::Requirements)
             .collect();
         Levels { views }
     }
 
+    /// The other views of the kind `view` is, each with what it exposes.
+    fn alongside(&self, view: NodeId) -> impl Iterator<Item = (NodeId, &[NodeId])> {
+        let kind = self.views.iter().find(|(this, _, _)| *this == view).map(|(_, kind, _)| *kind);
+        self.views
+            .iter()
+            .filter(move |(other, other_kind, _)| *other != view && Some(*other_kind) == kind)
+            .map(|(other, _, exposes)| (*other, exposes.as_slice()))
+    }
+
+    /// What the other views of the kind `view` is expose. A diagram of `view` draws
+    /// such an element closed where it draws it inside another box, since its own
+    /// view draws it one level down, and a box drawn closed opens that view.
+    pub fn exposed_elsewhere(&self, view: NodeId) -> HashSet<NodeId> {
+        self.alongside(view).flat_map(|(_, exposes)| exposes.iter().copied()).collect()
+    }
+
     /// The view each box of `graph`, the diagram `view` draws, opens, by the box's
-    /// element: another view that exposes the element and stands a level below. A box
-    /// drawn inside another, or below it in a tree, opens any view that exposes it, as
-    /// `expose system::drone;` is below `expose system;`. A box at the top of the
-    /// diagram opens a view that exposes only some of the boxes there, as the view of
-    /// one package of software is below the view of all of them; a view of the same
-    /// boxes stands beside it, and one of more above it. Of two views below, the one
-    /// declared first opens the box.
+    /// element: another view of the same kind that exposes the element and stands a
+    /// level below. A box drawn inside another, or below it in a tree, opens any such
+    /// view that exposes it, as `expose system::drone;` is below `expose system;`. A
+    /// box at the top of the diagram opens one that exposes only some of the boxes
+    /// there, as the view of one package of software is below the view of all of
+    /// them; a view of the same boxes stands beside it, and one of more above it. Of
+    /// two views below, the one declared first opens the box.
     pub fn opened(&self, view: NodeId, graph: &DiagramGraph) -> HashMap<NodeId, NodeId> {
         let top = graph.top_elements();
         let fewer = |exposes: &[NodeId]| {
@@ -233,11 +276,11 @@ impl Levels {
         };
         let mut opened = HashMap::new();
         for element in graph.elements() {
-            let below = self.views.iter().find(|(other, exposes)| {
-                *other != view && exposes.contains(&element) && (!top.contains(&element) || fewer(exposes))
-            });
-            if let Some((below, _)) = below {
-                opened.insert(element, *below);
+            let mut below = self
+                .alongside(view)
+                .filter(|(_, exposes)| exposes.contains(&element) && (!top.contains(&element) || fewer(exposes)));
+            if let Some((below, _)) = below.next() {
+                opened.insert(element, below);
             }
         }
         opened

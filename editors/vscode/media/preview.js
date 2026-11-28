@@ -98,8 +98,17 @@
       box.prepend(tip);
     }
     svg.addEventListener('click', (event) => {
-      // A box opens the line that declares it; anywhere else switches between
-      // fitting the panel and actual size.
+      // The mark on a box with a view of its own opens that view's tab; the rest of a
+      // box opens the line that declares it; anywhere else switches between fitting
+      // the panel and actual size.
+      const link = /** @type {Element} */ (event.target).closest('a[href]');
+      if (link) {
+        // VS Code would open the link itself, as a file.
+        event.preventDefault();
+        event.stopPropagation();
+        showView(link.getAttribute('href') || '');
+        return;
+      }
       const box = /** @type {Element} */ (event.target).closest('[data-line]');
       if (box) {
         vscode.postMessage({ type: 'open', file: box.getAttribute('data-file'), line: box.getAttribute('data-line') });
@@ -109,7 +118,38 @@
       save();
       diagram.classList.toggle('actual-size', state.actualSize);
     });
+    const up = viewsAbove(view);
+    if (up) diagram.append(up);
     diagram.append(svg, element('p', { class: 'summary' }, view.summary));
+  }
+
+  /**
+   * Turns to the view rendered to `file`, as its tab would.
+   * @param {string} file
+   */
+  function showView(file) {
+    const view = views.find((v) => v.file === file);
+    if (!view) return;
+    state.selected = view.title;
+    save();
+    showSelected();
+  }
+
+  /**
+   * The way back up from a view one level down: a button for each view with a box
+   * that links to it, or nothing when none does.
+   * @param {{ file: string }} view
+   */
+  function viewsAbove(view) {
+    const above = views.filter((other) => other !== view && other.svg.includes(`<a href="${view.file}">`));
+    if (above.length === 0) return undefined;
+    const nav = element('nav', { class: 'up', 'aria-label': 'The views above' });
+    for (const other of above) {
+      const button = element('button', { type: 'button', title: `Back up to ${other.heading}` }, `↑ ${other.title}`);
+      button.addEventListener('click', () => showView(other.file));
+      nav.append(button);
+    }
+    return nav;
   }
 
   /**

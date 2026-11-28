@@ -26,6 +26,11 @@ It is made for models that AI agents write and people review.
   requirement or a part that satisfies it, and Zed opens the line that
   declares it. On a view's declaration, the code action *Show
   in the preview* (Ctrl-., or Cmd-. on a Mac) turns the page to that view.
+- **Level by level.** A box that a view of its own shows one level down, such
+  as a drone in a physical view of its own, carries a small mark of two linked
+  boxes in its bottom-right corner. On the physical view it is drawn closed,
+  its parts listed and its view named beside the mark. Click it to open that view, and the button above it to
+  go back up.
 - **Problems as you type,** in every file of the model, not only the one
   open: a name that does not resolve, a syntax error, or two views that
   disagree, such as a function nothing performs. Zed's project diagnostics

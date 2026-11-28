@@ -3,11 +3,11 @@ use super::text_metrics::{Weight, measure_text};
 use super::theme::{Theme, radius_attrs};
 use crate::layout::{
     FLOW_ARROW, FLOW_LABEL_FONT, LaidOutDiagram, LaidOutEdge, LaidOutFlow, LaidOutNode, PORT_LABEL_FONT, PORT_SIZE,
-    Point, SourceMark,
+    Point, SourceMark, ViewLink,
 };
 use crate::model::graph::{
     BOX_HEADER_HEIGHT as HEADER_HEIGHT, COMPARTMENT_LINE_HEIGHT as LINE_HEIGHT, COMPARTMENT_PADDING,
-    COMPARTMENT_TITLE_HEIGHT, EdgeKind, NodeShape, USAGE_RADIUS,
+    COMPARTMENT_TITLE_HEIGHT, EdgeKind, MARK_ROOM, NodeShape, USAGE_RADIUS,
 };
 
 pub const PAD_X: f64 = 24.0;
@@ -203,7 +203,7 @@ fn render_package_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
             r#"<text x="{x}" y="{y}" text-anchor="middle"
           font-size="12" font-weight="600" fill="{text}">{name}</text>"#,
             x = Js(x + n.width / 2.0),
-            y = Js(y + 12.0 + (n.height - 12.0) / 2.0 + 4.0),
+            y = Js(y + 12.0 + (n.height - 12.0 - mark_room(n)) / 2.0 + 4.0),
             text = t.text,
             name = escape_xml(&n.name),
         )
@@ -214,7 +214,8 @@ fn render_package_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
           fill="{tint}" stroke="{stroke}" stroke-width="1.25" />
       <rect x="{x}" y="{body_y}" width="{width}" height="{body_height}"
           fill="{body}" stroke="{stroke}" stroke-width="1.25" />{gloss}
-      {name}</g>"#,
+      {name}{mark}</g>"#,
+        mark = opens_mark(n, x + n.width, y + n.height, t),
         x = Js(x),
         y = Js(y),
         tab_width = Js(tab_width),
@@ -287,7 +288,7 @@ fn render_box_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
     }
 
     // The keyword and name are centred in the name compartment.
-    let header = if holds_more { HEADER_HEIGHT } else { n.height };
+    let header = if holds_more { HEADER_HEIGHT } else { n.height - mark_room(n) };
     let top = y + (header - HEADER_HEIGHT) / 2.0;
     if !n.keyword.is_empty() {
         parts.push(format!(
@@ -367,7 +368,77 @@ fn render_box_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
         ));
     }
 
+    let mark = opens_mark(n, x + n.width, y + n.height, t);
+    if !mark.is_empty() {
+        parts.push(mark);
+    }
+
     format!("\n    <g{marks}>{}</g>", parts.join("\n      "))
+}
+
+/// The room kept at the bottom of a box holding nothing else for the mark there, so
+/// its name is centred above it; none for a box without a mark.
+fn mark_room(n: &LaidOutNode) -> f64 {
+    if n.opens.is_some() && !n.has_children { MARK_ROOM } else { 0.0 }
+}
+
+/// The area a box's mark takes, at its bottom right, as wide as it is.
+const MARK_AREA: f64 = 34.0;
+/// The size of the name of the view beside the mark.
+const MARK_NAME_FONT: f64 = 9.0;
+
+/// How wide a box has to be for its mark and, when it names its view, the name
+/// beside it, clear of the box's left side.
+pub fn mark_width(link: &ViewLink) -> f64 {
+    let name = link.name.as_ref().map_or(0.0, |name| 8.0 + measure_text(name, MARK_NAME_FONT, Weight::Regular));
+    name + MARK_AREA
+}
+
+/// The mark in the bottom-right corner of a box with a view of its own, one level
+/// down: two small rounded boxes joined by a line, as UML marks a composite state
+/// whose insides are drawn elsewhere and Enterprise Architect a composite element.
+/// A box drawn closed names the view beside it too, small, for a reader on paper.
+/// Mark and name are a link to that view's file, beside this one's, so it opens in a
+/// browser too, and the link's area reaches past them, so it is easy to hit. A box
+/// that opens no view has none.
+fn opens_mark(n: &LaidOutNode, right: f64, bottom: f64, t: &Theme) -> String {
+    let Some(opens) = &n.opens else {
+        return String::new();
+    };
+    let (x, y) = (right - 17.0, bottom - 11.0);
+    let area = mark_width(opens);
+    let name = if let Some(name) = &opens.name {
+        format!(
+            r#"
+        <text x="{at}" y="{baseline}" text-anchor="end" font-size="{size}" font-style="italic" fill="{keyword}">{heading}</text>"#,
+            at = Js(right - MARK_AREA),
+            baseline = Js(y + 3.0),
+            size = Js(MARK_NAME_FONT),
+            keyword = t.keyword,
+            heading = escape_xml(name),
+        )
+    } else {
+        String::new()
+    };
+    format!(
+        r##"<a href="{file}"><title>Open {heading}</title>
+        <rect x="{area_x}" y="{area_y}" width="{area}" height="24" fill="#000" fill-opacity="0" />{name}
+        <g fill="none" stroke="{stroke}" stroke-width="1.5"><rect x="{left}" y="{top}" width="8" height="7" rx="2" />
+          <rect x="{right}" y="{top}" width="8" height="7" rx="2" />
+          <line x1="{from}" y1="{y}" x2="{to}" y2="{y}" /></g></a>"##,
+        file = escape_xml(&opens.file),
+        heading = escape_xml(&opens.heading),
+        area_x = Js(right - area),
+        area_y = Js(bottom - 24.0),
+        area = Js(area),
+        stroke = t.box_stroke,
+        left = Js(x - 12.0),
+        right = Js(x + 4.0),
+        top = Js(y - 3.5),
+        from = Js(x - 4.0),
+        to = Js(x + 4.0),
+        y = Js(y),
+    )
 }
 
 /// Port labels are painted after every edge, so a line passing a port never strikes
