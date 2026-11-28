@@ -1,5 +1,7 @@
 //! Which views a model declares, and how ortho draws each.
+use crate::model::graph::DiagramGraph;
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
+use std::collections::HashMap;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
@@ -190,4 +192,54 @@ pub fn diagram_kind_of(ast: &Ast, definition: Option<StandardView>, exposed: &[N
 /// Which of ortho's views a view is.
 pub fn diagram_kind(ast: &Ast, view: NodeId) -> DiagramKind {
     diagram_kind_of(ast, standard_view(ast, view), &exposed_elements(ast, view))
+}
+
+/// Which view a box opens, one level down. A big model is split into levels by a view
+/// per level: `expose system;` draws the whole system and `expose system::drone;` the
+/// drone, and a branch of a function tree or a package of software has a view of its
+/// own the same way. SysML v2 defines no navigation, but views nest (§7.26.5), so the
+/// model's own views say where the levels are.
+pub struct Levels {
+    /// The views that draw a diagram, in the order declared, each with what it exposes.
+    views: Vec<(NodeId, Vec<NodeId>)>,
+}
+
+impl Levels {
+    /// The levels of a model's `views`, given in the order declared. A table of
+    /// requirements, which draws no box, and a view ortho does not draw open nothing.
+    pub fn new(ast: &Ast, views: &[NodeId]) -> Levels {
+        let views = views
+            .iter()
+            .filter(|view| {
+                why_undrawable(ast, **view).is_none() && diagram_kind(ast, **view) != DiagramKind::Requirements
+            })
+            .map(|view| (*view, exposed_elements(ast, *view)))
+            .collect();
+        Levels { views }
+    }
+
+    /// The view each box of `graph`, the diagram `view` draws, opens, by the box's
+    /// element: another view that exposes the element and stands a level below. A box
+    /// drawn inside another, or below it in a tree, opens any view that exposes it, as
+    /// `expose system::drone;` is below `expose system;`. A box at the top of the
+    /// diagram opens a view that exposes only some of the boxes there, as the view of
+    /// one package of software is below the view of all of them; a view of the same
+    /// boxes stands beside it, and one of more above it. Of two views below, the one
+    /// declared first opens the box.
+    pub fn opened(&self, view: NodeId, graph: &DiagramGraph) -> HashMap<NodeId, NodeId> {
+        let top = graph.top_elements();
+        let fewer = |exposes: &[NodeId]| {
+            exposes.iter().all(|element| top.contains(element)) && top.iter().any(|element| !exposes.contains(element))
+        };
+        let mut opened = HashMap::new();
+        for element in graph.elements() {
+            let below = self.views.iter().find(|(other, exposes)| {
+                *other != view && exposes.contains(&element) && (!top.contains(&element) || fewer(exposes))
+            });
+            if let Some((below, _)) = below {
+                opened.insert(element, *below);
+            }
+        }
+        opened
+    }
 }

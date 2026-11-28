@@ -461,11 +461,19 @@ Open, in priority order:
   what other tools do and the mock-up are in
   [docs/drill-down-views.md](docs/drill-down-views.md). Links come first,
   since they help on their own and change no drawing.
-  - [ ] **Which view opens a box:** for each element, the other views that
-    expose it: a part usage an `InterconnectionView` exposes,
-    `expose system::drone;` (a feature chain, `system.drone`, is not a
-    qualified name and does not parse), a branch of a function tree, a
-    package. Where two views expose the same element, the one declared first.
+  - [x] **Which view opens a box** (`Levels` in `src/model/views.rs`): another
+    view that exposes the box's element and stands a level below. A box drawn
+    inside another, or below it in a tree, opens any view that exposes it: a
+    part, `expose system::drone;` (a feature chain, `system.drone`, is not a
+    qualified name and does not parse), or a branch of a function tree. A box
+    at the top of its diagram opens a view that exposes only some of the boxes
+    there, as a view of one package of software is below the view of all of
+    them, each exposed; a view of the same boxes stands beside it. Where two
+    views are below, the one declared first. The levels are read from what
+    each diagram draws, not only from what it exposes, so the deployment view's
+    drone opens the drone's physical view, while its `system`, a frame at its
+    top as on the physical view, opens nothing. A table of requirements draws
+    no box, and opens nothing.
   - [ ] **Links:** such a box gets a small mark in its bottom-right corner, as
     Cameo and Enterprise Architect mark one, and in the SVG an `<a href>` to
     the other view's file, so the link works in a browser too. In the VS Code
