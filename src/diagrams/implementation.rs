@@ -82,19 +82,61 @@ fn holds_parts(ast: &Ast, package: NodeId) -> bool {
 /// A package box, with its sub-packages and the modules it declares drawn inside it.
 /// A module is a part def. A package-level part usage is an instance, the tree of
 /// deployable parts the deployment view allocates from, not a module, so it is left
-/// off this view. A package in `folded` is drawn closed.
-fn package_node(ast: &Ast, package: NodeId, folded: &HashSet<NodeId>) -> GraphNode {
-    if folded.contains(&package) {
+/// off this view. A package in `folded` has a view of its own, which draws what it
+/// holds in full: as a layer of a stack, `layer`, it is drawn as a band of its
+/// members by name; anywhere else it is drawn closed.
+fn package_node(ast: &Ast, package: NodeId, folded: &HashSet<NodeId>, layer: bool) -> GraphNode {
+    if folded.contains(&package) && !layer {
         return closed_package_node(ast, package);
     }
+    let band = folded.contains(&package);
     let mut children = Vec::new();
     for member in ast.children(package, Prop::Members) {
         match ast[member].ty {
-            Type::PackageDecl if holds_parts(ast, member) => children.push(package_node(ast, member, folded)),
+            Type::PackageDecl if holds_parts(ast, member) && band => children.push(named_package_node(ast, member)),
+            Type::PackageDecl if holds_parts(ast, member) => children.push(package_node(ast, member, folded, false)),
+            Type::PartDef if band => children.push(named_module_node(ast, member)),
             Type::PartDef => children.push(module_node(ast, member)),
             _ => {}
         }
     }
+    let name = ast.text(package, Prop::Name).unwrap_or("");
+    GraphNode {
+        element: Some(package),
+        id: qualified_name(ast, package),
+        shape: if band { NodeShape::Band } else { NodeShape::Package },
+        keyword: String::new(),
+        name: name.to_string(),
+        compartments: Vec::new(),
+        ports: Vec::new(),
+        children: if children.is_empty() { None } else { Some(children) },
+        width: 130f64.max(measure_text(name, 12.0, Weight::Bold) + 50.0),
+        height: 60.0,
+    }
+}
+
+/// A module by its heading alone, as a band of a layer draws it: its view draws its
+/// functions and its API. A view may show a box without its compartments.
+fn named_module_node(ast: &Ast, def: NodeId) -> GraphNode {
+    let (shape, keyword) = box_of(ast, def);
+    let name = module_heading(ast, def);
+    let (width, height) = box_size(&name, &[], 90.0, 40.0, keyword);
+    GraphNode {
+        element: Some(def),
+        id: qualified_name(ast, def),
+        shape,
+        keyword: keyword.to_string(),
+        name,
+        compartments: Vec::new(),
+        ports: Vec::new(),
+        children: None,
+        width,
+        height,
+    }
+}
+
+/// A package by its name alone, as a band of a layer draws one inside it.
+fn named_package_node(ast: &Ast, package: NodeId) -> GraphNode {
     let name = ast.text(package, Prop::Name).unwrap_or("");
     GraphNode {
         element: Some(package),
@@ -104,9 +146,9 @@ fn package_node(ast: &Ast, package: NodeId, folded: &HashSet<NodeId>) -> GraphNo
         name: name.to_string(),
         compartments: Vec::new(),
         ports: Vec::new(),
-        children: if children.is_empty() { None } else { Some(children) },
-        width: 130f64.max(measure_text(name, 12.0, Weight::Bold) + 50.0),
-        height: 60.0,
+        children: None,
+        width: 90f64.max(measure_text(name, 12.0, Weight::Bold) + 30.0),
+        height: 50.0,
     }
 }
 
@@ -173,6 +215,52 @@ fn imported_package(ast: &Ast, import: NodeId) -> Option<NodeId> {
     None
 }
 
+/// Whether `count` packages, with these imports between them by index, stand in one
+/// column as layered by their imports: each a level of its own, every level held
+/// by one. A package nothing imports from and that imports nothing stands beside the
+/// rest, and two that import from the same one stand side by side, so neither is a
+/// stack. An import that closes a cycle is set aside, the later-declared package
+/// standing lower.
+fn stacked(count: usize, imports: &[(usize, usize)]) -> bool {
+    if count < 2 {
+        return false;
+    }
+    // Set aside each import that leads back up a path being followed, in declared
+    // order, as ELK breaks a cycle.
+    let mut kept = Vec::new();
+    let mut state = vec![0u8; count];
+    fn visit(at: usize, imports: &[(usize, usize)], state: &mut [u8], kept: &mut Vec<(usize, usize)>) {
+        state[at] = 1;
+        for &(from, to) in imports.iter().filter(|(from, _)| *from == at) {
+            match state[to] {
+                0 => {
+                    kept.push((from, to));
+                    visit(to, imports, state, kept);
+                }
+                2 => kept.push((from, to)),
+                _ => {}
+            }
+        }
+        state[at] = 2;
+    }
+    for start in 0..count {
+        if state[start] == 0 {
+            visit(start, imports, &mut state, &mut kept);
+        }
+    }
+    // Each package's level: one below the lowest that imports it.
+    let mut level = vec![0usize; count];
+    for _ in 0..count {
+        for &(from, to) in &kept {
+            level[to] = level[to].max(level[from] + 1);
+        }
+    }
+    let mut levels: Vec<usize> = level.clone();
+    levels.sort_unstable();
+    levels.dedup();
+    levels.len() == count
+}
+
 /// The Implementation view: the exposed packages that hold software, each a box with
 /// its sub-packages and modules inside, and an «import» arrow wherever one of them
 /// imports from another on the view.
@@ -181,16 +269,16 @@ pub fn extract_implementation_graph(ast: &Ast, exposed: &[NodeId]) -> DiagramGra
 }
 
 /// The implementation view with the packages in `folded` drawn closed, as a view per
-/// layer splits the software: each lists its modules instead of drawing them, which
-/// its own view draws one level down. An import from or to a package inside a closed
-/// one is drawn at the closed one.
+/// layer splits the software: each shows its modules by name alone, which its own
+/// view draws in full one level down: as a band when the packages at the top of this
+/// view form a stack, one above the other, and as a list otherwise. An import from or
+/// to a package inside a closed one is drawn at the closed one.
 pub fn extract_folded_implementation_graph(ast: &Ast, exposed: &[NodeId], folded: &HashSet<NodeId>) -> DiagramGraph {
     let drawn: Vec<NodeId> = exposed
         .iter()
         .copied()
         .filter(|element| ast[*element].ty == Type::PackageDecl && holds_parts(ast, *element))
         .collect();
-    let nodes = drawn.iter().map(|package| package_node(ast, *package, folded)).collect();
 
     // Imports are drawn between the packages on this view; one reaching outside it,
     // such as a module's import of the function tree, or a package of requirements,
@@ -210,6 +298,23 @@ pub fn extract_folded_implementation_graph(ast: &Ast, exposed: &[NodeId], folded
         }
         qualified_name(ast, outermost)
     };
+
+    // The packages at the top of the view, and which of them imports which.
+    let top_of =
+        |package: NodeId| std::iter::successors(Some(package), |at| ast[*at].parent).find(|at| drawn.contains(at));
+    let mut stacking: Vec<(usize, usize)> = Vec::new();
+    for package in &all_packages {
+        for import in ast.children(*package, Prop::Imports) {
+            let target = imported_package(ast, import).and_then(top_of);
+            let (Some(from), Some(to)) = (top_of(*package), target) else { continue };
+            let at = |p: NodeId| drawn.iter().position(|d| *d == p).unwrap();
+            if from != to && !stacking.contains(&(at(from), at(to))) {
+                stacking.push((at(from), at(to)));
+            }
+        }
+    }
+    let layered = stacked(drawn.len(), &stacking);
+    let nodes = drawn.iter().map(|package| package_node(ast, *package, folded, layered)).collect();
 
     let mut edges: Vec<GraphEdge> = Vec::new();
     let mut seen = HashSet::new();

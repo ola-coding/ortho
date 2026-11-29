@@ -577,6 +577,55 @@ Open, in priority order:
   - [ ] **Docs and checks:** VIEWS.md, LANGUAGE.md's *Keeping a view on one
     page* and the AI instructions in `ai/` say to add a view per level; the
     A4 warning suggests it; the examples split their largest views by level.
+    - [x] **The survey drone, rewritten in levels** (with Ola, 2026-11-29): an
+      autonomous drone that maps a ground area, from planning the mission to a
+      layered 3D map with its trees, water, roads and buildings recognized; an
+      operator and an analyst. Its logical view is one tree of six
+      capabilities and 34 functions, the guidance that makes the drone
+      autonomous among them; it fits its page, so it has no levels. Its
+      software is a deployment-neutral stack of four layers, each using only
+      the one below: operating systems; a hardware abstraction that hides the
+      boards, the devices and the operating systems, a driver for each device;
+      Zenoh as the middleware, as ROS 2's rmw_zenoh and PX4's zenoh-pico
+      module use it, on every computer, with its storage carrying a mission's
+      data on from computer to computer, a bridge putting the devices on the
+      bus as topics, and the GPU behind a runtime; and services, split by
+      capability. With one bus everywhere, MAVLink and an S3 store went.
+      Three levels in all. Its hardware is the system above the drone and the
+      ground station, with a cloud computer, every computer one of three levels
+      of compute after LF Edge: a PX4 flight controller (constrained device), a
+      Jetson and a ruggedized laptop (smart devices), and cloud compute, each
+      running the operating system of its level. The laptop passes the RTK
+      base's corrections to the drone, and hands the mission's data on to the
+      cloud over Wi-Fi, where the map is produced. One deployment view, each
+      computer's software a part of its own in `sw`, every usage named after its
+      module; four scenarios, each message an item an API between its two ends
+      carries (checked by a test). 21 views, each fitting landscape A4. A family
+      holding a closed branch of functions is set out in a row, not listed
+      (`layout_closed_tree`), so a tree whose capabilities each have a view is
+      a row of them. The physical view is laid out both top to bottom and left
+      to right, and keeps whichever prints larger on landscape A4, or on a tie
+      the one nearer its shape (`LayoutOptions::landscape`): the drone's system
+      view is a row, 973 × 380 px, not a column. Two flows opposite ways on one
+      connection are valid SysML, but ortho draws their arrowheads tip to tip
+      at the line's middle, which reads as one strange mark; the drone's GNSS
+      takes its corrections on a port of its own instead, as a real receiver
+      does. The implementation
+      view's gaps between layers are 30 px, not 70, since ELK sets each
+      «import» in a layer of its own (`LayoutOptions::labelled_lines`), now 12.
+      A layer with a view of its own, at the top of its view, is a band
+      (`NodeShape::Band`): its members by name in a row, every band equally
+      wide, where the top packages stack by their imports, one per level;
+      side by side, or inside an open package, a closed one lists its members.
+      A line that turns between layers keeps 20 px from the boxes it passes,
+      though a straight one is 36 px long (`edgeNodeBetweenLayers`). The
+      drone's stack is 920 × 660 px, full size on landscape A4, where its
+      column of lists was 266 × 839.
+    - [ ] The coffee machine and the web shop split their largest views by
+      level.
+    - [ ] VIEWS.md, LANGUAGE.md and `ai/` say to add a view per level for
+      every view (the physical, logical and implementation views already do),
+      and the A4 warning suggests it.
 - [ ] **From every symbol to its line,** as a box opens the line that
   declares it. Each symbol on a diagram stands for an element with a
   declaration of its own, so nothing is invented. Decided with Ola on

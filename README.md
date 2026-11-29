@@ -215,8 +215,10 @@ Three complete models, each with its views and requirements in its
 
 - [coffee-machine](examples/coffee-machine/): a bean-to-cup coffee machine,
   the best place to start reading.
-- [survey-drone](examples/survey-drone/): a quadcopter that surveys an area
-  from the air, with a tablet ground station.
+- [survey-drone](examples/survey-drone/): an autonomous drone that maps a
+  ground area, from planning the mission to a layered 3D map, its large views
+  split by level: a stack of software from the operating systems up, and
+  hardware from a microcontroller to the cloud.
 - [web-shop](examples/web-shop/): an online shop on AWS, software only, so
   four diagrams.
 

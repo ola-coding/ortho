@@ -111,10 +111,16 @@ order the model declares them; those no import joins stand in rows, not in one
 long row.
 
 A package that a narrower implementation view draws, one level down, such as a
-view of one layer beside the view of all of them, is drawn closed: its modules
-listed by name in a *members* compartment instead of drawn, its imports kept,
-and the view that draws it named beside the mark. A view of every layer, each
-with a view of its own, becomes an overview of the layers and what they import.
+view of one layer beside the view of all of them, is drawn as a band: its
+modules and packages by name alone, in a row, without their compartments, which
+the view below draws. Its imports are kept, and the view that draws it is named
+beside the mark. The bands of one view stand equally wide, so a view of every
+layer, each with a view of its own, is a stack of them with the imports between,
+shaped for a landscape page. Bands are drawn only where the packages at the top
+of the view stack: ordered by their imports, each on a level of its own. Where
+they stand side by side, because nothing is imported between them or two import
+from the same one, and inside a package the view draws open, such a package is
+drawn closed instead: its modules listed by name in a *members* compartment.
 
 ## Physical view
 

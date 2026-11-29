@@ -143,7 +143,7 @@ fn render_node(n: &LaidOutNode, t: &Theme) -> String {
     let marks = source_marks(n.source.as_ref());
     match n.shape {
         NodeShape::Actor => render_actor_node(n, &marks, t),
-        NodeShape::Package => render_package_node(n, &marks, t),
+        NodeShape::Package | NodeShape::Band => render_package_node(n, &marks, t),
         NodeShape::Definition | NodeShape::Usage => render_box_node(n, &marks, t),
     }
 }

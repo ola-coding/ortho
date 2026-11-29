@@ -1,0 +1,81 @@
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="418.304" height="328"
+     viewBox="0 0 418.304 328" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Implementation view — Operating systems (generated from examples/survey-drone/implementation.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="418.304" height="328" fill="white" />
+  <rect x="8" y="8" width="402.304" height="312" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L336.63599999999997,8 L336.63599999999997,22 A8,8 0 0 1 328.63599999999997,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Operating systems</tspan></text>
+  <path d="M184.80199999999996,320 L184.80199999999996,311 A6,6 0 0 1 190.80199999999996,305 L410.304,305 L410.304,310 A10,10 0 0 1 400.304,320 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="402.304" y="316" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
+  
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="502"><rect x="36" y="60" width="130.631" height="18"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="36" y="78" width="346.304" height="208"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">OperatingSystems</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="507"><rect x="61.188" y="105" width="120" height="68"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M61.688,137 L61.688,105.5 L180.688,105.5 L180.688,137 Z" fill="#ccdce5" />
+      <text x="121.188" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="121.188" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">RealTimeOs</text>
+      <line x1="61.188" y1="137" x2="181.188" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="121.188" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="69.188" y="162"
+          font-size="11" fill="#1a1a1a">posix : PosixApi</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="513"><rect x="221.376" y="105" width="135.928" height="68"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M221.876,137 L221.876,105.5 L356.804,105.5 L356.804,137 Z" fill="#ccdce5" />
+      <text x="289.34000000000003" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="289.34000000000003" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">EmbeddedLinux</text>
+      <line x1="221.376" y1="137" x2="357.304" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="289.34000000000003" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="229.376" y="162"
+          font-size="11" fill="#1a1a1a">posix : PosixApi</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="519"><rect x="61" y="193" width="120.376" height="68"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M61.5,225 L61.5,193.5 L180.876,193.5 L180.876,225 Z" fill="#ccdce5" />
+      <text x="121.188" y="206" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="121.188" y="219" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">DesktopLinux</text>
+      <line x1="61" y1="225" x2="181.376" y2="225"
+          stroke="#40657e" stroke-width="1" />
+      <text x="121.188" y="236" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="69" y="250"
+          font-size="11" fill="#1a1a1a">posix : PosixApi</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="525"><rect x="229.34" y="193" width="120" height="68"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M229.84,225 L229.84,193.5 L348.84000000000003,193.5 L348.84000000000003,225 Z" fill="#ccdce5" />
+      <text x="289.34000000000003" y="206" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="289.34000000000003" y="219" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">ServerLinux</text>
+      <line x1="229.34" y1="225" x2="349.34000000000003" y2="225"
+          stroke="#40657e" stroke-width="1" />
+      <text x="289.34000000000003" y="236" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="237.34" y="250"
+          font-size="11" fill="#1a1a1a">posix : PosixApi</text></g>
+  
+</svg>

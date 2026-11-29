@@ -16,7 +16,7 @@ const EXAMPLES = [
   {
     name: 'survey-drone',
     label: 'Survey drone',
-    detail: 'A drone and its ground tablet: a larger model, its software deployed over three computers.',
+    detail: 'A drone that maps a ground area: a larger model, its large views split into levels.',
   },
   {
     name: 'web-shop',

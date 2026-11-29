@@ -1,7 +1,7 @@
 //! The logical view's layout: a work-breakdown chart, without ELK.
 use super::{LaidOutDiagram, LaidOutEdge, LaidOutNode, Point};
 use crate::model::graph::{DiagramGraph, EdgeKind, GraphEdge, GraphNode, USAGE_RADIUS, is_use_case_node};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Clearance around the drawing; matches ELK's default root padding.
 const MARGIN: f64 = 12.0;
@@ -74,6 +74,8 @@ fn edge_along(edge: &GraphEdge, points: Vec<Point>) -> LaidOutEdge {
 
 struct Tree<'a> {
     by_id: HashMap<&'a str, &'a GraphNode>,
+    /// The boxes drawn closed: no leaves, though nothing is drawn under them.
+    closed: &'a HashSet<String>,
     children: HashMap<&'a str, Vec<&'a str>>,
     tree_edge: HashMap<&'a str, &'a GraphEdge>,
     measures: HashMap<&'a str, Measure>,
@@ -96,7 +98,7 @@ impl<'a> Tree<'a> {
         let list: Vec<&'a str> = self.kids(id).to_vec();
         let m = if list.is_empty() {
             Measure { width: node.width, height: node.height, box_left: 0.0, row_left: 0.0, listed: false }
-        } else if list.iter().all(|k| self.kids(k).is_empty()) {
+        } else if list.iter().all(|k| self.kids(k).is_empty() && !self.closed.contains(*k)) {
             for k in &list {
                 self.measure(k);
             }
@@ -229,9 +231,18 @@ impl<'a> Tree<'a> {
 /// function a second parent, close a cycle, or be a dependency, is drawn as a
 /// straight line but takes no part in the layout.
 pub fn layout_tree(graph: &DiagramGraph) -> LaidOutDiagram {
+    layout_closed_tree(graph, &HashSet::new())
+}
+
+/// The trees, with the boxes whose ids are in `closed` drawn closed: a branch its own
+/// view draws one level down. Nothing is drawn under such a box, but it is no leaf,
+/// so a family holding one is set out in a row rather than listed, as the top level
+/// of a tree whose branches each have a view is a row of them.
+pub fn layout_closed_tree(graph: &DiagramGraph, closed: &HashSet<String>) -> LaidOutDiagram {
     let by_id: HashMap<&str, &GraphNode> = graph.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
     let use_cases: Vec<&GraphNode> = graph.nodes.iter().filter(|n| is_use_case_node(&n.keyword)).collect();
     let mut tree = Tree {
+        closed,
         by_id,
         children: HashMap::new(),
         tree_edge: HashMap::new(),

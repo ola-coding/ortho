@@ -1,5 +1,5 @@
-<svg data-kind="deployment" xmlns="http://www.w3.org/2000/svg" width="617.903" height="598"
-     viewBox="0 0 617.903 598" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="deployment" xmlns="http://www.w3.org/2000/svg" width="953.222" height="768"
+     viewBox="0 0 953.222 768" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Deployment view — Survey Drone (generated from examples/survey-drone/deployment.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,106 +11,173 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="617.903" height="598" fill="white" />
-  <rect x="8" y="8" width="601.903" height="582" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="953.222" height="768" fill="white" />
+  <rect x="8" y="8" width="937.222" height="752" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L280.217,8 L280.217,22 A8,8 0 0 1 272.217,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Deployment view — Survey Drone</tspan></text>
-  <path d="M401.879,590 L401.879,581 A6,6 0 0 1 407.879,575 L609.903,575 L609.903,580 A10,10 0 0 1 599.903,590 Z"
+  <path d="M737.198,760 L737.198,751 A6,6 0 0 1 743.198,745 L945.222,745 L945.222,750 A10,10 0 0 1 935.222,760 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="601.903" y="586" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/deployment.sysml</text>
+  <text x="937.222" y="756" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/deployment.sysml</text>
   
-    <g data-file="examples/survey-drone/physical.sysml" data-line="174"><rect x="39" y="63" width="539.903" height="490" rx="10" ry="10"
+    <g data-file="examples/survey-drone/physical.sysml" data-line="247"><rect x="39" y="63" width="875.222" height="660" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M39.5,95 L39.5,73 A9.5,9.5 0 0 1 49,63.5 L568.903,63.5 A9.5,9.5 0 0 1 578.403,73 L578.403,95 Z" fill="#ccdce5" />
-      <text x="308.9515" y="76" text-anchor="middle"
+      <path d="M39.5,95 L39.5,73 A9.5,9.5 0 0 1 49,63.5 L904.222,63.5 A9.5,9.5 0 0 1 913.722,73 L913.722,95 Z" fill="#ccdce5" />
+      <text x="476.611" y="76" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="308.9515" y="89" text-anchor="middle"
+      <text x="476.611" y="89" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">system : SurveyDroneSystem</text>
-      <line x1="39" y1="95" x2="578.903" y2="95"
+      <line x1="39" y1="95" x2="914.222" y2="95"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="167"><rect x="64" y="108" width="277.728" height="153" rx="10" ry="10"
+    <g data-file="examples/survey-drone/physical.sysml" data-line="237"><rect x="64" y="108" width="538.806" height="363" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M64.5,140 L64.5,118 A9.5,9.5 0 0 1 74,108.5 L331.728,108.5 A9.5,9.5 0 0 1 341.228,118 L341.228,140 Z" fill="#ccdce5" />
-      <text x="202.864" y="121" text-anchor="middle"
+      <path d="M64.5,140 L64.5,118 A9.5,9.5 0 0 1 74,108.5 L592.806,108.5 A9.5,9.5 0 0 1 602.306,118 L602.306,140 Z" fill="#ccdce5" />
+      <text x="333.403" y="121" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="202.864" y="134" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">ground : GroundStation</text>
-      <line x1="64" y1="140" x2="341.728" y2="140"
+      <text x="333.403" y="134" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">drone : SurveyDrone</text>
+      <line x1="64" y1="140" x2="602.806" y2="140"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="158"><rect x="89" y="153" width="227.728" height="83" rx="10" ry="10"
+    <g data-file="examples/survey-drone/physical.sysml" data-line="190"><rect x="89" y="153" width="200.624" height="188" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M89.5,185 L89.5,163 A9.5,9.5 0 0 1 99,153.5 L306.728,153.5 A9.5,9.5 0 0 1 316.228,163 L316.228,185 Z" fill="#ccdce5" />
-      <text x="202.864" y="166" text-anchor="middle"
+      <path d="M89.5,185 L89.5,163 A9.5,9.5 0 0 1 99,153.5 L279.624,153.5 A9.5,9.5 0 0 1 289.124,163 L289.124,185 Z" fill="#ccdce5" />
+      <text x="189.312" y="166" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="202.864" y="179" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">tablet : OperatorTablet</text>
-      <line x1="89" y1="185" x2="316.728" y2="185"
+      <text x="189.312" y="179" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">fc : FlightController</text>
+      <line x1="89" y1="185" x2="289.624" y2="185"
           stroke="#40657e" stroke-width="1" />
-      <text x="202.864" y="196" text-anchor="middle"
+      <text x="189.312" y="196" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">relationships</text>
       <text x="97" y="210"
-          font-size="11" fill="#1a1a1a">allocated sw::surveyPlanner</text>
+          font-size="11" fill="#1a1a1a">allocated sw::fc::realTimeOs</text>
       <text x="97" y="225"
-          font-size="11" fill="#1a1a1a">allocated sw::groundWireGuardTunnel</text></g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="166"><rect x="64" y="285" width="489.903" height="243" rx="10" ry="10"
+          font-size="11" fill="#1a1a1a">allocated sw::fc::osAbstraction</text>
+      <text x="97" y="240"
+          font-size="11" fill="#1a1a1a">allocated sw::fc::flightDrivers</text>
+      <text x="97" y="255"
+          font-size="11" fill="#1a1a1a">allocated sw::fc::zenoh</text>
+      <text x="97" y="270"
+          font-size="11" fill="#1a1a1a">allocated sw::fc::deviceBridge</text>
+      <text x="97" y="285"
+          font-size="11" fill="#1a1a1a">allocated sw::fc::missionExecutor</text>
+      <text x="97" y="300"
+          font-size="11" fill="#1a1a1a">allocated sw::fc::stateEstimator</text>
+      <text x="97" y="315"
+          font-size="11" fill="#1a1a1a">allocated sw::fc::flightControl</text>
+      <text x="97" y="330"
+          font-size="11" fill="#1a1a1a">allocated sw::fc::geofence</text></g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="191"><rect x="313.624" y="153" width="264.182" height="293" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M64.5,317 L64.5,295 A9.5,9.5 0 0 1 74,285.5 L543.903,285.5 A9.5,9.5 0 0 1 553.403,295 L553.403,317 Z" fill="#ccdce5" />
-      <text x="308.9515" y="298" text-anchor="middle"
+      <path d="M314.124,185 L314.124,163 A9.5,9.5 0 0 1 323.624,153.5 L567.806,153.5 A9.5,9.5 0 0 1 577.306,163 L577.306,185 Z" fill="#ccdce5" />
+      <text x="445.71500000000003" y="166" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="308.9515" y="311" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">drone : SurveyDrone</text>
-      <line x1="64" y1="317" x2="553.903" y2="317"
+      <text x="445.71500000000003" y="179" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">companion : CompanionComputer</text>
+      <line x1="313.624" y1="185" x2="577.806" y2="185"
+          stroke="#40657e" stroke-width="1" />
+      <text x="445.71500000000003" y="196" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">relationships</text>
+      <text x="321.624" y="210"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::embeddedLinux</text>
+      <text x="321.624" y="225"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::osAbstraction</text>
+      <text x="321.624" y="240"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::cameraDriver</text>
+      <text x="321.624" y="255"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::lidarDriver</text>
+      <text x="321.624" y="270"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::gpuDriver</text>
+      <text x="321.624" y="285"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::zenoh</text>
+      <text x="321.624" y="300"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::zenohStorage</text>
+      <text x="321.624" y="315"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::deviceBridge</text>
+      <text x="321.624" y="330"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::gpuCompute</text>
+      <text x="321.624" y="345"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::obstacleAvoidance</text>
+      <text x="321.624" y="360"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::cameraControl</text>
+      <text x="321.624" y="375"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::lidarControl</text>
+      <text x="321.624" y="390"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::georeferencer</text>
+      <text x="321.624" y="405"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::dataRecorder</text>
+      <text x="321.624" y="420"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::healthMonitor</text>
+      <text x="321.624" y="435"
+          font-size="11" fill="#1a1a1a">allocated sw::companion::flightRecorder</text></g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="238"><rect x="626.806" y="108" width="262.416" height="258" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M627.306,140 L627.306,118 A9.5,9.5 0 0 1 636.806,108.5 L879.222,108.5 A9.5,9.5 0 0 1 888.722,118 L888.722,140 Z" fill="#ccdce5" />
+      <text x="758.014" y="121" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="758.014" y="134" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">ground : GroundStation</text>
+      <line x1="626.806" y1="140" x2="889.222" y2="140"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="131"><rect x="89" y="330" width="208.624" height="173" rx="10" ry="10"
+    <g data-file="examples/survey-drone/physical.sysml" data-line="223"><rect x="651.806" y="153" width="212.416" height="188" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M89.5,362 L89.5,340 A9.5,9.5 0 0 1 99,330.5 L287.624,330.5 A9.5,9.5 0 0 1 297.124,340 L297.124,362 Z" fill="#ccdce5" />
-      <text x="193.312" y="343" text-anchor="middle"
+      <path d="M652.306,185 L652.306,163 A9.5,9.5 0 0 1 661.806,153.5 L854.222,153.5 A9.5,9.5 0 0 1 863.722,163 L863.722,185 Z" fill="#ccdce5" />
+      <text x="758.014" y="166" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="193.312" y="356" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">companion : GpuComputer</text>
-      <line x1="89" y1="362" x2="297.624" y2="362"
+      <text x="758.014" y="179" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">gcs : GroundControlStation</text>
+      <line x1="651.806" y1="185" x2="864.222" y2="185"
           stroke="#40657e" stroke-width="1" />
-      <text x="193.312" y="373" text-anchor="middle"
+      <text x="758.014" y="196" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">relationships</text>
-      <text x="97" y="387"
-          font-size="11" fill="#1a1a1a">allocated sw::routePlanner</text>
-      <text x="97" y="402"
-          font-size="11" fill="#1a1a1a">allocated sw::obstacleAvoidance</text>
-      <text x="97" y="417"
-          font-size="11" fill="#1a1a1a">allocated sw::videoStreamer</text>
-      <text x="97" y="432"
-          font-size="11" fill="#1a1a1a">allocated sw::worldModel</text>
-      <text x="97" y="447"
-          font-size="11" fill="#1a1a1a">allocated sw::diagnostics</text>
-      <text x="97" y="462"
-          font-size="11" fill="#1a1a1a">allocated sw::zenohRouter</text>
-      <text x="97" y="477"
-          font-size="11" fill="#1a1a1a">allocated sw::mavlinkBridge</text>
-      <text x="97" y="492"
-          font-size="11" fill="#1a1a1a">allocated sw::airWireGuardTunnel</text></g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="130"><rect x="321.624" y="330" width="207.279" height="143" rx="10" ry="10"
+      <text x="659.806" y="210"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::desktopLinux</text>
+      <text x="659.806" y="225"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::osAbstraction</text>
+      <text x="659.806" y="240"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::rtkBaseDriver</text>
+      <text x="659.806" y="255"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::zenoh</text>
+      <text x="659.806" y="270"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::zenohStorage</text>
+      <text x="659.806" y="285"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::deviceBridge</text>
+      <text x="659.806" y="300"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::missionPlanner</text>
+      <text x="659.806" y="315"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::flightLinePlanner</text>
+      <text x="659.806" y="330"
+          font-size="11" fill="#1a1a1a">allocated sw::gcs::operatorConsole</text></g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="239"><rect x="64" y="495" width="244.712" height="203" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M322.124,362 L322.124,340 A9.5,9.5 0 0 1 331.624,330.5 L518.903,330.5 A9.5,9.5 0 0 1 528.403,340 L528.403,362 Z" fill="#ccdce5" />
-      <text x="425.2635" y="343" text-anchor="middle"
+      <path d="M64.5,527 L64.5,505 A9.5,9.5 0 0 1 74,495.5 L298.712,495.5 A9.5,9.5 0 0 1 308.212,505 L308.212,527 Z" fill="#ccdce5" />
+      <text x="186.356" y="508" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="425.2635" y="356" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">fc : ControlComputer</text>
-      <line x1="321.624" y1="362" x2="528.903" y2="362"
+      <text x="186.356" y="521" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">cloud : CloudCompute</text>
+      <line x1="64" y1="527" x2="308.712" y2="527"
           stroke="#40657e" stroke-width="1" />
-      <text x="425.2635" y="373" text-anchor="middle"
+      <text x="186.356" y="538" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">relationships</text>
-      <text x="329.624" y="387"
-          font-size="11" fill="#1a1a1a">allocated sw::missionExecutor</text>
-      <text x="329.624" y="402"
-          font-size="11" fill="#1a1a1a">allocated sw::stateEstimator</text>
-      <text x="329.624" y="417"
-          font-size="11" fill="#1a1a1a">allocated sw::flightControl</text>
-      <text x="329.624" y="432"
-          font-size="11" fill="#1a1a1a">allocated sw::mavlinkInterface</text>
-      <text x="329.624" y="447"
-          font-size="11" fill="#1a1a1a">allocated sw::hardwareAbstraction</text>
-      <text x="329.624" y="462"
-          font-size="11" fill="#1a1a1a">allocated sw::realTimeKernel</text></g>
+      <text x="72" y="552"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::serverLinux</text>
+      <text x="72" y="567"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::osAbstraction</text>
+      <text x="72" y="582"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::gpuDriver</text>
+      <text x="72" y="597"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::zenoh</text>
+      <text x="72" y="612"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::zenohStorage</text>
+      <text x="72" y="627"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::gpuCompute</text>
+      <text x="72" y="642"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::sceneReconstruction</text>
+      <text x="72" y="657"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::objectRecognition</text>
+      <text x="72" y="672"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::layerBuilder</text>
+      <text x="72" y="687"
+          font-size="11" fill="#1a1a1a">allocated sw::cloud::mapServer</text></g>
   
 </svg>

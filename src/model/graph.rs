@@ -8,6 +8,8 @@ pub enum NodeShape {
     Usage,
     Actor,
     Package,
+    /// A package drawn as a layer of a stack: its members by name alone, in a row.
+    Band,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -147,7 +149,7 @@ impl NodeShape {
             NodeShape::Definition => "definition",
             NodeShape::Usage => "usage",
             NodeShape::Actor => "actor",
-            NodeShape::Package => "package",
+            NodeShape::Package | NodeShape::Band => "package",
         }
     }
 }

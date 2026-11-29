@@ -1,0 +1,125 @@
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="485.46799999999996" height="475"
+     viewBox="0 0 485.46799999999996 475" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Implementation view — Mapping services (generated from examples/survey-drone/implementation.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="485.46799999999996" height="475" fill="white" />
+  <rect x="8" y="8" width="469.46799999999996" height="459" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L327.88,8 L327.88,22 A8,8 0 0 1 319.88,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Mapping services</tspan></text>
+  <path d="M251.96599999999995,467 L251.96599999999995,458 A6,6 0 0 1 257.96599999999995,452 L477.46799999999996,452 L477.46799999999996,457 A10,10 0 0 1 467.46799999999996,467 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="469.46799999999996" y="463" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
+  
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="326"><rect x="36" y="60" width="121.875" height="18"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="36" y="78" width="413.46799999999996" height="355"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">MappingServices</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="332"><rect x="61" y="105" width="170.944" height="149"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M61.5,137 L61.5,105.5 L231.444,105.5 L231.444,137 Z" fill="#ccdce5" />
+      <text x="146.47199999999998" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="146.47199999999998" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">SceneReconstruction</text>
+      <line x1="61" y1="137" x2="231.944" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="146.47199999999998" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="69" y="162"
+          font-size="11" fill="#1a1a1a">reconstructScene</text>
+      <line x1="61" y1="173" x2="231.944" y2="173"
+          stroke="#40657e" stroke-width="1" />
+      <text x="146.47199999999998" y="184" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="69" y="198"
+          font-size="11" fill="#1a1a1a">job : ~MapJobTopic</text>
+      <text x="69" y="213"
+          font-size="11" fill="#1a1a1a">next : MapJobTopic</text>
+      <text x="69" y="228"
+          font-size="11" fill="#1a1a1a">storage : ~StorageApi</text>
+      <text x="69" y="243"
+          font-size="11" fill="#1a1a1a">compute : ~ComputeApi</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="344"><rect x="271.94399999999996" y="105" width="152.524" height="149"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M272.44399999999996,137 L272.44399999999996,105.5 L423.96799999999996,105.5 L423.96799999999996,137 Z" fill="#ccdce5" />
+      <text x="348.20599999999996" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="348.20599999999996" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">ObjectRecognition</text>
+      <line x1="271.94399999999996" y1="137" x2="424.46799999999996" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="348.20599999999996" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="279.94399999999996" y="162"
+          font-size="11" fill="#1a1a1a">recognizeObjects</text>
+      <line x1="271.94399999999996" y1="173" x2="424.46799999999996" y2="173"
+          stroke="#40657e" stroke-width="1" />
+      <text x="348.20599999999996" y="184" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="279.94399999999996" y="198"
+          font-size="11" fill="#1a1a1a">job : ~MapJobTopic</text>
+      <text x="279.94399999999996" y="213"
+          font-size="11" fill="#1a1a1a">next : MapJobTopic</text>
+      <text x="279.94399999999996" y="228"
+          font-size="11" fill="#1a1a1a">storage : ~StorageApi</text>
+      <text x="279.94399999999996" y="243"
+          font-size="11" fill="#1a1a1a">compute : ~ComputeApi</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="356"><rect x="77.136" y="274" width="138.672" height="134"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M77.636,306 L77.636,274.5 L215.308,274.5 L215.308,306 Z" fill="#ccdce5" />
+      <text x="146.47199999999998" y="287" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="146.47199999999998" y="300" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">LayerBuilder</text>
+      <line x1="77.136" y1="306" x2="215.808" y2="306"
+          stroke="#40657e" stroke-width="1" />
+      <text x="146.47199999999998" y="317" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="85.136" y="331"
+          font-size="11" fill="#1a1a1a">buildMapLayers</text>
+      <line x1="77.136" y1="342" x2="215.808" y2="342"
+          stroke="#40657e" stroke-width="1" />
+      <text x="146.47199999999998" y="353" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="85.136" y="367"
+          font-size="11" fill="#1a1a1a">job : ~MapJobTopic</text>
+      <text x="85.136" y="382"
+          font-size="11" fill="#1a1a1a">next : MapJobTopic</text>
+      <text x="85.136" y="397"
+          font-size="11" fill="#1a1a1a">storage : ~StorageApi</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="367"><rect x="278.87" y="274" width="138.672" height="134"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M279.37,306 L279.37,274.5 L417.04200000000003,274.5 L417.04200000000003,306 Z" fill="#ccdce5" />
+      <text x="348.206" y="287" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="348.206" y="300" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">MapServer</text>
+      <line x1="278.87" y1="306" x2="417.54200000000003" y2="306"
+          stroke="#40657e" stroke-width="1" />
+      <text x="348.206" y="317" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="286.87" y="331"
+          font-size="11" fill="#1a1a1a">deliverMap</text>
+      <line x1="278.87" y1="342" x2="417.54200000000003" y2="342"
+          stroke="#40657e" stroke-width="1" />
+      <text x="348.206" y="353" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="286.87" y="367"
+          font-size="11" fill="#1a1a1a">job : MapJobTopic</text>
+      <text x="286.87" y="382"
+          font-size="11" fill="#1a1a1a">done : ~MapJobTopic</text>
+      <text x="286.87" y="397"
+          font-size="11" fill="#1a1a1a">storage : ~StorageApi</text></g>
+  
+</svg>

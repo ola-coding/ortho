@@ -167,13 +167,16 @@ thing, read better than one crowded one:
 
 - **Logical view:** expose one branch of a big tree, `expose MakeBeverage::prepareWater;`,
   in a view of its own. The whole tree's view then draws the branch closed,
-  as one box linked to the branch's view. A tree of more than about twenty functions, or more
-  than seven side by side under one parent, rarely fits.
+  as one box linked to the branch's view. A tree's lowest level is listed in
+  columns, so it fits while about seven columns stand side by side, even at
+  thirty functions; a branch whose children have children of their own sets
+  them out in a row, and the tree widens fast.
 - **Use case view:** one view for each actor, or each kind of use case,
   exposing a package of its own.
-- **Implementation view:** a view for each layer or stack, `expose Onboard;`,
-  beside the view of all of them, which then draws each such layer closed, its
-  modules listed, linked to the layer's view.
+- **Implementation view:** a view for each layer or stack, `expose Middleware;`,
+  beside the view of all of them, which then draws each such layer as a band,
+  its modules by name in a row, linked to the layer's view, where the layers
+  stack by their imports; otherwise closed, its modules listed.
 - **Physical view:** a view for each subsystem, `expose system::drone;`,
   beside the product's. The product's view then draws the subsystem closed,
   its parts listed, linked to the subsystem's view.
@@ -344,7 +347,7 @@ package Functions {
 | `part def Name;` in a package | a module, a «part def» box, inside its package |
 | `part def Name :> Base;` | the same, headed `Name :> Base` |
 | `private import Pkg::*;` (or `Pkg::Element`, `Pkg::**`) | a dashed arrow to `Pkg`: «import»* (or «import», «import»**) |
-| a narrower implementation view exposing a package this one exposes too, `expose Onboard;` | that package closed: its modules listed by name in a *members* compartment, its imports kept, and a mark naming that view, linked to it |
+| a narrower implementation view exposing a package this one exposes too, `expose Middleware;` | that package as a band where the view's top packages stack, each importing from the one below: its modules and packages by name alone, in a row, all such bands equally wide, its imports kept, and a mark naming that view, linked to it. Where they stand side by side, or inside a package drawn open, it is closed instead, its modules listed by name in a *members* compartment |
 | `part sw { part x : Module; ... }`, in the deployment's package | nothing here. The deployment view allocates from it. |
 | `perform Functions::use.branch.leaf;` in a module | a line in its *perform actions* compartment |
 | `port api : SomeApi;` in a module | a line in its *ports* compartment: an API it offers |

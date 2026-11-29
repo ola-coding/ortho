@@ -1,0 +1,84 @@
+<svg data-kind="process" xmlns="http://www.w3.org/2000/svg" width="976.0540000000001" height="514"
+     viewBox="0 0 976.0540000000001 514" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Process view — Mission flight (generated from examples/survey-drone/process.sysml)</title>
+  <defs>
+    <marker id="msgArrow" markerWidth="13" markerHeight="11" refX="11" refY="5" orient="auto"
+            markerUnits="userSpaceOnUse">
+      <path d="M1,1 L11,5 L1,9 z" fill="#f9fbfc" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="976.0540000000001" height="514" fill="white" />
+  <rect x="8" y="8" width="960.0540000000001" height="498" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L253.245,8 L253.245,22 A8,8 0 0 1 245.245,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Process view — Mission flight</tspan></text>
+  <path d="M779.0830000000001,506 L779.0830000000001,497 A6,6 0 0 1 785.0830000000001,491 L968.0540000000001,491 L968.0540000000001,496 A10,10 0 0 1 958.0540000000001,506 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="960.0540000000001" y="502" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/process.sysml</text>
+  
+    <g data-file="examples/survey-drone/process.sysml" data-line="49"><rect x="24" y="48" width="207.588" height="36" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="127.794" y="63" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="127.794" y="76" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">executor : MissionExecutor</text>
+      <line x1="127.794" y1="84" x2="127.794" y2="480"
+          stroke="#1a1a1a" stroke-width="1" stroke-dasharray="4 4" /></g>
+    <g data-file="examples/survey-drone/process.sysml" data-line="50"><rect x="280.294" y="48" width="173.976" height="36" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="367.282" y="63" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="367.282" y="76" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">control : FlightControl</text>
+      <line x1="367.282" y1="84" x2="367.282" y2="480"
+          stroke="#1a1a1a" stroke-width="1" stroke-dasharray="4 4" /></g>
+    <g data-file="examples/survey-drone/process.sysml" data-line="48"><rect x="484.27" y="48" width="235.02" height="36" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="601.78" y="63" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="601.78" y="76" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">avoidance : ObstacleAvoidance</text>
+      <line x1="601.78" y1="84" x2="601.78" y2="480"
+          stroke="#1a1a1a" stroke-width="1" stroke-dasharray="4 4" /></g>
+    <g data-file="examples/survey-drone/process.sysml" data-line="51"><rect x="749.29" y="48" width="202.764" height="36" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="850.672" y="63" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="850.672" y="76" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">console : OperatorConsole</text>
+      <line x1="850.672" y1="84" x2="850.672" y2="480"
+          stroke="#1a1a1a" stroke-width="1" stroke-dasharray="4 4" /></g>
+    <g><polyline points="127.794,120 167.79399999999998,120 167.79399999999998,136 127.794,136"
+          fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="173.79399999999998" y="132" font-size="10" fill="#1a1a1a">flyFlightLines</text></g>
+    <g><line x1="127.794" y1="160" x2="367.282" y2="160"
+          stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="247.53799999999998" y="154" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">nextWaypoint of PositionSetpoint</text></g>
+    <g><line x1="601.78" y1="200" x2="127.794" y2="200"
+          stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="364.787" y="194" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">obstacleAhead of ObstacleMap</text></g>
+    <g><polyline points="127.794,240 167.79399999999998,240 167.79399999999998,256 127.794,256"
+          fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="173.79399999999998" y="252" font-size="10" fill="#1a1a1a">flyRoundObstacle</text></g>
+    <g><line x1="127.794" y1="280" x2="367.282" y2="280"
+          stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="247.53799999999998" y="274" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">detour of PositionSetpoint</text></g>
+    <g><line x1="127.794" y1="320" x2="850.672" y2="320"
+          stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="489.233" y="314" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">progress of MissionProgress</text></g>
+    <g><polyline points="127.794,360 167.79399999999998,360 167.79399999999998,376 127.794,376"
+          fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="173.79399999999998" y="372" font-size="10" fill="#1a1a1a">returnToLaunch</text></g>
+    <g><line x1="127.794" y1="400" x2="367.282" y2="400"
+          stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="247.53799999999998" y="394" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">launchPoint of PositionSetpoint</text></g>
+    <g><line x1="127.794" y1="440" x2="850.672" y2="440"
+          stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
+      <text x="489.233" y="434" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">missionDone of MissionProgress</text></g>
+</svg>

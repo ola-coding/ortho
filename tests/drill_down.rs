@@ -5,7 +5,7 @@ use ortho::diagrams::implementation::{extract_folded_implementation_graph, extra
 use ortho::diagrams::logical::{extract_folded_logical_graph, extract_logical_graph};
 use ortho::diagrams::physical::{extract_folded_physical_graph, extract_physical_graph};
 use ortho::diagrams::use_case::extract_use_case_graph;
-use ortho::model::graph::{EdgeKind, GraphNode};
+use ortho::model::graph::{EdgeKind, GraphNode, NodeShape};
 use ortho::model::views::{
     DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, name_seen_from, view_heading,
 };
@@ -57,9 +57,9 @@ fn pairs(expected: &[(&str, &str)]) -> Vec<(String, String)> {
     expected.iter().map(|(name, heading)| (name.to_string(), heading.to_string())).collect()
 }
 
-/// The survey drone, with a view of its own for the drone and for the ground station,
-/// as docs/drill-down-views.md splits it.
-fn survey_drone_in_levels() -> Workspace {
+/// The survey drone example, its views split by level: the system's physical view
+/// above the drone's and the ground station's.
+fn survey_drone() -> Workspace {
     let folder = repository().join("examples/survey-drone");
     let mut files: Vec<_> = std::fs::read_dir(&folder)
         .unwrap()
@@ -67,39 +67,30 @@ fn survey_drone_in_levels() -> Workspace {
         .filter(|path| path.extension().is_some_and(|extension| extension == "sysml"))
         .collect();
     files.sort();
-    let mut sources: Vec<(String, String)> = files
+    let sources: Vec<(String, String)> = files
         .iter()
         .map(|path| (path.to_string_lossy().into_owned(), std::fs::read_to_string(path).unwrap()))
         .collect();
-    sources.push((
-        "levels.sysml".to_string(),
-        "package Levels {
-            private import Hardware::*;
-            private import StandardViewDefinitions::*;
-
-            view 'Physical view — Drone' : InterconnectionView {
-                expose system::drone;
-            }
-            view 'Physical view — Ground station' : InterconnectionView {
-                expose system::ground;
-            }
-        }"
-        .to_string(),
-    ));
     let workspace = Workspace::build(sources).unwrap_or_else(|failures| panic!("{failures:?}"));
     assert_eq!(workspace.reported(Severity::Error), Vec::<String>::new());
     workspace
 }
 
+/// The line of the survey drone's physical.sysml that `declares`.
+fn physical_line(declares: &str) -> usize {
+    let text = std::fs::read_to_string(repository().join("examples/survey-drone/physical.sysml")).unwrap();
+    text.lines().position(|line| line.trim() == declares).unwrap() + 1
+}
+
 #[test]
 fn a_part_opens_the_view_of_the_same_kind_that_exposes_it() {
-    let workspace = survey_drone_in_levels();
+    let workspace = survey_drone();
     let drone = ("drone : SurveyDrone", "Physical view — Drone");
     let ground = ("ground : GroundStation", "Physical view — Ground station");
     assert_eq!(opened(&workspace, "Physical view — Survey Drone"), pairs(&[drone, ground]));
-    // The deployment view draws them too, as the devices the computers are fitted
-    // in, but for another concern: which hardware runs which software. A physical
-    // view is no level below it, so they open nothing there.
+    // The deployment view draws the drone too, as the device its computers are
+    // fitted in, but for another concern: which hardware runs which software. A
+    // physical view is no level below it, so the drone opens nothing there.
     assert_eq!(opened(&workspace, "Deployment view — Survey Drone"), pairs(&[]));
     // One level down, the drone is what the view exposes: it opens nothing, and
     // neither does the system's view above it, which no box here stands for.
@@ -188,20 +179,23 @@ fn links(svg: &str) -> Vec<(usize, String)> {
 
 #[test]
 fn links_a_box_with_a_view_of_its_own_to_that_views_file() {
-    let views = rendered(&survey_drone_in_levels());
+    let views = rendered(&survey_drone());
     let svg = |file: &str| &views.iter().find(|(written, _)| written == file).unwrap().1;
-    // `part drone : SurveyDrone;` and `part ground : GroundStation;`, on lines 166 and 167.
-    let below =
-        vec![(166, "physical-view-drone.svg".to_string()), (167, "physical-view-ground-station.svg".to_string())];
+    let below = vec![
+        (physical_line("part drone : SurveyDrone;"), "physical-view-drone.svg".to_string()),
+        (physical_line("part ground : GroundStation;"), "physical-view-ground-station.svg".to_string()),
+    ];
     assert_eq!(links(svg("physical-view-survey-drone.svg")), below);
     assert!(svg("physical-view-survey-drone.svg").contains("<title>Open Physical view — Drone</title>"));
     // Drawn closed, the drone names its view beside the mark, for a reader on paper,
     // without the lead-in both views' names share.
     assert!(svg("physical-view-survey-drone.svg").contains(">Drone</text>"));
-    // Every other view of the model, the drone's own and the deployment view
-    // included, links nowhere.
+    // The views one level down link nowhere, nor do the deployment views, which
+    // have no levels.
     for (file, content) in &views {
-        if file != "physical-view-survey-drone.svg" {
+        if file.starts_with("physical-view-") && file != "physical-view-survey-drone.svg"
+            || file.starts_with("deployment-")
+        {
             assert!(!content.contains("<a href"), "{file} links to a view");
         }
     }
@@ -233,7 +227,7 @@ fn makes_room_for_the_mark_in_a_box_that_holds_nothing_else() {
 
 #[test]
 fn draws_a_part_with_a_view_of_its_own_closed_with_its_parts_listed() {
-    let workspace = survey_drone_in_levels();
+    let workspace = survey_drone();
     let ast = &workspace.ast;
     let levels = Levels::new(ast, &all_views(&workspace));
     let view = view(&workspace, "Physical view — Survey Drone");
@@ -241,19 +235,21 @@ fn draws_a_part_with_a_view_of_its_own_closed_with_its_parts_listed() {
     let nodes = all_nodes(&graph.nodes);
     assert_eq!(
         names(nodes.iter().copied()),
-        ["system : SurveyDroneSystem", "drone : SurveyDrone", "ground : GroundStation"]
+        ["system : SurveyDroneSystem", "drone : SurveyDrone", "ground : GroundStation", "cloud : CloudCompute"]
     );
-    assert_eq!(lines_of(nodes[2], "parts"), ["tablet : OperatorTablet", "radio : IpRadio"]);
+    assert_eq!(lines_of(nodes[2], "parts"), ["gcs : GroundControlStation", "base : RtkBase", "radio : IpRadio"]);
     // What connects and flows inside the drone is drawn one level down. The radio
-    // link reaches into both, so it lands on their borders, at a port named by the
-    // path to the radio's.
-    let [link] = &graph.edges[..] else { panic!("{:?}", graph.edges) };
-    assert_eq!(link.label.as_deref(), Some(": RadioLink"));
+    // link and the Wi-Fi reach into the closed parts, so they land on their
+    // borders, at a port named by the path to the one inside.
+    assert_eq!(graph.edges.len(), 2);
+    let link = graph.edges.iter().find(|edge| edge.label.as_deref() == Some(": RadioLink")).unwrap();
     let port = |node: &GraphNode, id: &Option<String>| {
         node.ports.iter().find(|port| Some(&port.id) == id.as_ref()).map(|port| port.label.clone())
     };
     assert_eq!(port(nodes[1], &link.source_port_id).as_deref(), Some("radio.rf"));
     assert_eq!(port(nodes[2], &link.target_port_id).as_deref(), Some("radio.rf"));
+    let wifi = graph.edges.iter().find(|edge| edge.label.is_none()).unwrap();
+    assert_eq!(port(nodes[2], &wifi.source_port_id).as_deref(), Some("gcs.wifi"));
 }
 
 #[test]
@@ -362,7 +358,7 @@ fn draws_a_branch_with_a_view_of_its_own_closed_with_its_functions_listed() {
 }
 
 #[test]
-fn draws_a_package_with_a_view_of_its_layer_closed_with_its_modules_listed() {
+fn draws_a_layer_with_a_view_of_its_own_as_a_band_of_its_members_by_name() {
     // Each layer is a package exposed by the view of all of them, and one has a view
     // of its own. A package inside it imports from the other layer.
     let workspace = parse_ok(
@@ -385,10 +381,13 @@ fn draws_a_package_with_a_view_of_its_layer_closed_with_its_modules_listed() {
     let upper = view(&workspace, "Implementation view");
     let graph = extract_folded_implementation_graph(ast, &exposed_elements(ast, upper), &levels.closed(upper));
     let [application, control] = &graph.nodes[..] else { panic!("{:?}", names(graph.nodes.iter())) };
-    // The layer with a view of its own lists its modules, and its package of them; the
-    // other is drawn open, its module inside it.
-    assert!(application.children.is_none());
-    assert_eq!(lines_of(application, "members"), ["RecipeEngine", "package Recipes"]);
+    // The layer with a view of its own is a band: its module and its package of them
+    // by name alone, which its view draws in full. The other is drawn open.
+    assert_eq!(application.shape, NodeShape::Band);
+    let members = application.children.as_deref().unwrap();
+    assert_eq!(names(members), ["RecipeEngine", "Recipes"]);
+    assert!(members.iter().all(|member| member.compartments.is_empty() && member.children.is_none()));
+    assert_eq!(control.shape, NodeShape::Package);
     assert_eq!(names(control.children.iter().flatten()), ["BrewController"]);
     // The import from inside the closed layer is drawn from it.
     let imports: Vec<(&str, &str)> = graph.edges.iter().map(|e| (e.source_id.as_str(), e.target_id.as_str())).collect();
@@ -398,4 +397,67 @@ fn draws_a_package_with_a_view_of_its_layer_closed_with_its_modules_listed() {
     let svg = |file: &str| &views.iter().find(|(written, _)| written == file).unwrap().1;
     assert!(svg("implementation-view.svg").contains(">Application</text>\n        <g"));
     assert!(svg("implementation-view-application.svg").contains(">RecipeEngine</text>"));
+    // The band opens its layer's view, and what it shows opens nothing: one level at
+    // a time.
+    assert_eq!(svg("implementation-view.svg").matches("<a href=").count(), 1);
+}
+
+#[test]
+fn draws_bands_only_where_the_layers_stack() {
+    // The packages' shapes, at the top of a view of all of them, each with a view of
+    // its own: a band each where they stack, a list each where they stand side by side.
+    let shapes = |imports: [&str; 4]| -> Vec<NodeShape> {
+        let workspace = parse_ok(&format!(
+            "package A {{ {} part def A1; part def A2; }}
+             package B {{ {} part def B1; }}
+             package C {{ {} part def C1; part def C2; }}
+             package D {{ {} part def D1; }}
+             view 'Implementation view' : GeneralView {{ expose A; expose B; expose C; expose D; }}
+             view 'A' : GeneralView {{ expose A; }}
+             view 'B' : GeneralView {{ expose B; }}
+             view 'C' : GeneralView {{ expose C; }}
+             view 'D' : GeneralView {{ expose D; }}",
+            imports[0], imports[1], imports[2], imports[3]
+        ));
+        let ast = &workspace.ast;
+        let levels = Levels::new(ast, &all_views(&workspace));
+        let all = view(&workspace, "Implementation view");
+        let graph = extract_folded_implementation_graph(ast, &exposed_elements(ast, all), &levels.closed(all));
+        graph.nodes.iter().map(|node| node.shape).collect()
+    };
+    let (band, list) = (NodeShape::Band, NodeShape::Package);
+    // Each imports the next: a stack, A above B above C above D.
+    let chain = ["private import B;", "private import C;", "private import D;", ""];
+    assert_eq!(shapes(chain), [band; 4]);
+    // An import past a layer as well still leaves each on a level of its own.
+    let relaxed = ["private import B; private import C;", "private import C;", "private import D;", ""];
+    assert_eq!(shapes(relaxed), [band; 4]);
+    // Nothing imported between them: four domains side by side.
+    assert_eq!(shapes(["", "", "", ""]), [list; 4]);
+    // B and C both below A and above D: two on one level.
+    let fork = ["private import B; private import C;", "private import D;", "private import D;", ""];
+    assert_eq!(shapes(fork), [list; 4]);
+}
+
+#[test]
+fn lists_the_members_of_a_package_with_a_view_of_its_own_inside_another() {
+    // Inside a package the view draws open, a closed package is one member among
+    // others: it lists its modules rather than stand as a band.
+    let workspace = parse_ok(
+        "package Services {
+            package Mission { part def Planner; part def Console; }
+            package Flight { part def Executor; }
+        }
+        view 'Implementation view — Services' : GeneralView { expose Services; }
+        view 'Implementation view — Mission' : GeneralView { expose Services::Mission; }",
+    );
+    let ast = &workspace.ast;
+    let levels = Levels::new(ast, &all_views(&workspace));
+    let services = view(&workspace, "Implementation view — Services");
+    let graph = extract_folded_implementation_graph(ast, &exposed_elements(ast, services), &levels.closed(services));
+    let inside = graph.nodes[0].children.as_deref().unwrap();
+    assert_eq!(names(inside), ["Mission", "Flight"]);
+    assert_eq!(inside[0].shape, NodeShape::Package);
+    assert!(inside[0].children.is_none());
+    assert_eq!(lines_of(&inside[0], "members"), ["Planner", "Console"]);
 }

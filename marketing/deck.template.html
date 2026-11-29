@@ -489,29 +489,36 @@ git diff --exit-code diagrams/</div>
     <div class="frame">
       <div class="tag">Use case view</div>
       <div class="stack">
-        <h2>What the operator asks for</h2>
+        <h2>What the operator and the analyst ask for</h2>
         <div class="cols narrow-left">
           <div class="code-mount">
             <div class="filename">examples/survey-drone/use-case.sysml</div>
 <pre class="code">
 part def SurveyDroneSystem;
 part def Operator;
+part def Analyst;
 
-use case def SurveyTask {
+use case def MissionTask {
     subject system : SurveyDroneSystem;
     actor operator : Operator;
 }
 
-use case surveyArea : SurveyTask {
-    doc /* Surveying an area always means planning
-         * it first and following it as it flies. */
-    include planSurvey;
-    include followProgress;
+use case def MapTask {
+    subject system : SurveyDroneSystem;
+    actor analyst : Analyst;
 }
 
-use case planSurvey : SurveyTask;
+use case mapArea : MissionTask {
+    doc /* Plan a mission, fly it, and produce
+         * the map from what was recorded. */
+    include planMission;
+    include flyMission;
+    include produceMap;
+}
 
-use case followProgress : SurveyTask;
+use case planMission : MissionTask;
+use case flyMission : MissionTask;
+use case produceMap : MapTask;
 </pre>
           </div>
           <div class="figure">
@@ -526,7 +533,7 @@ use case followProgress : SurveyTask;
         </div>
       </div>
       <div class="titleblock">
-        <span>Project · ortho</span><span>Use case view · what the operator does</span>
+        <span>Project · ortho</span><span>Use case view · map an area, from plan to 3D map</span>
         <span class="sheet-no"></span>
       </div>
     </div>
@@ -542,32 +549,41 @@ use case followProgress : SurveyTask;
           <div class="code-mount">
             <div class="filename">examples/survey-drone/logical.sysml</div>
 <pre class="code">
-action def PerformAerialSurvey {
+action def MapGroundArea {
 
-    action interactWithOperator {
-        action planMission;
-        action presentProgress;
+    action planMission {
+        action defineArea;
+        action setConstraints;
+        action planFlightLines;
+        action checkMission;
     }
 
-    // Control functions: the migratory ones.
-    action guideNavigateAndControl {
-        action planRoute;
-        action guide;
+    // Guidance first: what makes it autonomous.
+    action flyMission {
+        action takeOff;
+        action followWaypoints;
+        action returnToLaunch;
+        action land;
         action navigate;
         action control;
         action avoidObstacles;
+        action keepOutOfZones;
     }
 
-    // Energy functions: medium-bound.
-    action operateVehicle {
-        action supplyPower;
-        action produceThrust;
+    action produceMap {
+        action reconstructScene;
+        action recognizeObjects;
+        action buildMapLayers;
+        action deliverMap;
     }
+    // ... sensing, supervision and energy
 }
 
-// What the operator asks for, in more detail.
-#refinement dependency PerformAerialSurvey
-    to SystemUseCases::surveyArea;
+// The whole tree, 34 functions, in one view.
+view 'Logical view — Survey Drone' : GeneralView {
+    expose MapGroundArea;
+    render asTreeDiagram;
+}
 </pre>
           </div>
           <div class="figure">
@@ -582,7 +598,7 @@ action def PerformAerialSurvey {
         </div>
       </div>
       <div class="titleblock">
-        <span>Project · ortho</span><span>Logical view · the capability tree</span>
+        <span>Project · ortho</span><span>Logical view · six capabilities, one tree</span>
         <span class="sheet-no"></span>
       </div>
     </div>
@@ -598,43 +614,50 @@ action def PerformAerialSurvey {
           <div class="code-mount">
             <div class="filename">examples/survey-drone/implementation.sysml</div>
 <pre class="code">
-// Each layer is a package of its own.
+// Four layers, each using only the one below.
+// Nothing says which computer runs what.
+package Services {
+    package FlightServices {
+        private import Middleware;
+
+        // PX4's navigator: each module says
+        // which functions it realizes.
+        part def MissionExecutor {
+            perform mapping.flyMission.takeOff;
+            perform mapping.flyMission.followWaypoints;
+        }
+
+        part def ObstacleAvoidance {
+            perform mapping.flyMission.avoidObstacles;
+            port compute : ~Apis::ComputeApi;
+        }
+    }
+    // ... mission, sensing, mapping, supervision
+}
+
 package Middleware {
-    part def ZenohRouter;
-    part def MavlinkBridge;
+    private import HardwareAbstraction;
+    part def Zenoh;  // as ROS 2's rmw_zenoh
+    /* its storage, the devices, the GPU */
+}
+package HardwareAbstraction {
+    private import OperatingSystems;
+    /* the OS, drivers, GPU */
+}
+package OperatingSystems {
+    part def RealTimeOs;     // NuttX
+    part def EmbeddedLinux;  // Jetson Linux
+    part def DesktopLinux;   // Ubuntu
+    part def ServerLinux;
 }
 
-package Flight {
-    private import Functions::*;
-    private import FlightPlatform;
-
-    // AP_Mission: each module says which
-    // function it realizes.
-    part def MissionExecutor {
-        perform survey.guideNavigateAndControl.guide;
-    }
-
-    // AP_Motors
-    part def FlightControl {
-        perform survey.guideNavigateAndControl.control;
-
-        // What it needs from the modules around it.
-        port target : ~Apis::TargetApi;
-        port vehicleState : ~Apis::StateApi;
-    }
-}
-
-// A platform realizes no function of its own.
-package FlightPlatform {
-    part def HardwareAbstraction;  // AP_HAL
-    part def RealTimeKernel;       // ChibiOS
-}
-
+// The stack; each layer one level down.
 view 'Implementation view — Survey Drone'
         : StandardViewDefinitions::GeneralView {
+    expose Services;
     expose Middleware;
-    expose Flight;
-    expose FlightPlatform;
+    expose HardwareAbstraction;
+    expose OperatingSystems;
 }
 </pre>
           </div>
@@ -650,7 +673,7 @@ view 'Implementation view — Survey Drone'
         </div>
       </div>
       <div class="titleblock">
-        <span>Project · ortho</span><span>Implementation view · software structure</span>
+        <span>Project · ortho</span><span>Implementation view · a stack, a layer at a time</span>
         <span class="sheet-no"></span>
       </div>
     </div>
@@ -666,36 +689,28 @@ view 'Implementation view — Survey Drone'
           <div class="code-mount">
             <div class="filename">examples/survey-drone/physical.sysml</div>
 <pre class="code">
-port def PowerPort { out item power : ElectricPower; }
+// Levels of compute, after LF Edge.
+part def ConstrainedDevice;
+part def SmartDevice;
+part def CloudService;
 
-part def LiPoBattery {
-    perform survey.operateVehicle.supplyPower;
-
-    attribute energy : EnergyValue = 222 ['W⋅h'];
-    port powerOut : PowerPort;
-}
+part def FlightController :> ConstrainedDevice;
+part def CompanionComputer :> SmartDevice;
+part def GroundControlStation :> SmartDevice;
 
 part def SurveyDrone {
     part motors : PropulsionUnit [4];
-    part esc : FourInOneEsc;
     part battery : LiPoBattery;
-    part fc : ControlComputer;
-    part companion : GpuComputer;
+    part fc : FlightController;
+    part companion : CompanionComputer;
     part camera : Camera;
+    part lidar : Lidar;
+    part gnss : RtkGnss;
     part radio : IpRadio;
 
-    connect esc.phasesOut to motors.phases;
-    connect battery.powerOut to esc.powerIn;
-    connect fc.mavlink to companion.autopilot;
-    connect camera.videoOut to companion.cameraIn;
-    connect companion.ethernet to radio.ethernet;
-}
-
-part def GroundStation {
-    part tablet : OperatorTablet;
-    part radio : IpRadio;
-
-    connect tablet.network to radio.ethernet;
+    connect fc.companion to companion.autopilot;
+    connect lidar.pointsOut to companion.lidarIn;
+    // ...
 }
 
 // The system as built: the use cases' subject.
@@ -703,12 +718,17 @@ part def SurveyDroneSystem
         :> SystemUseCases::SurveyDroneSystem {
     part drone : SurveyDrone;
     part ground : GroundStation;
+    part cloud : CloudCompute;
 
     interface : RadioLink
         connect drone.radio.rf to ground.radio.rf;
+    connect ground.gcs.wifi to cloud.internet;
 }
 
-part system : SurveyDroneSystem;
+// The drone, closed here, in full one level down.
+view 'Physical view — Drone' : InterconnectionView {
+    expose system::drone;
+}
 </pre>
           </div>
           <div class="figure">
@@ -723,7 +743,7 @@ part system : SurveyDroneSystem;
         </div>
       </div>
       <div class="titleblock">
-        <span>Project · ortho</span><span>Physical view · propulsion, avionics, ground kit</span>
+        <span>Project · ortho</span><span>Physical view · the system, then each part a level down</span>
         <span class="sheet-no"></span>
       </div>
     </div>
@@ -740,32 +760,43 @@ part system : SurveyDroneSystem;
             <div class="filename">examples/survey-drone/deployment.sysml</div>
 <pre class="code">
 package Deployment {
-    doc /* The mapping between the modules
-         * and the parts they run on. */
-
-    private import Hardware::*;
-
-    // One usage of each module, to allocate.
+    // Each computer's software, a usage of
+    // each module named after it.
     part sw {
-        part surveyPlanner : Ground::SurveyPlanner;
-        part routePlanner : Onboard::RoutePlanner;
-        // ...
+        part fc {
+            part realTimeOs
+                : OperatingSystems::RealTimeOs;
+            part missionExecutor
+                : ...::MissionExecutor;
+            // ...
+        }
+        part companion {
+            part embeddedLinux
+                : OperatingSystems::EmbeddedLinux;
+            // ...
+        }
+        // ... gcs, cloud
     }
 
-    allocate sw.surveyPlanner
-        to system.ground.tablet;
+    package Flight {
+        // A constrained device: PX4 on NuttX.
+        allocate sw.fc.realTimeOs
+            to system.drone.fc;
+        allocate sw.fc.missionExecutor
+            to system.drone.fc;
+        // A smart device: embedded Linux.
+        allocate sw.companion.embeddedLinux
+            to system.drone.companion;
+    }
 
-    // Every container shares the GPU computer.
-    allocate sw.routePlanner
-        to system.drone.companion;
-    allocate sw.zenohRouter
-        to system.drone.companion;
+    // The map is made in the cloud.
+    package MapProduction { /* ... */ }
 
-    // The firmware has the control computer
-    // to itself, kernel included.
-    allocate sw.missionExecutor to system.drone.fc;
-    allocate sw.flightControl to system.drone.fc;
-    allocate sw.realTimeKernel to system.drone.fc;
+    view 'Deployment view — Survey Drone'
+            : GeneralView {
+        expose Flight;
+        expose MapProduction;
+    }
 }
 </pre>
           </div>
@@ -781,7 +812,7 @@ package Deployment {
         </div>
       </div>
       <div class="titleblock">
-        <span>Project · ortho</span><span>Deployment view · software onto hardware</span>
+        <span>Project · ortho</span><span>Deployment view · software and its OS onto hardware</span>
         <span class="sheet-no"></span>
       </div>
     </div>
@@ -792,51 +823,51 @@ package Deployment {
     <div class="frame">
       <div class="tag">Process view</div>
       <div class="stack">
-        <h2>Mark an area, upload it, fly it</h2>
+        <h2>Plan a mission, send it, start it</h2>
         <div class="cols narrow-left">
           <div class="code-mount">
             <div class="filename">examples/survey-drone/process.sysml</div>
 <pre class="code">
-occurrence def SurveyMission {
+occurrence def MissionStart {
     part operator : SystemUseCases::Operator;
-    part planner : Ground::SurveyPlanner;
-    part routePlanner : Onboard::RoutePlanner;
-    part bridge : Middleware::MavlinkBridge;
-    part mavlink : Flight::MavlinkInterface;
-    part executor : Flight::MissionExecutor;
+    part planner : ...::MissionPlanner;
+    part linePlanner : ...::FlightLinePlanner;
+    part geofence : ...::Geofence;
+    part executor : ...::MissionExecutor;
+    part console : ...::OperatorConsole;
 
-    message markArea from operator to planner;
-    then message approve from operator to planner;
+    message defineArea from operator to planner;
+    then message setConstraints
+        from operator to planner;
 
     // Each message is an item an API carries.
-    then message uploadMission of MissionItems
-        from routePlanner to bridge;
-    then message missionUpload of MissionItems
-        from bridge to mavlink;
-    then message storeMission of MissionItems
-        from mavlink to executor;
-    then message missionAck of MissionAck
-        from mavlink to bridge;
+    then message missionRequest of AreaPolygon
+        from planner to linePlanner;
+    then message flightLines of FlightLines
+        from linePlanner to planner;
 
-    then message startAuto from mavlink to executor;
-    then message flySurveyLegs
-        from executor to executor;
+    // Over Zenoh, straight to the flight control.
+    then message mission of FlightLines
+        from planner to executor;
+    then message arm of VehicleCommand
+        from planner to executor;
+    then message takeOff from executor to executor;
 }
 </pre>
           </div>
           <div class="figure">
             <div class="figure-head">
-              <h3 style="margin:0">Generated · process-view-survey-drone.svg</h3>
+              <h3 style="margin:0">Generated · process-view-mission-start.svg</h3>
               <button type="button" data-zoom>Zoom</button>
             </div>
             <div class="figure-mount">
-              <div class="figure-svg" data-svg="drone/process-view-survey-drone.svg"></div>
+              <div class="figure-svg" data-svg="drone/process-view-mission-start.svg"></div>
             </div>
           </div>
         </div>
       </div>
       <div class="titleblock">
-        <span>Project · ortho</span><span>Process view · survey-mission scenario</span>
+        <span>Project · ortho</span><span>Process view · one of four scenarios</span>
         <span class="sheet-no"></span>
       </div>
     </div>
@@ -866,7 +897,7 @@ occurrence def SurveyMission {
                   <tr><th>Model</th><th>Logical</th><th>Physical</th><th>Process</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td class="view">Survey drone</td><td>20 functions</td><td>10 parts · 11 connections</td><td>6 lifelines · 21 messages</td></tr>
+                  <tr><td class="view">Survey drone</td><td>34 functions</td><td>13 parts · 15 connections</td><td>4 scenarios · 39 messages</td></tr>
                   <tr><td class="view">Coffee machine</td><td>17 functions</td><td>11 parts · 14 connections</td><td>6 lifelines · 9 messages</td></tr>
                 </tbody>
               </table>

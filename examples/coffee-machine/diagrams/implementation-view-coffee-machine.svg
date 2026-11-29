@@ -1,5 +1,5 @@
-<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="641.421" height="647"
-     viewBox="0 0 641.421 647" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="641.421" height="531"
+     viewBox="0 0 641.421 531" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Implementation view — Coffee Machine (generated from examples/coffee-machine/implementation.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,14 +11,14 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="641.421" height="647" fill="white" />
-  <rect x="8" y="8" width="625.421" height="631" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="641.421" height="531" fill="white" />
+  <rect x="8" y="8" width="625.421" height="515" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L315.28499999999997,8 L315.28499999999997,22 A8,8 0 0 1 307.28499999999997,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Coffee Machine</tspan></text>
-  <path d="M397.821,639 L397.821,630 A6,6 0 0 1 403.821,624 L633.421,624 L633.421,629 A10,10 0 0 1 623.421,639 Z"
+  <path d="M397.821,523 L397.821,514 A6,6 0 0 1 403.821,508 L633.421,508 L633.421,513 A10,10 0 0 1 623.421,523 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="625.421" y="635" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/implementation.sysml</text>
+  <text x="625.421" y="519" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/implementation.sysml</text>
   
     <g data-file="examples/coffee-machine/implementation.sysml" data-line="48"><rect x="115.78650000000002" y="60" width="86.18" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
@@ -69,70 +69,70 @@
           font-size="11" fill="#1a1a1a">brew : ~BrewApi</text>
       <text x="313.98350000000005" y="243"
           font-size="11" fill="#1a1a1a">milk : ~MilkApi</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="75"><rect x="36" y="431" width="61.474" height="18"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="75"><rect x="36" y="315" width="61.474" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="36" y="449" width="569.421" height="156"
+      <rect x="36" y="333" width="569.421" height="156"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="44" y="444" font-size="11" font-weight="600" fill="#1a1a1a">Control</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="80"><rect x="61" y="476" width="185.433" height="104"
+      <text x="44" y="328" font-size="11" font-weight="600" fill="#1a1a1a">Control</text></g>
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="80"><rect x="61" y="360" width="185.433" height="104"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M61.5,508 L61.5,476.5 L245.933,476.5 L245.933,508 Z" fill="#ccdce5" />
-      <text x="153.7165" y="489" text-anchor="middle"
+      <path d="M61.5,392 L61.5,360.5 L245.933,360.5 L245.933,392 Z" fill="#ccdce5" />
+      <text x="153.7165" y="373" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="153.7165" y="502" text-anchor="middle"
+      <text x="153.7165" y="386" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">TemperatureController</text>
-      <line x1="61" y1="508" x2="246.433" y2="508"
+      <line x1="61" y1="392" x2="246.433" y2="392"
           stroke="#40657e" stroke-width="1" />
-      <text x="153.7165" y="519" text-anchor="middle"
+      <text x="153.7165" y="403" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="69" y="533"
+      <text x="69" y="417"
           font-size="11" fill="#1a1a1a">regulateTemperature</text>
-      <line x1="61" y1="544" x2="246.433" y2="544"
+      <line x1="61" y1="428" x2="246.433" y2="428"
           stroke="#40657e" stroke-width="1" />
-      <text x="153.7165" y="555" text-anchor="middle"
+      <text x="153.7165" y="439" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="69" y="569"
+      <text x="69" y="453"
           font-size="11" fill="#1a1a1a">temperature : TemperatureApi</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="88"><rect x="286.433" y="476" width="130.06" height="104"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="88"><rect x="286.433" y="360" width="130.06" height="104"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M286.933,508 L286.933,476.5 L415.993,476.5 L415.993,508 Z" fill="#ccdce5" />
-      <text x="351.46299999999997" y="489" text-anchor="middle"
+      <path d="M286.933,392 L286.933,360.5 L415.993,360.5 L415.993,392 Z" fill="#ccdce5" />
+      <text x="351.46299999999997" y="373" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="351.46299999999997" y="502" text-anchor="middle"
+      <text x="351.46299999999997" y="386" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">BrewController</text>
-      <line x1="286.433" y1="508" x2="416.493" y2="508"
+      <line x1="286.433" y1="392" x2="416.493" y2="392"
           stroke="#40657e" stroke-width="1" />
-      <text x="351.46299999999997" y="519" text-anchor="middle"
+      <text x="351.46299999999997" y="403" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="294.433" y="533"
+      <text x="294.433" y="417"
           font-size="11" fill="#1a1a1a">extractShot</text>
-      <line x1="286.433" y1="544" x2="416.493" y2="544"
+      <line x1="286.433" y1="428" x2="416.493" y2="428"
           stroke="#40657e" stroke-width="1" />
-      <text x="351.46299999999997" y="555" text-anchor="middle"
+      <text x="351.46299999999997" y="439" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="294.433" y="569"
+      <text x="294.433" y="453"
           font-size="11" fill="#1a1a1a">brew : BrewApi</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="98"><rect x="456.493" y="476" width="123.928" height="104"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="98"><rect x="456.493" y="360" width="123.928" height="104"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M456.993,508 L456.993,476.5 L579.921,476.5 L579.921,508 Z" fill="#ccdce5" />
-      <text x="518.457" y="489" text-anchor="middle"
+      <path d="M456.993,392 L456.993,360.5 L579.921,360.5 L579.921,392 Z" fill="#ccdce5" />
+      <text x="518.457" y="373" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="518.457" y="502" text-anchor="middle"
+      <text x="518.457" y="386" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">MilkController</text>
-      <line x1="456.493" y1="508" x2="580.421" y2="508"
+      <line x1="456.493" y1="392" x2="580.421" y2="392"
           stroke="#40657e" stroke-width="1" />
-      <text x="518.457" y="519" text-anchor="middle"
+      <text x="518.457" y="403" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="464.493" y="533"
+      <text x="464.493" y="417"
           font-size="11" fill="#1a1a1a">frothMilk</text>
-      <line x1="456.493" y1="544" x2="580.421" y2="544"
+      <line x1="456.493" y1="428" x2="580.421" y2="428"
           stroke="#40657e" stroke-width="1" />
-      <text x="518.457" y="555" text-anchor="middle"
+      <text x="518.457" y="439" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="464.493" y="569"
+      <text x="464.493" y="453"
           font-size="11" fill="#1a1a1a">milk : MilkApi</text></g>
   
-    <polyline points="320.7105,279 320.7105,431" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
-    <text x="296.3435" y="358" text-anchor="middle" font-size="9"
+    <polyline points="320.7105,279 320.7105,315" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    <text x="296.3435" y="300" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
 </svg>

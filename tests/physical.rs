@@ -294,3 +294,29 @@ fn places_each_flow_name_beside_its_arrowhead_clear_of_everything_else_in_the_sa
     }
     assert_eq!(flows, 8);
 }
+
+#[test]
+fn sets_a_chain_of_parts_left_to_right_when_that_suits_landscape_a4_better() {
+    // Each part joined to the next: layered top to bottom, a column of them.
+    let mut model = String::from("package Hardware { port def Link { inout item data : Data; } item def Data;");
+    for i in 0..4 {
+        model.push_str(&format!(" part def Unit{i} {{ port a : Link; port b : Link; }}"));
+    }
+    model.push_str(" part def Chain {");
+    for i in 0..4 {
+        model.push_str(&format!(" part u{i} : Unit{i};"));
+    }
+    for i in 0..3 {
+        model.push_str(&format!(" connect u{i}.b to u{}.a;", i + 1));
+    }
+    model.push_str(" } part chain : Chain; view 'Chain' : InterconnectionView { expose chain; } }");
+    let graph = graph_of(&parse_ok(&model));
+    let column = laid_out(&graph);
+    assert!(column.height > column.width);
+    // Both fit the page at their own size, so the one nearer its shape is kept: the
+    // chain runs across it.
+    let row = layout_graph(&graph, LayoutOptions { landscape: true, ..LayoutOptions::default() }).unwrap();
+    assert!(row.width > row.height);
+    let units: Vec<f64> = (0..4).map(|i| node(&row, &format!("u{i} ")).x).collect();
+    assert!(units.windows(2).all(|pair| pair[0] < pair[1]), "{units:?}");
+}

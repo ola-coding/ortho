@@ -6,11 +6,11 @@ use crate::diagrams::physical::extract_folded_physical_graph;
 use crate::diagrams::requirements::{documentation, extract_requirements, has_derivation, has_verification_case};
 use crate::diagrams::sequence::extract_sequence_model;
 use crate::diagrams::use_case::extract_use_case_graph;
-use crate::layout::elk::{Algorithm, LayoutOptions, layout_graph};
-use crate::layout::tree::layout_tree;
+use crate::layout::elk::{Algorithm, LayoutOptions, grid_width, layout_graph};
+use crate::layout::tree::layout_closed_tree;
 use crate::layout::use_case::layout_use_cases;
 use crate::layout::{SourceMark, ViewLink};
-use crate::model::graph::{GraphNode, MARK_ROOM};
+use crate::model::graph::{GraphNode, MARK_ROOM, NodeShape};
 use crate::model::views::{
     DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, exposes_every_level, name_seen_from,
     view_file_name, view_heading, why_undrawable,
@@ -73,10 +73,11 @@ fn render_diagram(
         }
         DiagramKind::Implementation => (
             extract_folded_implementation_graph(ast, exposed, &folded),
-            Layout::Elk(LayoutOptions { grid_leaves: true, ..LayoutOptions::default() }),
+            Layout::Elk(LayoutOptions { grid_leaves: true, labelled_lines: true, ..LayoutOptions::default() }),
         ),
         DiagramKind::Physical => {
-            (extract_folded_physical_graph(ast, exposed, &folded), Layout::Elk(LayoutOptions::default()))
+            let options = LayoutOptions { landscape: true, ..LayoutOptions::default() };
+            (extract_folded_physical_graph(ast, exposed, &folded), Layout::Elk(options))
         }
         DiagramKind::Deployment => (
             extract_deployment_graph(ast, exposed, &workspace.packages()),
@@ -84,9 +85,15 @@ fn render_diagram(
         ),
     };
     // A box drawn closed names the view that draws what it holds.
+    // A box drawn inside a closed one, as a layer's band shows its members, opens
+    // nothing: the closed box opens the level below, one level at a time.
+    let inside_folded = |element: NodeId| {
+        std::iter::successors(ast[element].parent, |at| ast[*at].parent).any(|at| folded.contains(&at))
+    };
     let links: HashMap<NodeId, ViewLink> = levels
         .opened(view, &graph)
         .into_iter()
+        .filter(|(element, _)| !inside_folded(*element))
         .map(|(element, below)| {
             let heading = view_heading(ast, below);
             let name = folded.contains(&element).then(|| name_seen_from(view_heading(ast, view), heading));
@@ -94,9 +101,21 @@ fn render_diagram(
         })
         .collect();
     make_room_for_marks(&mut graph.nodes, &links);
+    if kind == DiagramKind::Implementation {
+        stand_bands_equally_wide(&mut graph.nodes);
+    }
     let mut laid_out = match layout {
         Layout::UseCases => layout_use_cases(&graph),
-        Layout::Tree => layout_tree(&graph),
+        Layout::Tree => {
+            // A closed branch is set out in a row with its siblings, as a branch is.
+            let closed: HashSet<String> = graph
+                .nodes
+                .iter()
+                .filter(|n| n.element.is_some_and(|e| folded.contains(&e)))
+                .map(|n| n.id.clone())
+                .collect();
+            layout_closed_tree(&graph, &closed)
+        }
         Layout::Elk(options) => layout_graph(&graph, options)?,
     };
     for node in &mut laid_out.nodes {
@@ -128,6 +147,16 @@ fn make_room_for_marks(nodes: &mut [GraphNode], links: &HashMap<NodeId, ViewLink
             _ if link.is_some() => node.height += MARK_ROOM,
             _ => {}
         }
+    }
+}
+
+/// The layers of a stack, each a band of what it holds by name, stand equally wide,
+/// as a stack is drawn, each band's contents centred in it.
+fn stand_bands_equally_wide(nodes: &mut [GraphNode]) {
+    let band = |node: &GraphNode| node.shape == NodeShape::Band;
+    let widest = nodes.iter().filter(|node| band(node)).map(grid_width).fold(0.0, f64::max);
+    for node in nodes.iter_mut().filter(|node| band(node)) {
+        node.width = node.width.max(widest);
     }
 }
 
