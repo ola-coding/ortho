@@ -382,12 +382,13 @@ fn draws_a_layer_with_a_view_of_its_own_as_a_band_of_its_members_by_name() {
     let graph = extract_folded_implementation_graph(ast, &exposed_elements(ast, upper), &levels.closed(upper));
     let [application, control] = &graph.nodes[..] else { panic!("{:?}", names(graph.nodes.iter())) };
     // The layer with a view of its own is a band: its module and its package of them
-    // by name alone, which its view draws in full. The other is drawn open.
+    // by name alone, which its view draws in full. The other, with no view below,
+    // is a band too, its module drawn in full.
     assert_eq!(application.shape, NodeShape::Band);
     let members = application.children.as_deref().unwrap();
     assert_eq!(names(members), ["RecipeEngine", "Recipes"]);
     assert!(members.iter().all(|member| member.compartments.is_empty() && member.children.is_none()));
-    assert_eq!(control.shape, NodeShape::Package);
+    assert_eq!(control.shape, NodeShape::Band);
     assert_eq!(names(control.children.iter().flatten()), ["BrewController"]);
     // The import from inside the closed layer is drawn from it.
     let imports: Vec<(&str, &str)> = graph.edges.iter().map(|e| (e.source_id.as_str(), e.target_id.as_str())).collect();
@@ -489,6 +490,40 @@ fn lines_up_a_stack_and_runs_an_import_that_skips_a_layer_down_its_side() {
     assert_eq!(straight.count(), 2);
     assert!(lines.iter().any(|line| line.len() == 4 && line[1].0 > right && line[3].1 > line[0].1));
     assert!(lines.iter().any(|line| line.len() == 4 && line[1].0 < left && line[3].1 < line[0].1));
+}
+
+#[test]
+fn lines_up_a_stack_whose_lower_layers_have_no_view_of_their_own() {
+    // A above B above C, A also importing C past B. Only A has a view of its own:
+    // B and C hold modules with nothing more to show than their names.
+    let workspace = parse_ok(
+        "package A { private import B; private import C; part def A1; part def A2; }
+         package B { private import C; part def B1; part def B2; part def B3; }
+         package C { part def C1; }
+         view 'Implementation view' : GeneralView { expose A; expose B; expose C; }
+         view 'A' : GeneralView { expose A; }",
+    );
+    let views = rendered(&workspace);
+    let svg = &views.iter().find(|(file, _)| file == "implementation-view.svg").unwrap().1;
+    let number = |text: &str, attribute: &str| -> f64 {
+        text.split_once(&format!("{attribute}=\"")).unwrap().1.split_once('"').unwrap().0.parse().unwrap()
+    };
+    let band = |name: &str| -> (f64, f64) {
+        let group = svg.split("<g data-file=").find(|group| group.contains(&format!("\">{name}</text>"))).unwrap();
+        let body = group.split("<rect ").nth(2).unwrap();
+        (number(body, "x"), number(body, "width"))
+    };
+    // Still a stack, in one column, equally wide, and only A opens a view.
+    let (a, b, c) = (band("A"), band("B"), band("C"));
+    assert!(a == b && b == c, "{a:?} {b:?} {c:?}");
+    assert_eq!(svg.matches("<a href=").count(), 1);
+    // The import past B runs down the right, not through B.
+    let right = a.0 + a.1;
+    let points = svg.split("<polyline points=\"").skip(1).map(|rest| rest.split_once('"').unwrap().0);
+    let past: Vec<&str> = points.filter(|line| line.matches(' ').count() > 1).collect();
+    assert_eq!(past.len(), 1);
+    let lane: f64 = past[0].split(' ').nth(1).unwrap().split_once(',').unwrap().0.parse().unwrap();
+    assert!(lane > right, "{lane} {right}");
 }
 
 #[test]

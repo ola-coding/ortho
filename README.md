@@ -222,7 +222,9 @@ Three complete models, each with its views and requirements in its
   split by level: a stack of software from the operating systems up, and
   hardware from a microcontroller to the cloud.
 - [web-shop](examples/web-shop/): an online shop on AWS, software only, so
-  four diagrams.
+  four of the six views; its software a stack of applications, platform and
+  infrastructure, the applications a level further in each of their parts,
+  and two scenarios.
 
 The [pitch deck](https://ola-coding.github.io/ortho/) shows every view of
 the first two beside the model source.

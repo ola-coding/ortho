@@ -82,20 +82,21 @@ fn holds_parts(ast: &Ast, package: NodeId) -> bool {
 /// A package box, with its sub-packages and the modules it declares drawn inside it.
 /// A module is a part def. A package-level part usage is an instance, the tree of
 /// deployable parts the deployment view allocates from, not a module, so it is left
-/// off this view. A package in `folded` has a view of its own, which draws what it
-/// holds in full: as a layer of a stack, `layer`, it is drawn as a band of its
-/// members by name; anywhere else it is drawn closed.
+/// off this view. As a layer of a stack, `layer`, a package is drawn as a band, its
+/// members in a row. A package in `folded` has a view of its own, which draws what
+/// it holds in full: as a band it shows its members by name; anywhere else it is
+/// drawn closed.
 fn package_node(ast: &Ast, package: NodeId, folded: &HashSet<NodeId>, layer: bool) -> GraphNode {
-    if folded.contains(&package) && !layer {
+    let by_name = folded.contains(&package);
+    if by_name && !layer {
         return closed_package_node(ast, package);
     }
-    let band = folded.contains(&package);
     let mut children = Vec::new();
     for member in ast.children(package, Prop::Members) {
         match ast[member].ty {
-            Type::PackageDecl if holds_parts(ast, member) && band => children.push(named_package_node(ast, member)),
+            Type::PackageDecl if holds_parts(ast, member) && by_name => children.push(named_package_node(ast, member)),
             Type::PackageDecl if holds_parts(ast, member) => children.push(package_node(ast, member, folded, false)),
-            Type::PartDef if band => children.push(named_module_node(ast, member)),
+            Type::PartDef if by_name => children.push(named_module_node(ast, member)),
             Type::PartDef => children.push(module_node(ast, member)),
             _ => {}
         }
@@ -104,7 +105,7 @@ fn package_node(ast: &Ast, package: NodeId, folded: &HashSet<NodeId>, layer: boo
     GraphNode {
         element: Some(package),
         id: qualified_name(ast, package),
-        shape: if band { NodeShape::Band } else { NodeShape::Package },
+        shape: if layer { NodeShape::Band } else { NodeShape::Package },
         keyword: String::new(),
         name: name.to_string(),
         compartments: Vec::new(),

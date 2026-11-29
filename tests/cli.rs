@@ -54,7 +54,7 @@ fn says_its_version() {
 #[test]
 fn renders_the_examples_as_their_committed_diagrams() {
     // The web shop has no hardware, so no physical or deployment view.
-    for (example, views) in [("coffee-machine", 15), ("survey-drone", 21), ("web-shop", 5)] {
+    for (example, views) in [("coffee-machine", 15), ("survey-drone", 21), ("web-shop", 11)] {
         let out = scratch(example);
         let output = ortho(&["render", &format!("examples/{example}"), "-o", path(&out)]);
         assert!(output.status.success(), "{}", stderr(&output));

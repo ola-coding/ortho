@@ -640,6 +640,26 @@ Open, in priority order:
       named after itself, and that every message travels on an API between
       its two ends. 15 views.
     - [ ] The web shop splits its largest views by level.
+    - [x] **The web shop in levels** (with Ola, 2026-11-29): its
+      software is a stack of three layers, as the cloud's service models
+      have them: the applications, the shop's own code in its four parts;
+      the platform, the services that code runs on and calls (API Gateway,
+      Lambda, DynamoDB, EventBridge, SES); and the infrastructure, storage
+      and the network to the customer (CloudFront, S3). The storefront is
+      static files, so its import skips the platform, down the stack's side.
+      877 × 514 px at full size, where all of it printed at 72 %. Only the
+      applications have a view below, which draws the four parts closed,
+      each with a view of its own one level further: the platform's and the
+      infrastructure's services show nothing but their names, so a view of
+      each repeated its band. A layer of a stack with no view of its own is
+      now a band too, its modules drawn in full, so the stack still lines
+      up. What a module or a service uses of the layer below it is a
+      `ref part` (Lambda keeps its code in S3, API Gateway takes calls at
+      CloudFront's edge), so every import is used. Its one scenario is two,
+      placing an order and fulfilling it, the second now with the
+      notifier's mails, the clerk's pick list and the carrier's booking:
+      90 % and 87 %, where it was 73 %. Its tests read its verification
+      cases too. 11 views.
     - [ ] VIEWS.md, LANGUAGE.md and `ai/` say to add a view per level for
       every view (the physical, logical and implementation views already do),
       and the A4 warning suggests it.

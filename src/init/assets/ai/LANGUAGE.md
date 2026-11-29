@@ -176,7 +176,9 @@ thing, read better than one crowded one:
 - **Implementation view:** a view for each layer or stack, `expose Middleware;`,
   beside the view of all of them, which then draws each such layer as a band,
   its modules by name in a row, linked to the layer's view, where the layers
-  stack by their imports; otherwise closed, its modules listed.
+  stack by their imports; otherwise closed, its modules listed. A layer whose
+  modules show nothing but their names needs no view: in a stack it is a band
+  all the same, its modules drawn in full.
 - **Physical view:** a view for each subsystem, `expose system::drone;`,
   beside the product's. The product's view then draws the subsystem closed,
   its parts listed, linked to the subsystem's view.

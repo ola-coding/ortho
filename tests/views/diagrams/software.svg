@@ -20,25 +20,25 @@
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="874.652" y="389" text-anchor="end" font-size="9" fill="#1a1a1a">tests/views/views.sysml</text>
   
-    <g data-file="tests/views/views.sysml" data-line="123"><rect x="231.16800000000006" y="206" width="36.163" height="18"
+    <g data-file="tests/views/views.sysml" data-line="123"><rect x="36" y="206" width="36.163" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="231.16800000000006" y="224" width="428.316" height="135"
+      <rect x="36" y="224" width="818.652" height="135"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="239.16800000000006" y="219" font-size="11" font-weight="600" fill="#1a1a1a">Api</text></g>
-    <g data-file="tests/views/views.sysml" data-line="125"><rect x="256.16800000000006" y="251" width="378.316" height="83"
+      <text x="44" y="219" font-size="11" font-weight="600" fill="#1a1a1a">Api</text></g>
+    <g data-file="tests/views/views.sysml" data-line="125"><rect x="256.168" y="251" width="378.316" height="83"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M256.66800000000006,283 L256.66800000000006,251.5 L633.984,251.5 L633.984,283 Z" fill="#ccdce5" />
+      <path d="M256.668,283 L256.668,251.5 L633.9839999999999,251.5 L633.9839999999999,283 Z" fill="#ccdce5" />
       <text x="445.326" y="264" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="445.326" y="277" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">A module whose name is far wider than its package</text>
-      <line x1="256.16800000000006" y1="283" x2="634.484" y2="283"
+      <line x1="256.168" y1="283" x2="634.4839999999999" y2="283"
           stroke="#40657e" stroke-width="1" />
       <text x="445.326" y="294" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="264.16800000000006" y="308"
+      <text x="264.168" y="308"
           font-size="11" fill="#1a1a1a">needs : ~Orders</text>
-      <text x="264.16800000000006" y="323"
+      <text x="264.168" y="323"
           font-size="11" fill="#1a1a1a">untyped</text></g>
     <g data-file="tests/views/views.sysml" data-line="130"><rect x="36" y="60" width="49.616" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
