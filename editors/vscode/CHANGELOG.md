@@ -2,7 +2,7 @@
 
 The extension has the version of the ortho it carries.
 
-## Unreleased
+## 0.7.0 (2026-11-29)
 
 - **Level by level:** a subsystem, a branch of functions or a layer of
   software with a view of its own is drawn closed in the view above, with a
@@ -21,6 +21,12 @@ The extension has the version of the ortho it carries.
   platform and infrastructure, with two scenarios.
 - **AI instructions** say how to split a model into levels and layers, with
   three more mistakes to avoid.
+
+It carries ortho 0.7.0, which since 0.6.0 also draws the levels in the SVGs
+it writes: a closed box links to the file of its level below, and each SVG
+names its kind of view, so the browser preview of `ortho lsp` has the same
+tabs and levels. `ortho render` says how to split a view too big for its
+page, and `ortho init` writes the instructions on levels and layers.
 
 ## 0.6.0 (2026-11-27)
 
