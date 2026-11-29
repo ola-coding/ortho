@@ -2,6 +2,32 @@
 
 The extension has the version of the ortho it carries.
 
+## 0.7.0 (2026-11-29)
+
+- **Level by level:** a subsystem, a branch of functions or a layer of
+  software with a view of its own is drawn closed in the view above, with a
+  small mark of two linked boxes and the name of its view. Double-click it and
+  the same tab shows that level, with a path back up; each kind of view has
+  one tab, however many levels the model has.
+- **Stacks of layers:** software in layers, each importing from those below,
+  is drawn as a stack of equally wide bands, an import past a layer running
+  down beside it.
+- **Landscape A4:** the physical view is set out left to right where that
+  prints larger, and the arrows between layers are short. A view too big for
+  its page says how to split it.
+- **The examples in levels:** the survey drone is now an autonomous mapping
+  drone, the coffee machine has four subsystems and an operating system for
+  its touch panel, and the web shop's software is a stack of applications,
+  platform and infrastructure, with two scenarios.
+- **AI instructions** say how to split a model into levels and layers, with
+  three more mistakes to avoid.
+
+It carries ortho 0.7.0, which since 0.6.0 also draws the levels in the SVGs
+it writes: a closed box links to the file of its level below, and each SVG
+names its kind of view, so the browser preview of `ortho lsp` has the same
+tabs and levels. `ortho render` says how to split a view too big for its
+page, and `ortho init` writes the instructions on levels and layers.
+
 ## 0.6.0 (2026-11-27)
 
 - **Status:** each requirement's box ends in a Status column, from

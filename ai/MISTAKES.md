@@ -1,20 +1,18 @@
 # Mistakes to avoid
 
-Mistakes agents make in SysML v2 models that ortho draws. Each one shows the
-wrong shape, what ortho prints for it, and the right shape. Where ortho prints
-nothing, the model loads, but it says something other than what was meant:
-look for these yourself. Section numbers (§) point into OMG SysML v2.0,
-Part 1, as on [LANGUAGE.md](../LANGUAGE.md).
-
-A test checks this page: every wrong shape draws the message shown, or none
-where it says so, and every right shape loads with no error or warning.
+Mistakes agents make in SysML v2 models that ortho draws, each with the wrong
+shape, what ortho prints for it and the right shape. Where ortho prints
+nothing, the model loads but says something other than what was meant: look
+for these yourself. The rules behind them are on
+[LANGUAGE.md](../LANGUAGE.md) and [VIEWS.md](../VIEWS.md). A test checks that
+every wrong shape draws the message shown, and every right shape loads with no
+error or warning.
 
 ## SysML v1 habits
 
 ### A block
 
-SysML v2 has no blocks or stereotypes (§7.6). A kind of part is a
-`part def`, and a usage of it a `part`.
+SysML v2 has no blocks or stereotypes (§7.6): a kind of part is a `part def`.
 
 ```sysml wrong
 package Hardware {
@@ -32,9 +30,8 @@ package Hardware {
 
 ### A stereotype in a comment
 
-A `«subsystem»` written in a `doc` is text, not a kind: no tool can find
-the subsystems by it. Say what the element is with its own keyword and its
-definition, and use the `doc` to describe it.
+A `«subsystem»` in a `doc` is text no tool can find the subsystems by. Say
+what the element is with its definition, and describe it in the `doc`.
 
 ```sysml wrong
 package Hardware {
@@ -59,8 +56,7 @@ package Hardware {
 
 ### A reserved word as a name
 
-SysML v2 reserves 128 words, even those ortho does not draw, such as
-`frame`, `state`, `item`, `flow` and `out` (§8.2.2.1.2).
+SysML v2 reserves 128 words, even those ortho does not draw (§8.2.2.1.2).
 
 ```sysml wrong
 package Hardware {
@@ -84,8 +80,7 @@ package Hardware {
 
 ### An import with no visibility
 
-An import states its visibility (§7.5.3), and `private` is almost always
-the right one.
+An import states its visibility (§7.5.3).
 
 ```sysml wrong
 package Hardware {
@@ -109,9 +104,6 @@ package Hardware {
 
 ### A package named after the standard library's
 
-A top-level package named `Requirements`, `UseCases` or `Views` hides the
-library's own, and other tools may find the library's instead.
-
 ```sysml wrong
 package Requirements {
     part def Drone;
@@ -128,8 +120,7 @@ package DroneRequirements {
 
 ### A unit in a name
 
-A unit in a name says to a reader what a value with its unit says to a tool.
-Give the quantity its type and the value its unit.
+A unit in a name tells a reader what a value with its unit tells a tool.
 
 ```sysml wrong
 package Hardware {
@@ -158,8 +149,7 @@ package Hardware {
 
 ### A part typed by an action
 
-A part is typed by a part definition (§8.3). What a part does is a function
-it performs, not its type.
+What a part does is a function it performs, not its type (§8.3).
 
 ```sysml wrong
 package Machine {
@@ -327,8 +317,7 @@ package SystemUseCases {
 
 ### An actor before the subject
 
-The subject is a use case's first parameter, so a use case that adds an
-actor restates its subject first (§7.25).
+The subject is a use case's first parameter (§7.25).
 
 ```sysml wrong
 package SystemUseCases {
@@ -372,10 +361,8 @@ package SystemUseCases {
 
 ### A function named after what performs it
 
-The logical view holds what the system does, whatever ends up doing it
-([VIEWS.md](../VIEWS.md)). A function named after a part or a program says
-how, and is wrong once the design changes. Name it with a verb and what it
-acts on.
+A function named after a part or a program says how, and is wrong once the
+design changes. Name it with a verb and what it acts on.
 
 ```sysml wrong
 package Functions {
@@ -399,9 +386,8 @@ package Functions {
 
 ### A function allocated instead of performed
 
-A part or a module names the functions it realizes with `perform`, in its
-own body (§7.17.6). `allocate` maps software onto hardware, on the
-deployment view, and does not realize a function.
+A part or module realizes a function with `perform` (§7.17.6); `allocate`
+maps software onto hardware.
 
 ```sysml wrong
 package Functions {
@@ -477,10 +463,8 @@ package Hardware {
 
 ### A requirement that names what meets it
 
-A requirement is stated of the system as a black box, as a use case is
-([VIEWS.md](../VIEWS.md#requirements)). Naming the part or program that meets
-it puts the design into the requirement, which is then wrong once the design
-changes. The part says what it meets, with `satisfy`.
+A requirement is stated of the system as a black box; the part says what it
+meets, with `satisfy`.
 
 ```sysml wrong
 package SystemRequirements {
@@ -502,8 +486,8 @@ package SystemRequirements {
 
 ### A requirement named like code
 
-A requirement's name is its title in the document, so write it in plain
-words, in single quotes, starting with a capital.
+A requirement's name is its title in the document: plain words, in single
+quotes, starting with a capital.
 
 ```sysml wrong
 package SystemRequirements {
@@ -525,9 +509,8 @@ package SystemRequirements {
 
 ### A requirement with must or should
 
-A requirement says *shall*, as every EARS pattern does
-([VIEWS.md](../VIEWS.md#requirements)). With *should* or *may* it is a wish,
-and with *must* or *will* each reader decides whether it binds.
+With *should* or *may* a requirement is a wish, and with *must* or *will* each
+reader decides whether it binds: it says *shall*.
 
 ```sysml wrong
 package SystemRequirements {
@@ -549,10 +532,9 @@ package SystemRequirements {
 
 ### A condition at the end
 
-EARS puts what a requirement depends on first, with a keyword of its own:
-*When* for an event, *While* for a state, *Where* for an optional feature, and
-*If … then* for something unwanted. At the end of the sentence, a condition is
-easily missed, or read as belonging to only part of it.
+EARS puts what a requirement depends on first, *When*, *While*, *Where* or
+*If … then*; at the end, a condition is easily missed or read as belonging to
+only part of it.
 
 ```sysml wrong
 package SystemRequirements {
@@ -576,9 +558,8 @@ package SystemRequirements {
 
 ### An ID in the statement
 
-A requirement's ID is its short name, in angle brackets, which SysML v2 calls
-its `reqId` (§7.21). Written into its statement, or its name, it is only
-text, and the table has no ID to list the requirement by.
+A requirement's ID is its short name, in angle brackets (§7.21); in its
+statement or its name it is only text.
 
 ```sysml wrong
 package SystemRequirements {
@@ -612,9 +593,8 @@ package SystemRequirements {
 
 ### A function satisfied instead of performed
 
-A part names the functions it realizes with `perform`, and the requirements
-it meets with `satisfy`. A function is what the system does; a requirement
-what it shall do, and how well.
+A part performs a function, what the system does, and satisfies a
+requirement, what it shall do, and how well.
 
 ```sysml wrong
 package Functions {
@@ -652,13 +632,13 @@ package Hardware {
 }
 ```
 
-## Views
+## Levels and layers
 
 ### One package around all the software
 
 Everything the implementation view draws is software, so a `Software`
-package around the layers says nothing: it only draws a frame around the
-rest. Make each layer or stack a package of its own, and expose each.
+package only draws a frame around the layers, which then cannot stack. Make
+each layer a package of its own, and expose each.
 
 ```sysml wrong
 package Software {
@@ -689,5 +669,149 @@ package Control {
 view 'Implementation view' : StandardViewDefinitions::GeneralView {
     expose Application;
     expose Control;
+}
+```
+
+### A layer that imports from the one above
+
+Layers depend downwards. A lower layer that also imports from the one above
+ties the two into one; it offers an API that the upper one needs instead.
+
+```sysml wrong
+package Application {
+    private import Control::*;
+
+    part def RecipeEngine {
+        ref part controller : BrewController;
+    }
+}
+
+package Control {
+    private import Application::*;
+
+    part def BrewController {
+        ref part engine : RecipeEngine;
+    }
+}
+```
+
+ortho prints nothing.
+
+```sysml
+package Apis {
+    port def BrewApi;
+}
+
+package Application {
+    private import Control::*;
+
+    part def RecipeEngine {
+        ref part controller : BrewController;
+        port brew : ~Apis::BrewApi;
+    }
+}
+
+package Control {
+    part def BrewController {
+        port brew : Apis::BrewApi;
+    }
+}
+```
+
+### A level exposed through a feature chain
+
+`expose` takes a qualified name (§7.26.2), so a part one level down is
+exposed by its path through `::`, not through dots.
+
+```sysml wrong
+package Hardware {
+    private import StandardViewDefinitions::*;
+
+    part def Drone;
+    part def SurveySystem {
+        part drone : Drone;
+    }
+    part system : SurveySystem;
+
+    view 'Physical view — Survey System' : InterconnectionView {
+        expose system;
+    }
+    view 'Physical view — Drone' : InterconnectionView {
+        expose system.drone;
+    }
+}
+```
+
+ortho prints: `Expected ';' or '{' but found '.'.`
+
+```sysml
+package Hardware {
+    private import StandardViewDefinitions::*;
+
+    part def Drone;
+    part def SurveySystem {
+        part drone : Drone;
+    }
+    part system : SurveySystem;
+
+    view 'Physical view — Survey System' : InterconnectionView {
+        expose system;
+    }
+    view 'Physical view — Drone' : InterconnectionView {
+        expose system::drone;
+    }
+}
+```
+
+### A level drawn from a second usage
+
+A second usage is another drone: the system's view draws its own drone open,
+and the drone's view one no other view holds, so neither is a level of the
+other. Expose the part the system holds.
+
+```sysml wrong
+package Hardware {
+    private import StandardViewDefinitions::*;
+
+    part def Radio;
+    part def Drone {
+        part radio : Radio;
+    }
+    part def SurveySystem {
+        part drone : Drone;
+    }
+    part system : SurveySystem;
+    part drone : Drone;
+
+    view 'Physical view — Survey System' : InterconnectionView {
+        expose system;
+    }
+    view 'Physical view — Drone' : InterconnectionView {
+        expose drone;
+    }
+}
+```
+
+ortho prints nothing.
+
+```sysml
+package Hardware {
+    private import StandardViewDefinitions::*;
+
+    part def Radio;
+    part def Drone {
+        part radio : Radio;
+    }
+    part def SurveySystem {
+        part drone : Drone;
+    }
+    part system : SurveySystem;
+
+    view 'Physical view — Survey System' : InterconnectionView {
+        expose system;
+    }
+    view 'Physical view — Drone' : InterconnectionView {
+        expose system::drone;
+    }
 }
 ```

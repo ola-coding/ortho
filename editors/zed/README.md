@@ -17,7 +17,7 @@ It is made for models that AI agents write and people review.
   outline (Ctrl-Shift-O, or Cmd-Shift-O on a Mac). The highlighting is from
   Nomograph's [tree-sitter-sysml](https://gitlab.com/nomograph/tree-sitter-sysml), MIT.
 - **A live preview.** Open a `.sysml` file and the model's diagrams open in
-  your browser, a tab for each view, drawn again as you type. The
+  your browser, a tab for each kind of view, drawn again as you type. The
   requirements are a tab of their own, a table as GitHub shows it. Open or
   edit a file of another model and the page turns to it. Close the page, and
   the next model file you open opens it again. While the model has a problem
@@ -26,6 +26,11 @@ It is made for models that AI agents write and people review.
   requirement or a part that satisfies it, and Zed opens the line that
   declares it. On a view's declaration, the code action *Show
   in the preview* (Ctrl-., or Cmd-. on a Mac) turns the page to that view.
+- **Level by level.** A subsystem, a branch of functions or a layer of
+  software that has a view of its own is drawn closed, with a small mark of
+  two linked boxes and the name of its view; layers that stack are drawn as a
+  stack. Double-click the box and the same tab shows that level; the path
+  above the diagram leads back up.
 - **Problems as you type,** in every file of the model, not only the one
   open: a name that does not resolve, a syntax error, or two views that
   disagree, such as a function nothing performs. Zed's project diagnostics

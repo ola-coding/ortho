@@ -221,7 +221,7 @@ test('renders an example with the real ortho', { skip: !ortho && 'set ORTHO_BIN'
   const run = await runOrtho(String(ortho), model, out, 'light', repository);
   assert.equal(run.code, 0, run.stderr);
   const report = readReport(run.stdout, run.stderr);
-  assert.equal(report.written.length, 7);
+  assert.equal(report.written.length, 15);
   for (const written of report.written) assert.ok(fs.existsSync(written.file), written.file);
   assert.ok(report.written.some((written) => written.file.endsWith('requirements-coffee-machine.md')));
   // The diagram names its model file from the folder ortho ran in.

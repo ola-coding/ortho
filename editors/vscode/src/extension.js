@@ -733,6 +733,7 @@ class Preview {
 <section id="messages"></section>
 <main id="diagram"></main>
 <script nonce="${nonce}" src="${media('markdown.js')}"></script>
+<script nonce="${nonce}" src="${media('levels.js')}"></script>
 <script nonce="${nonce}" src="${media('preview.js')}"></script>
 </body>
 </html>`;

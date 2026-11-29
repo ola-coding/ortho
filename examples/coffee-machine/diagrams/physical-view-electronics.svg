@@ -1,0 +1,94 @@
+<svg data-kind="physical" xmlns="http://www.w3.org/2000/svg" width="432.135" height="488"
+     viewBox="0 0 432.135 488" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Physical view — Electronics (generated from examples/coffee-machine/physical.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="432.135" height="488" fill="white" />
+  <rect x="8" y="8" width="416.135" height="472" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L240.32,8 L240.32,22 A8,8 0 0 1 232.32,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Physical view — Electronics</tspan></text>
+  <path d="M222.94199999999998,480 L222.94199999999998,471 A6,6 0 0 1 228.94199999999998,465 L424.135,465 L424.135,470 A10,10 0 0 1 414.135,480 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="416.135" y="476" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/physical.sysml</text>
+  
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="231"><rect x="36" y="60" width="360.135" height="386" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L386.135,60.5 A9.5,9.5 0 0 1 395.635,70 L395.635,92 Z" fill="#ccdce5" />
+      <text x="216.0675" y="73" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="216.0675" y="86" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">electronics : Electronics</text>
+      <line x1="36" y1="92" x2="396.135" y2="92"
+          stroke="#40657e" stroke-width="1" /></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="208"><rect x="61" y="105" width="151.576" height="68" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M61.5,137 L61.5,115 A9.5,9.5 0 0 1 71,105.5 L202.576,105.5 A9.5,9.5 0 0 1 212.076,115 L212.076,137 Z" fill="#ccdce5" />
+      <text x="136.788" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="136.788" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">psu : MainsSupply</text>
+      <line x1="61" y1="137" x2="212.576" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="136.788" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="69" y="162"
+          font-size="11" fill="#1a1a1a">supplyPower</text>
+      <rect x="131.788" y="168" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="209"><rect x="121.788" y="227" width="221.139" height="40" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="232.35750000000002" y="244" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="232.35750000000002" y="257" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">controller : ControlBoard</text>
+      <rect x="131.788" y="222" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="227.35750000000002" y="262" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="190.96800000000002" y="222" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="255.836" y="222" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="322.927" y="222" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="210"><rect x="142.3015" y="353" width="180.112" height="68" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M142.8015,385 L142.8015,363 A9.5,9.5 0 0 1 152.3015,353.5 L312.4135,353.5 A9.5,9.5 0 0 1 321.9135,363 L321.9135,385 Z" fill="#ccdce5" />
+      <text x="232.35750000000002" y="366" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="232.35750000000002" y="379" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">display : TouchDisplay</text>
+      <line x1="142.3015" y1="385" x2="322.4135" y2="385"
+          stroke="#40657e" stroke-width="1" />
+      <text x="232.35750000000002" y="396" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="150.3015" y="410"
+          font-size="11" fill="#1a1a1a">selectBeverage</text>
+      <rect x="227.35750000000002" y="348" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+  
+    <polyline points="136.788,178 136.788,222" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <path d="M136.788,205 L132.788,195 L140.788,195 z" fill="#1a1a1a" />
+    <text x="128.788" y="203.5" text-anchor="end" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">ElectricPower</text>
+    <polyline points="232.35750000000002,272 232.35750000000002,348" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <text x="199.7195" y="313" text-anchor="middle" font-size="9"
+          fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: ControlLink</text>
+  
+    <text x="142.788" y="188" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">powerOut</text>
+    <text x="142.788" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">powerIn</text>
+    <text x="238.35750000000002" y="282" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">uiLink</text>
+    <text x="201.96800000000002" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterCtrl</text>
+    <text x="266.836" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">coffeeCtrl</text>
+    <text x="333.927" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">milkCtrl</text>
+    <text x="238.35750000000002" y="345" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
+</svg>

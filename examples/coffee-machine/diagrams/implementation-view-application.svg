@@ -1,0 +1,79 @@
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="485.357" height="336"
+     viewBox="0 0 485.357 336" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Implementation view — Application (generated from examples/coffee-machine/implementation.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="485.357" height="336" fill="white" />
+  <rect x="8" y="8" width="469.357" height="320" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L289.73199999999997,8 L289.73199999999997,22 A8,8 0 0 1 281.73199999999997,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Application</tspan></text>
+  <path d="M241.75700000000006,328 L241.75700000000006,319 A6,6 0 0 1 247.75700000000006,313 L477.357,313 L477.357,318 A10,10 0 0 1 467.357,328 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="469.357" y="324" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/implementation.sysml</text>
+  
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="69"><rect x="36" y="60" width="86.18" height="18"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="36" y="78" width="413.357" height="216"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Application</text></g>
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="78"><rect x="61" y="120" width="128.70600000000002" height="134"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M61.5,152 L61.5,120.5 L189.20600000000002,120.5 L189.20600000000002,152 Z" fill="#ccdce5" />
+      <text x="125.35300000000001" y="133" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="125.35300000000001" y="146" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">UiApp</text>
+      <line x1="61" y1="152" x2="189.70600000000002" y2="152"
+          stroke="#40657e" stroke-width="1" />
+      <text x="125.35300000000001" y="163" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="69" y="177"
+          font-size="11" fill="#1a1a1a">selectBeverage</text>
+      <line x1="61" y1="188" x2="189.70600000000002" y2="188"
+          stroke="#40657e" stroke-width="1" />
+      <text x="125.35300000000001" y="199" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="69" y="213"
+          font-size="11" fill="#1a1a1a">recipe : ~RecipeApi</text>
+      <text x="69" y="228"
+          font-size="11" fill="#1a1a1a">screen : ~ScreenApi</text>
+      <text x="69" y="243"
+          font-size="11" fill="#1a1a1a">link : ~LinkApi</text></g>
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="88"><rect x="229.70600000000002" y="105" width="194.651" height="164"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M230.20600000000002,137 L230.20600000000002,105.5 L423.857,105.5 L423.857,137 Z" fill="#ccdce5" />
+      <text x="327.03150000000005" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="327.03150000000005" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">RecipeEngine</text>
+      <line x1="229.70600000000002" y1="137" x2="424.357" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="327.03150000000005" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="237.70600000000002" y="162"
+          font-size="11" fill="#1a1a1a">sequenceRecipe</text>
+      <line x1="229.70600000000002" y1="173" x2="424.357" y2="173"
+          stroke="#40657e" stroke-width="1" />
+      <text x="327.03150000000005" y="184" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="237.70600000000002" y="198"
+          font-size="11" fill="#1a1a1a">recipe : RecipeApi</text>
+      <text x="237.70600000000002" y="213"
+          font-size="11" fill="#1a1a1a">temperature : ~TemperatureApi</text>
+      <text x="237.70600000000002" y="228"
+          font-size="11" fill="#1a1a1a">brew : ~BrewApi</text>
+      <text x="237.70600000000002" y="243"
+          font-size="11" fill="#1a1a1a">milk : ~MilkApi</text>
+      <text x="237.70600000000002" y="258"
+          font-size="11" fill="#1a1a1a">link : ~LinkApi</text></g>
+  
+</svg>

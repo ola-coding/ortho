@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1351.0369999999998" height="816"
-     viewBox="0 0 1351.0369999999998 816" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="919.6600000000001" height="660"
+     viewBox="0 0 919.6600000000001 660" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Implementation view — Survey Drone (generated from examples/survey-drone/implementation.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,351 +11,177 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="1351.0369999999998" height="816" fill="white" />
-  <rect x="8" y="8" width="1335.0369999999998" height="800" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="919.6600000000001" height="660" fill="white" />
+  <rect x="8" y="8" width="903.6600000000001" height="644" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L303.757,8 L303.757,22 A8,8 0 0 1 295.757,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Survey Drone</tspan></text>
-  <path d="M1117.5349999999999,808 L1117.5349999999999,799 A6,6 0 0 1 1123.5349999999999,793 L1343.0369999999998,793 L1343.0369999999998,798 A10,10 0 0 1 1333.0369999999998,808 Z"
+  <path d="M686.1580000000001,652 L686.1580000000001,643 A6,6 0 0 1 692.1580000000001,637 L911.6600000000001,637 L911.6600000000001,642 A10,10 0 0 1 901.6600000000001,652 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="1335.0369999999998" y="804" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
+  <text x="903.6600000000001" y="648" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
   
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="114"><rect x="36" y="169" width="61.551" height="18"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="158"><rect x="36" y="60" width="68.27199999999999" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="36" y="187" width="211.761" height="231"
+      <rect x="36" y="78" width="847.6600000000001" height="102"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="44" y="182" font-size="11" font-weight="600" fill="#1a1a1a">Ground</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="120"><rect x="61" y="214" width="161.761" height="179"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M61.5,246 L61.5,214.5 L222.261,214.5 L222.261,246 Z" fill="#ccdce5" />
-      <text x="141.88049999999998" y="227" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="141.88049999999998" y="240" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">SurveyPlanner</text>
-      <line x1="61" y1="246" x2="222.761" y2="246"
-          stroke="#40657e" stroke-width="1" />
-      <text x="141.88049999999998" y="257" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="69" y="271"
-          font-size="11" fill="#1a1a1a">planMission</text>
-      <text x="69" y="286"
-          font-size="11" fill="#1a1a1a">presentProgress</text>
-      <line x1="61" y1="297" x2="222.761" y2="297"
-          stroke="#40657e" stroke-width="1" />
-      <text x="141.88049999999998" y="308" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="69" y="322"
-          font-size="11" fill="#1a1a1a">request : SurveyTopic</text>
-      <text x="69" y="337"
-          font-size="11" fill="#1a1a1a">route : ~RouteTopic</text>
-      <text x="69" y="352"
-          font-size="11" fill="#1a1a1a">progress : ~ProgressTopic</text>
-      <text x="69" y="367"
-          font-size="11" fill="#1a1a1a">video : ~VideoTopic</text>
-      <text x="69" y="382"
-          font-size="11" fill="#1a1a1a">health : ~HealthTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="135"><rect x="297.76099999999997" y="60" width="69.339" height="18"
+      <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Services</text><a href="implementation-view-services.svg"><title>Open Implementation view — Services</title>
+        <rect x="803.4190000000001" y="156" width="80.241" height="24" fill="#000" fill-opacity="0" />
+        <text x="849.6600000000001" y="172" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Services</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="854.6600000000001" y="165.5" width="8" height="7" rx="2" />
+          <rect x="870.6600000000001" y="165.5" width="8" height="7" rx="2" />
+          <line x1="862.6600000000001" y1="169" x2="870.6600000000001" y2="169" /></g></a></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="162"><rect x="61" y="105" width="90" height="12"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="297.76099999999997" y="78" width="562.6969999999999" height="340"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="305.76099999999997" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Onboard</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="142"><rect x="322.76099999999997" y="105" width="146.141" height="149"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M323.26099999999997,137 L323.26099999999997,105.5 L468.40199999999993,105.5 L468.40199999999993,137 Z" fill="#ccdce5" />
-      <text x="395.83149999999995" y="118" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="395.83149999999995" y="131" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">RoutePlanner</text>
-      <line x1="322.76099999999997" y1="137" x2="468.90199999999993" y2="137"
-          stroke="#40657e" stroke-width="1" />
-      <text x="395.83149999999995" y="148" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="330.76099999999997" y="162"
-          font-size="11" fill="#1a1a1a">planRoute</text>
-      <line x1="322.76099999999997" y1="173" x2="468.90199999999993" y2="173"
-          stroke="#40657e" stroke-width="1" />
-      <text x="395.83149999999995" y="184" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="330.76099999999997" y="198"
-          font-size="11" fill="#1a1a1a">request : ~SurveyTopic</text>
-      <text x="330.76099999999997" y="213"
-          font-size="11" fill="#1a1a1a">route : RouteTopic</text>
-      <text x="330.76099999999997" y="228"
-          font-size="11" fill="#1a1a1a">mission : MissionTopic</text>
-      <text x="330.76099999999997" y="243"
-          font-size="11" fill="#1a1a1a">world : ~WorldTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="152"><rect x="508.90199999999993" y="127.5" width="157.096" height="104"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M509.40199999999993,159.5 L509.40199999999993,128 L665.4979999999999,128 L665.4979999999999,159.5 Z" fill="#ccdce5" />
-      <text x="587.4499999999999" y="140.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="587.4499999999999" y="153.5" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">ObstacleAvoidance</text>
-      <line x1="508.90199999999993" y1="159.5" x2="665.9979999999999" y2="159.5"
-          stroke="#40657e" stroke-width="1" />
-      <text x="587.4499999999999" y="170.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="516.9019999999999" y="184.5"
-          font-size="11" fill="#1a1a1a">avoidObstacles</text>
-      <line x1="508.90199999999993" y1="195.5" x2="665.9979999999999" y2="195.5"
-          stroke="#40657e" stroke-width="1" />
-      <text x="587.4499999999999" y="206.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="516.9019999999999" y="220.5"
-          font-size="11" fill="#1a1a1a">world : ~WorldTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="159"><rect x="705.9979999999999" y="127.5" width="129.45999999999998" height="104"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M706.4979999999999,159.5 L706.4979999999999,128 L834.9579999999999,128 L834.9579999999999,159.5 Z" fill="#ccdce5" />
-      <text x="770.728" y="140.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="770.728" y="153.5" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">VideoStreamer</text>
-      <line x1="705.9979999999999" y1="159.5" x2="835.4579999999999" y2="159.5"
-          stroke="#40657e" stroke-width="1" />
-      <text x="770.728" y="170.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="713.9979999999999" y="184.5"
-          font-size="11" fill="#1a1a1a">streamVideo</text>
-      <line x1="705.9979999999999" y1="195.5" x2="835.4579999999999" y2="195.5"
-          stroke="#40657e" stroke-width="1" />
-      <text x="770.728" y="206.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="713.9979999999999" y="220.5"
-          font-size="11" fill="#1a1a1a">video : VideoTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="167"><rect x="330.93949999999995" y="274" width="129.784" height="119"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M331.43949999999995,306 L331.43949999999995,274.5 L460.22349999999994,274.5 L460.22349999999994,306 Z" fill="#ccdce5" />
-      <text x="395.83149999999995" y="287" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="395.83149999999995" y="300" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">WorldModel</text>
-      <line x1="330.93949999999995" y1="306" x2="460.72349999999994" y2="306"
-          stroke="#40657e" stroke-width="1" />
-      <text x="395.83149999999995" y="317" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="338.93949999999995" y="331"
-          font-size="11" fill="#1a1a1a">maintainWorldModel</text>
-      <line x1="330.93949999999995" y1="342" x2="460.72349999999994" y2="342"
-          stroke="#40657e" stroke-width="1" />
-      <text x="395.83149999999995" y="353" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="338.93949999999995" y="367"
-          font-size="11" fill="#1a1a1a">video : ~VideoTopic</text>
-      <text x="338.93949999999995" y="382"
-          font-size="11" fill="#1a1a1a">world : WorldTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="176"><rect x="523.8505" y="274" width="127.199" height="119"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M524.3505,306 L524.3505,274.5 L650.5495,274.5 L650.5495,306 Z" fill="#ccdce5" />
-      <text x="587.45" y="287" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="587.45" y="300" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">Diagnostics</text>
-      <line x1="523.8505" y1="306" x2="651.0495" y2="306"
-          stroke="#40657e" stroke-width="1" />
-      <text x="587.45" y="317" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="531.8505" y="331"
-          font-size="11" fill="#1a1a1a">superviseSystem</text>
-      <line x1="523.8505" y1="342" x2="651.0495" y2="342"
-          stroke="#40657e" stroke-width="1" />
-      <text x="587.45" y="353" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="531.8505" y="367"
-          font-size="11" fill="#1a1a1a">health : HealthTopic</text>
-      <text x="531.8505" y="382"
-          font-size="11" fill="#1a1a1a">video : ~VideoTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="186"><rect x="186.81416666666655" y="570" width="88.171" height="18"
+      <rect x="61" y="117" width="138.264" height="38"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="186.81416666666655" y="588" width="588.443" height="186"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="194.81416666666655" y="583" font-size="11" font-weight="600" fill="#1a1a1a">Middleware</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="191"><rect x="211.81416666666655" y="648" width="148.341" height="68"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M212.31416666666655,680 L212.31416666666655,648.5 L359.65516666666656,648.5 L359.65516666666656,680 Z" fill="#ccdce5" />
-      <text x="285.98466666666656" y="661" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="285.98466666666656" y="674" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">ZenohRouter</text>
-      <line x1="211.81416666666655" y1="680" x2="360.15516666666656" y2="680"
-          stroke="#40657e" stroke-width="1" />
-      <text x="285.98466666666656" y="691" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="219.81416666666655" y="705"
-          font-size="11" fill="#1a1a1a">transport : TransportApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="196"><rect x="400.15516666666656" y="615" width="152.543" height="134"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M400.65516666666656,647 L400.65516666666656,615.5 L552.1981666666666,615.5 L552.1981666666666,647 Z" fill="#ccdce5" />
-      <text x="476.42666666666656" y="628" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="476.42666666666656" y="641" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">MavlinkBridge</text>
-      <line x1="400.15516666666656" y1="647" x2="552.6981666666666" y2="647"
-          stroke="#40657e" stroke-width="1" />
-      <text x="476.42666666666656" y="658" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="408.15516666666656" y="672"
-          font-size="11" fill="#1a1a1a">exchangeTelemetry</text>
-      <line x1="400.15516666666656" y1="683" x2="552.6981666666666" y2="683"
-          stroke="#40657e" stroke-width="1" />
-      <text x="476.42666666666656" y="694" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="408.15516666666656" y="708"
-          font-size="11" fill="#1a1a1a">mission : ~MissionTopic</text>
-      <text x="408.15516666666656" y="723"
-          font-size="11" fill="#1a1a1a">progress : ProgressTopic</text>
-      <text x="408.15516666666656" y="738"
-          font-size="11" fill="#1a1a1a">mavlink : ~MavlinkApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="206"><rect x="592.6981666666666" y="648" width="157.559" height="68"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M593.1981666666666,680 L593.1981666666666,648.5 L749.7571666666665,648.5 L749.7571666666665,680 Z" fill="#ccdce5" />
-      <text x="671.4776666666666" y="661" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="671.4776666666666" y="674" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">WireGuardTunnel</text>
-      <line x1="592.6981666666666" y1="680" x2="750.2571666666665" y2="680"
-          stroke="#40657e" stroke-width="1" />
-      <text x="671.4776666666666" y="691" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="600.6981666666666" y="705"
-          font-size="11" fill="#1a1a1a">transport : ~TransportApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="214"><rect x="910.4579999999999" y="60" width="52.025" height="18"
+      <text x="130.132" y="140" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">MissionServices</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="206"><rect x="219.264" y="105" width="90" height="12"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="910.4579999999999" y="78" width="393.216" height="340"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="918.4579999999999" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Flight</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="222"><rect x="935.4579999999999" y="105" width="151.608" height="134"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M935.9579999999999,137 L935.9579999999999,105.5 L1086.5659999999998,105.5 L1086.5659999999998,137 Z" fill="#ccdce5" />
-      <text x="1011.2619999999998" y="118" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="1011.2619999999998" y="131" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">MissionExecutor</text>
-      <line x1="935.4579999999999" y1="137" x2="1087.0659999999998" y2="137"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1011.2619999999998" y="148" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="943.4579999999999" y="162"
-          font-size="11" fill="#1a1a1a">guide</text>
-      <line x1="935.4579999999999" y1="173" x2="1087.0659999999998" y2="173"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1011.2619999999998" y="184" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="943.4579999999999" y="198"
-          font-size="11" fill="#1a1a1a">mission : MissionApi</text>
-      <text x="943.4579999999999" y="213"
-          font-size="11" fill="#1a1a1a">target : TargetApi</text>
-      <text x="943.4579999999999" y="228"
-          font-size="11" fill="#1a1a1a">vehicleState : ~StateApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="234"><rect x="1131.675" y="112.5" width="142.39" height="119"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M1132.175,144.5 L1132.175,113 L1273.565,113 L1273.565,144.5 Z" fill="#ccdce5" />
-      <text x="1202.87" y="125.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="1202.87" y="138.5" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">StateEstimator</text>
-      <line x1="1131.675" y1="144.5" x2="1274.065" y2="144.5"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1202.87" y="155.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="1139.675" y="169.5"
-          font-size="11" fill="#1a1a1a">navigate</text>
-      <line x1="1131.675" y1="180.5" x2="1274.065" y2="180.5"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1202.87" y="191.5" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="1139.675" y="205.5"
-          font-size="11" fill="#1a1a1a">vehicleState : StateApi</text>
-      <text x="1139.675" y="220.5"
-          font-size="11" fill="#1a1a1a">sensors : ~SensorApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="243"><rect x="935.4579999999999" y="259" width="151.608" height="134"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M935.9579999999999,291 L935.9579999999999,259.5 L1086.5659999999998,259.5 L1086.5659999999998,291 Z" fill="#ccdce5" />
-      <text x="1011.2619999999998" y="272" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="1011.2619999999998" y="285" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">FlightControl</text>
-      <line x1="935.4579999999999" y1="291" x2="1087.0659999999998" y2="291"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1011.2619999999998" y="302" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="943.4579999999999" y="316"
-          font-size="11" fill="#1a1a1a">control</text>
-      <line x1="935.4579999999999" y1="327" x2="1087.0659999999998" y2="327"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1011.2619999999998" y="338" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="943.4579999999999" y="352"
-          font-size="11" fill="#1a1a1a">target : ~TargetApi</text>
-      <text x="943.4579999999999" y="367"
-          font-size="11" fill="#1a1a1a">vehicleState : ~StateApi</text>
-      <text x="943.4579999999999" y="382"
-          font-size="11" fill="#1a1a1a">hal : ~HalApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="253"><rect x="1127.0659999999998" y="259" width="151.608" height="134"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M1127.5659999999998,291 L1127.5659999999998,259.5 L1278.1739999999998,259.5 L1278.1739999999998,291 Z" fill="#ccdce5" />
-      <text x="1202.87" y="272" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="1202.87" y="285" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">MavlinkInterface</text>
-      <line x1="1127.0659999999998" y1="291" x2="1278.6739999999998" y2="291"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1202.87" y="302" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="1135.0659999999998" y="316"
-          font-size="11" fill="#1a1a1a">exchangeTelemetry</text>
-      <line x1="1127.0659999999998" y1="327" x2="1278.6739999999998" y2="327"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1202.87" y="338" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="1135.0659999999998" y="352"
-          font-size="11" fill="#1a1a1a">mavlink : MavlinkApi</text>
-      <text x="1135.0659999999998" y="367"
-          font-size="11" fill="#1a1a1a">mission : ~MissionApi</text>
-      <text x="1135.0659999999998" y="382"
-          font-size="11" fill="#1a1a1a">vehicleState : ~StateApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="262"><rect x="899.0949999999998" y="570" width="105.771" height="18"
+      <rect x="219.264" y="117" width="126.324" height="38"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="899.0949999999998" y="588" width="415.942" height="150"
+      <text x="282.426" y="140" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">FlightServices</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="281"><rect x="365.588" y="105" width="90" height="12"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="365.588" y="117" width="140.736" height="38"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="435.956" y="140" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">SensingServices</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="326"><rect x="526.3240000000001" y="105" width="90" height="12"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="526.3240000000001" y="117" width="145.5" height="38"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="599.0740000000001" y="140" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">MappingServices</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="379"><rect x="691.8240000000001" y="105" width="90" height="12"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="691.8240000000001" y="117" width="166.836" height="38"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="775.2420000000001" y="140" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">SupervisionServices</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="405"><rect x="36" y="216" width="88.171" height="18"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="36" y="234" width="847.6600000000001" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="907.0949999999998" y="583" font-size="11" font-weight="600" fill="#1a1a1a">FlightPlatform</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="268"><rect x="924.0949999999998" y="615" width="172.42" height="98"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M924.5949999999998,647 L924.5949999999998,615.5 L1096.0149999999999,615.5 L1096.0149999999999,647 Z" fill="#ccdce5" />
-      <text x="1010.3049999999998" y="628" text-anchor="middle"
+      <text x="44" y="229" font-size="11" font-weight="600" fill="#1a1a1a">Middleware</text><a href="implementation-view-middleware.svg"><title>Open Implementation view — Middleware</title>
+        <rect x="789.8110000000001" y="302" width="93.84899999999999" height="24" fill="#000" fill-opacity="0" />
+        <text x="849.6600000000001" y="318" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Middleware</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="854.6600000000001" y="311.5" width="8" height="7" rx="2" />
+          <rect x="870.6600000000001" y="311.5" width="8" height="7" rx="2" />
+          <line x1="862.6600000000001" y1="315" x2="870.6600000000001" y2="315" /></g></a></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="413"><rect x="206.39600000000007" y="261" width="90" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="251.39600000000007" y="278" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="1010.3049999999998" y="641" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">HardwareAbstraction</text>
-      <line x1="924.0949999999998" y1="647" x2="1096.5149999999999" y2="647"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1010.3049999999998" y="658" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="932.0949999999998" y="672"
-          font-size="11" fill="#1a1a1a">sensors : SensorApi</text>
-      <text x="932.0949999999998" y="687"
-          font-size="11" fill="#1a1a1a">hal : HalApi</text>
-      <text x="932.0949999999998" y="702"
-          font-size="11" fill="#1a1a1a">scheduler : ~SchedulerApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="275"><rect x="1136.5149999999999" y="630" width="153.522" height="68"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M1137.0149999999999,662 L1137.0149999999999,630.5 L1289.5369999999998,630.5 L1289.5369999999998,662 Z" fill="#ccdce5" />
-      <text x="1213.2759999999998" y="643" text-anchor="middle"
+      <text x="251.39600000000007" y="291" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">Zenoh</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="425"><rect x="316.3960000000001" y="261" width="123.532" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="378.1620000000001" y="278" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="1213.2759999999998" y="656" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">RealTimeKernel</text>
-      <line x1="1136.5149999999999" y1="662" x2="1290.0369999999998" y2="662"
-          stroke="#40657e" stroke-width="1" />
-      <text x="1213.2759999999998" y="673" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="1144.5149999999999" y="687"
-          font-size="11" fill="#1a1a1a">scheduler : SchedulerApi</text></g>
+      <text x="378.1620000000001" y="291" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">ZenohStorage</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="436"><rect x="459.92800000000005" y="261" width="117.784" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="518.82" y="278" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="518.82" y="291" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">DeviceBridge</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="449"><rect x="597.712" y="261" width="115.552" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="655.4879999999999" y="278" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="655.4879999999999" y="291" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">GpuCompute</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="457"><rect x="36" y="362" width="148.385" height="18"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="36" y="380" width="847.6600000000001" height="92"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <text x="44" y="375" font-size="11" font-weight="600" fill="#1a1a1a">HardwareAbstraction</text><a href="implementation-view-hardware-abstraction.svg"><title>Open Implementation view — Hardware abstraction</title>
+        <rect x="744.1270000000001" y="448" width="139.53300000000002" height="24" fill="#000" fill-opacity="0" />
+        <text x="849.6600000000001" y="464" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Hardware abstraction</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="854.6600000000001" y="457.5" width="8" height="7" rx="2" />
+          <rect x="870.6600000000001" y="457.5" width="8" height="7" rx="2" />
+          <line x1="862.6600000000001" y1="461" x2="870.6600000000001" y2="461" /></g></a></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="462"><rect x="65.80799999999999" y="407" width="123.868" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="127.74199999999999" y="424" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="127.74199999999999" y="437" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">OsAbstraction</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="469"><rect x="209.676" y="407" width="116.308" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="267.83" y="424" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="267.83" y="437" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">FlightDrivers</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="476"><rect x="345.984" y="407" width="121.432" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="406.7" y="424" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="406.7" y="437" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">CameraDriver</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="482"><rect x="487.416" y="407" width="104.236" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="539.534" y="424" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="539.534" y="437" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">LidarDriver</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="489"><rect x="611.652" y="407" width="125.344" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="674.3240000000001" y="424" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="674.3240000000001" y="437" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">RtkBaseDriver</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="495"><rect x="756.9960000000001" y="407" width="96.856" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="805.4240000000001" y="424" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="805.4240000000001" y="437" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">GpuDriver</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="502"><rect x="36" y="508" width="130.631" height="18"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="36" y="526" width="847.6600000000001" height="92"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <text x="44" y="521" font-size="11" font-weight="600" fill="#1a1a1a">OperatingSystems</text><a href="implementation-view-operating-systems.svg"><title>Open Implementation view — Operating systems</title>
+        <rect x="756.5740000000001" y="594" width="127.086" height="24" fill="#000" fill-opacity="0" />
+        <text x="849.6600000000001" y="610" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Operating systems</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="854.6600000000001" y="603.5" width="8" height="7" rx="2" />
+          <rect x="870.6600000000001" y="603.5" width="8" height="7" rx="2" />
+          <line x1="862.6600000000001" y1="607" x2="870.6600000000001" y2="607" /></g></a></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="507"><rect x="193.164" y="553" width="107.872" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="247.1" y="570" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="247.1" y="583" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">RealTimeOs</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="513"><rect x="321.036" y="553" width="135.928" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="389" y="570" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="389" y="583" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">EmbeddedLinux</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="519"><rect x="476.964" y="553" width="120.376" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="537.152" y="570" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="537.152" y="583" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">DesktopLinux</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="525"><rect x="617.34" y="553" width="109.156" height="40"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="671.918" y="570" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="671.918" y="583" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">ServerLinux</text></g>
   
-    <polyline points="141.88049999999998,418 141.88049999999998,510 382.9618333333332,510 382.9618333333332,570" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
-    <text x="117.51349999999995" y="497" text-anchor="middle" font-size="9"
+    <polyline points="459.83000000000004,180 459.83000000000004,216" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    <text x="435.4630000000001" y="201" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
-    <polyline points="579.1094999999999,418 579.1094999999998,570" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
-    <text x="554.7424999999998" y="497" text-anchor="middle" font-size="9"
+    <polyline points="459.83000000000004,326 459.83000000000004,362" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    <text x="435.4630000000001" y="347" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
-    <polyline points="1107.0659999999998,418 1107.0659999999998,570" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
-    <text x="1082.6989999999998" y="497" text-anchor="middle" font-size="9"
+    <polyline points="459.83000000000004,472 459.83000000000004,508" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    <text x="435.4630000000001" y="493" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
 </svg>

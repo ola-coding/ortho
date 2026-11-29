@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="344.079" height="383"
-     viewBox="0 0 344.079 383" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="deployment" xmlns="http://www.w3.org/2000/svg" width="705.383" height="406"
+     viewBox="0 0 705.383 406" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Deployment view — Coffee Machine (generated from examples/coffee-machine/deployment.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,55 +11,76 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="344.079" height="383" fill="white" />
-  <rect x="8" y="8" width="328.079" height="367" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="705.383" height="406" fill="white" />
+  <rect x="8" y="8" width="689.383" height="390" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L291.745,8 L291.745,22 A8,8 0 0 1 283.745,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Deployment view — Coffee Machine</tspan></text>
-  <path d="M117.957,375 L117.957,366 A6,6 0 0 1 123.957,360 L336.079,360 L336.079,365 A10,10 0 0 1 326.079,375 Z"
+  <path d="M479.261,398 L479.261,389 A6,6 0 0 1 485.261,383 L697.383,383 L697.383,388 A10,10 0 0 1 687.383,398 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="328.079" y="371" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/deployment.sysml</text>
+  <text x="689.383" y="394" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/deployment.sysml</text>
   
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="224"><rect x="39" y="63" width="266.079" height="275" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="250"><rect x="39" y="63" width="627.383" height="298" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M39.5,95 L39.5,73 A9.5,9.5 0 0 1 49,63.5 L295.079,63.5 A9.5,9.5 0 0 1 304.579,73 L304.579,95 Z" fill="#ccdce5" />
-      <text x="172.0395" y="76" text-anchor="middle"
+      <path d="M39.5,95 L39.5,73 A9.5,9.5 0 0 1 49,63.5 L656.383,63.5 A9.5,9.5 0 0 1 665.883,73 L665.883,95 Z" fill="#ccdce5" />
+      <text x="352.6915" y="76" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="172.0395" y="89" text-anchor="middle"
+      <text x="352.6915" y="89" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">machine : CoffeeMachine</text>
-      <line x1="39" y1="95" x2="305.079" y2="95"
+      <line x1="39" y1="95" x2="666.383" y2="95"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="186"><rect x="64" y="108" width="180.112" height="68" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="231"><rect x="64" y="108" width="577.383" height="228" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M64.5,140 L64.5,118 A9.5,9.5 0 0 1 74,108.5 L234.112,108.5 A9.5,9.5 0 0 1 243.612,118 L243.612,140 Z" fill="#ccdce5" />
-      <text x="154.05599999999998" y="121" text-anchor="middle"
+      <path d="M64.5,140 L64.5,118 A9.5,9.5 0 0 1 74,108.5 L631.383,108.5 A9.5,9.5 0 0 1 640.883,118 L640.883,140 Z" fill="#ccdce5" />
+      <text x="352.6915" y="121" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="154.05599999999998" y="134" text-anchor="middle"
+      <text x="352.6915" y="134" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">electronics : Electronics</text>
+      <line x1="64" y1="140" x2="641.383" y2="140"
+          stroke="#40657e" stroke-width="1" /></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="210"><rect x="89" y="153" width="227.167" height="113" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M89.5,185 L89.5,163 A9.5,9.5 0 0 1 99,153.5 L306.16700000000003,153.5 A9.5,9.5 0 0 1 315.66700000000003,163 L315.66700000000003,185 Z" fill="#ccdce5" />
+      <text x="202.58350000000002" y="166" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="202.58350000000002" y="179" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">display : TouchDisplay</text>
-      <line x1="64" y1="140" x2="244.112" y2="140"
+      <line x1="89" y1="185" x2="316.16700000000003" y2="185"
           stroke="#40657e" stroke-width="1" />
-      <text x="154.05599999999998" y="151" text-anchor="middle"
+      <text x="202.58350000000002" y="196" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">relationships</text>
-      <text x="72" y="165"
-          font-size="11" fill="#1a1a1a">allocated sw::uiApp</text></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="185"><rect x="64" y="200" width="216.079" height="113" rx="10" ry="10"
+      <text x="97" y="210"
+          font-size="11" fill="#1a1a1a">allocated sw::display::embeddedLinux</text>
+      <text x="97" y="225"
+          font-size="11" fill="#1a1a1a">allocated sw::display::uiToolkit</text>
+      <text x="97" y="240"
+          font-size="11" fill="#1a1a1a">allocated sw::display::serialLink</text>
+      <text x="97" y="255"
+          font-size="11" fill="#1a1a1a">allocated sw::display::uiApp</text></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="209"><rect x="340.16700000000003" y="153" width="276.216" height="158" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M64.5,232 L64.5,210 A9.5,9.5 0 0 1 74,200.5 L270.079,200.5 A9.5,9.5 0 0 1 279.579,210 L279.579,232 Z" fill="#ccdce5" />
-      <text x="172.0395" y="213" text-anchor="middle"
+      <path d="M340.66700000000003,185 L340.66700000000003,163 A9.5,9.5 0 0 1 350.16700000000003,153.5 L606.383,153.5 A9.5,9.5 0 0 1 615.883,163 L615.883,185 Z" fill="#ccdce5" />
+      <text x="478.27500000000003" y="166" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="172.0395" y="226" text-anchor="middle"
+      <text x="478.27500000000003" y="179" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">controller : ControlBoard</text>
-      <line x1="64" y1="232" x2="280.079" y2="232"
+      <line x1="340.16700000000003" y1="185" x2="616.383" y2="185"
           stroke="#40657e" stroke-width="1" />
-      <text x="172.0395" y="243" text-anchor="middle"
+      <text x="478.27500000000003" y="196" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">relationships</text>
-      <text x="72" y="257"
-          font-size="11" fill="#1a1a1a">allocated sw::recipeEngine</text>
-      <text x="72" y="272"
-          font-size="11" fill="#1a1a1a">allocated sw::temperatureController</text>
-      <text x="72" y="287"
-          font-size="11" fill="#1a1a1a">allocated sw::brewController</text>
-      <text x="72" y="302"
-          font-size="11" fill="#1a1a1a">allocated sw::milkController</text></g>
+      <text x="348.16700000000003" y="210"
+          font-size="11" fill="#1a1a1a">allocated sw::controller::realTimeOs</text>
+      <text x="348.16700000000003" y="225"
+          font-size="11" fill="#1a1a1a">allocated sw::controller::deviceDrivers</text>
+      <text x="348.16700000000003" y="240"
+          font-size="11" fill="#1a1a1a">allocated sw::controller::serialLink</text>
+      <text x="348.16700000000003" y="255"
+          font-size="11" fill="#1a1a1a">allocated sw::controller::recipeEngine</text>
+      <text x="348.16700000000003" y="270"
+          font-size="11" fill="#1a1a1a">allocated sw::controller::temperatureController</text>
+      <text x="348.16700000000003" y="285"
+          font-size="11" fill="#1a1a1a">allocated sw::controller::brewController</text>
+      <text x="348.16700000000003" y="300"
+          font-size="11" fill="#1a1a1a">allocated sw::controller::milkController</text></g>
   
 </svg>

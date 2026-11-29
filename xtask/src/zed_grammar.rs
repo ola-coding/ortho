@@ -14,10 +14,12 @@ use crate::{Result, write};
 use ortho::parser::KEYWORDS;
 
 const OUT: &str = "editors/zed/languages/sysml/highlights.scm";
-const COPIES: [(&str, &str); 2] = [
+const COPIES: [(&str, &str); 3] = [
     ("LICENSE", "editors/zed/LICENSE"),
-    // The browser preview reads a table of requirements as the VS Code preview does.
+    // The browser preview reads a table of requirements as the VS Code preview does,
+    // and sorts the views into tabs and levels alike.
     ("editors/vscode/media/markdown.js", "src/lsp/markdown.js"),
+    ("editors/vscode/media/levels.js", "src/lsp/levels.js"),
 ];
 const AI_OUT: &str = "src/init/assets/ai";
 const EXAMPLES_OUT: &str = "src/init/assets/examples";

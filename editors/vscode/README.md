@@ -31,9 +31,14 @@ to install.
   declare, comments, strings, quoted names, numbers and metadata such as
   `#Safety`. The keywords are exactly the ones ortho reads. Ctrl+/ comments a
   line.
-- **The diagrams beside the model,** a tab for each view. Click a box to open
-  the line that declares it; click elsewhere to switch between fitting the
-  panel and actual size.
+- **The diagrams beside the model,** a tab for each kind of view. Click a box
+  to open the line that declares it; click elsewhere to switch between fitting
+  the panel and actual size.
+- **Level by level.** A subsystem, a branch of functions or a layer of
+  software that has a view of its own is drawn closed, with a small mark of
+  two linked boxes and the name of its view; layers that stack are drawn as a
+  stack. Double-click the box and the same tab shows that level; the path
+  above the diagram leads back up.
 - **The requirements as a table,** in a tab of its own, as GitHub shows the
   Markdown ortho writes: a box for each requirement, and what satisfies each.
   Click a requirement, or a part that satisfies it, to open its line.

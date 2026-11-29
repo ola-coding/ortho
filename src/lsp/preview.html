@@ -98,6 +98,17 @@ main.actual-size svg { max-width: none; cursor: zoom-out; }
 /* A box opens the line that declares it. */
 main svg [data-line] { cursor: pointer; }
 main svg [data-line]:hover { filter: brightness(0.93); }
+/* A box with a view of its own opens it on a double-click; hovering it thickens its
+   mark, a sign that it goes deeper. The mark is no link of its own here. */
+main svg a[href] { cursor: inherit; }
+main svg [data-line]:hover a[href] g { stroke-width: 2.25; }
+/* Where the tab stands: the views from its top down to the one shown. */
+.path { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 0 0 8px; }
+.path button { padding: 2px 6px; color: var(--accent); background: transparent; }
+.path button:hover { background: var(--note); text-decoration: underline; }
+.path .step { color: var(--dim); }
+.path .here { padding: 2px 6px; font-weight: 600; }
+.path select { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; color: var(--fg); background: var(--button); font: inherit; }
 .summary { margin: 8px 0 0; text-align: center; color: var(--dim); }
 .empty { color: var(--dim); }
 /* A table of requirements, set as GitHub sets the Markdown ortho writes. */
@@ -136,6 +147,7 @@ main.stale .doc { opacity: 0.45; }
 <section id="messages"></section>
 <main id="diagram"><p class="empty">Open a .sysml file in your editor: its views are drawn here, and again as you type.</p></main>
 <script src="markdown.js"></script>
+<script src="levels.js"></script>
 <script>
 // The preview's page: a tab for each view ortho drew, the chosen view's diagram or
 // table of requirements, and what ortho reported. It asks `ortho lsp`, which serves
@@ -160,7 +172,10 @@ main.stale .doc { opacity: 0.45; }
     } catch {}
   }
   // The editor opens the page at the view asked for: #logical-view.svg
-  if (location.hash.length > 1) state.selected = decodeURIComponent(location.hash.slice(1));
+  if (location.hash.length > 1) state.asked = decodeURIComponent(location.hash.slice(1));
+  const levels = window.orthoLevels;
+  // How long a first click on a box with a level below waits for a second, in ms.
+  const DOUBLE_CLICK = 250;
 
   let views = [];
   let folder;
@@ -210,19 +225,50 @@ main.stale .doc { opacity: 0.45; }
     messages.append(node);
   }
 
+  /** The tab chosen, or else the first: one for each kind of view. */
+  function selectedGroup() {
+    const groups = levels.groups(views);
+    return groups.find((group) => group.key === state.tab) || groups[0];
+  }
+
+  /** Where a tab stands: the files from its top down to the view it shows. */
+  function pathOf(group) {
+    return levels.place(group, state.paths?.[group.key]);
+  }
+
+  /** The view on screen: the one the chosen tab stands at. */
   function selected() {
-    return views.find((view) => view.file === state.selected) || views[0];
+    const group = selectedGroup();
+    if (!group) return undefined;
+    const file = pathOf(group).at(-1);
+    return views.find((view) => view.file === file);
+  }
+
+  /** Turns the page to the view the editor asked for, once its views are here. */
+  function turnToAsked() {
+    if (!state.asked) return;
+    const group = levels.groups(views).find((g) => g.views.some((view) => view.file === state.asked));
+    if (group) {
+      const view = group.views.find((v) => v.file === state.asked);
+      state.tab = group.key;
+      state.paths = { ...state.paths, [group.key]: levels.pathTo(group, view) };
+    }
+    delete state.asked;
+    remember();
   }
 
   function showSelected() {
+    const group = selectedGroup();
     const view = selected();
     for (const button of tabs.querySelectorAll('button')) {
-      button.setAttribute('aria-selected', String(button.dataset.file === view?.file));
+      button.setAttribute('aria-selected', String(button.dataset.key === group?.key));
     }
     diagram.replaceChildren();
     diagram.classList.toggle('actual-size', Boolean(state.actualSize) && !view?.markdown);
     showSaveOne(view);
-    if (!view) return;
+    if (!group || !view) return;
+    const where = pathBar(group);
+    if (where) diagram.append(where);
     if (view.markdown) {
       diagram.append(tableOfRequirements(view));
       return;
@@ -239,21 +285,108 @@ main.stale .doc { opacity: 0.45; }
       const file = box.getAttribute('data-file') || '';
       const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
       tip.textContent = `Open ${file.split('/').pop()} line ${box.getAttribute('data-line')}`;
+      // A box with a view of its own one level down carries a mark, a link to it in
+      // the SVG, which here is no more than a sign: the box opens it on a double-click.
+      const link = box.querySelector('a[href]');
+      if (link) {
+        link.querySelector('title')?.remove();
+        const below = views.find((v) => v.file === link.getAttribute('href'));
+        if (below) tip.textContent += ` · double-click to open ${levels.nameSeenFrom(nameOf(view), nameOf(below))}`;
+      }
       box.prepend(tip);
     }
+    // The line a box with a level below opens, held until a second click could come.
+    let pending = 0;
     svg.addEventListener('click', (event) => {
       // A box opens the line that declares it; anywhere else switches between fitting
       // the window and actual size.
       const box = event.target.closest('[data-line]');
       if (box) {
-        post('open', { file: box.getAttribute('data-file'), line: Number(box.getAttribute('data-line')) });
+        event.preventDefault();
+        const open = () => post('open', { file: box.getAttribute('data-file'), line: Number(box.getAttribute('data-line')) });
+        clearTimeout(pending);
+        // A box with a level below waits, so a double-click does not open the line too.
+        if (box.querySelector('a[href]')) pending = setTimeout(open, DOUBLE_CLICK);
+        else open();
         return;
       }
       state.actualSize = !state.actualSize;
       remember();
       diagram.classList.toggle('actual-size', state.actualSize);
     });
+    svg.addEventListener('dblclick', (event) => {
+      // A box with a view of its own opens it, one level down, in this tab.
+      const link = event.target.closest('[data-line]')?.querySelector('a[href]');
+      if (!link) return;
+      clearTimeout(pending);
+      showView(link.getAttribute('href'));
+    });
+    // A double-click on a box selects no text.
+    svg.addEventListener('mousedown', (event) => {
+      if (event.detail > 1 && event.target.closest('[data-line]')) event.preventDefault();
+    });
     diagram.append(svg, element('p', { class: 'summary' }, view.summary));
+  }
+
+  /** Puts a tab at `path`, the files from its top down, and shows it. */
+  function stand(group, path) {
+    state.tab = group.key;
+    state.paths = { ...state.paths, [group.key]: path };
+    remember();
+    showTabs();
+    showSelected();
+  }
+
+  /**
+   * Opens the view rendered to `file`, one level down from the view on screen, in the
+   * tab of its kind.
+   */
+  function showView(file) {
+    const group = levels.groups(views).find((g) => g.views.some((view) => view.file === file));
+    if (!group) return;
+    const from = group.key === selectedGroup()?.key ? pathOf(group) : [];
+    stand(group, levels.down(group, from, file));
+  }
+
+  /** A view's name as its model declares it, or else as its server names it. */
+  function nameOf(view) {
+    return levels.viewName(view) || view.heading;
+  }
+
+  /**
+   * Where the tab stands, above its diagram: the views from its top down to the one
+   * shown, each but the last a button back up to it, and a choice of the views at the
+   * top when there are several. Nothing for a tab of one view.
+   */
+  function pathBar(group) {
+    if (group.views.length < 2) return undefined;
+    const path = pathOf(group);
+    const steps = path.map((file) => group.views.find((view) => view.file === file));
+    const nav = element('nav', { class: 'path', 'aria-label': 'Where you are' });
+    const tops = levels.tops(group);
+    if (tops.length > 1) {
+      const choice = element('select', { title: 'The views at the top' });
+      for (const top of tops) {
+        const option = element('option', { value: top.file }, nameOf(top));
+        option.selected = top.file === path[0];
+        choice.append(option);
+      }
+      choice.addEventListener('change', () => stand(group, [choice.value]));
+      nav.append(choice);
+    }
+    steps.forEach((step, i) => {
+      if (i === 0 && tops.length > 1) return;
+      const name = i === 0 ? nameOf(step) : levels.nameSeenFrom(nameOf(steps[i - 1]), nameOf(step));
+      if (nav.childElementCount > 0) nav.append(element('span', { class: 'step', 'aria-hidden': 'true' }, '›'));
+      if (i === steps.length - 1) {
+        nav.append(element('span', { class: 'here', 'aria-current': 'page', title: nameOf(step) }, name));
+      } else {
+        const button = element('button', { type: 'button', title: `Back up to ${nameOf(step)}` }, name);
+        button.addEventListener('click', () => stand(group, path.slice(0, i + 1)));
+        nav.append(button);
+      }
+    });
+    return nav;
   }
 
   /**
@@ -367,11 +500,15 @@ main.stale .doc { opacity: 0.45; }
   function showTabs() {
     const titles = tabTitles(views.map((view) => view.file));
     tabs.replaceChildren(
-      ...views.map((view, i) => {
-        const button = element('button', { role: 'tab', type: 'button', title: view.heading }, titles[i]);
-        button.dataset.file = view.file;
+      ...levels.groups(views).map((group) => {
+        // A view from an ortho that names no kind keeps a tab of its own, as before.
+        const label = group.label ?? titles[views.indexOf(group.views[0])];
+        const shown = views.find((view) => view.file === pathOf(group).at(-1));
+        const button = element('button', { role: 'tab', type: 'button' }, label);
+        button.dataset.key = group.key;
+        if (shown) button.title = nameOf(shown);
         button.addEventListener('click', () => {
-          state.selected = view.file;
+          state.tab = group.key;
           remember();
           showSelected();
         });
@@ -448,12 +585,13 @@ main.stale .doc { opacity: 0.45; }
     // The editor asked for a view: the page turns to it, once.
     if (data.select && data.select.time !== state.select) {
       state.select = data.select.time;
-      state.selected = data.select.file;
+      state.asked = data.select.file;
       remember();
     }
     if (data.views.length > 0) {
       views = data.views;
       requirements = data.requirements ?? { byId: {}, byName: {} };
+      turnToAsked();
       showTabs();
       showSelected();
       diagram.classList.remove('stale');

@@ -1,0 +1,100 @@
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="679.6179999999999" height="351"
+     viewBox="0 0 679.6179999999999 351" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Implementation view — Mission services (generated from examples/survey-drone/implementation.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="679.6179999999999" height="351" fill="white" />
+  <rect x="8" y="8" width="663.6179999999999" height="335" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L321.24699999999996,8 L321.24699999999996,22 A8,8 0 0 1 313.24699999999996,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Mission services</tspan></text>
+  <path d="M446.11599999999993,343 L446.11599999999993,334 A6,6 0 0 1 452.11599999999993,328 L671.6179999999999,328 L671.6179999999999,333 A10,10 0 0 1 661.6179999999999,343 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="663.6179999999999" y="339" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
+  
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="162"><rect x="36" y="60" width="115.242" height="18"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="36" y="78" width="607.6179999999999" height="231"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">MissionServices</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="168"><rect x="61" y="105" width="167.965" height="179"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M61.5,137 L61.5,105.5 L228.465,105.5 L228.465,137 Z" fill="#ccdce5" />
+      <text x="144.98250000000002" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="144.98250000000002" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">MissionPlanner</text>
+      <line x1="61" y1="137" x2="228.965" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="144.98250000000002" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="69" y="162"
+          font-size="11" fill="#1a1a1a">defineArea</text>
+      <text x="69" y="177"
+          font-size="11" fill="#1a1a1a">setConstraints</text>
+      <text x="69" y="192"
+          font-size="11" fill="#1a1a1a">checkMission</text>
+      <line x1="61" y1="203" x2="228.965" y2="203"
+          stroke="#40657e" stroke-width="1" />
+      <text x="144.98250000000002" y="214" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="69" y="228"
+          font-size="11" fill="#1a1a1a">area : AreaTopic</text>
+      <text x="69" y="243"
+          font-size="11" fill="#1a1a1a">lines : ~FlightLinesTopic</text>
+      <text x="69" y="258"
+          font-size="11" fill="#1a1a1a">mission : MissionTopic</text>
+      <text x="69" y="273"
+          font-size="11" fill="#1a1a1a">command : CommandTopic</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="185"><rect x="268.96500000000003" y="135" width="147.892" height="119"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M269.46500000000003,167 L269.46500000000003,135.5 L416.357,135.5 L416.357,167 Z" fill="#ccdce5" />
+      <text x="342.91100000000006" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="342.91100000000006" y="161" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">FlightLinePlanner</text>
+      <line x1="268.96500000000003" y1="167" x2="416.857" y2="167"
+          stroke="#40657e" stroke-width="1" />
+      <text x="342.91100000000006" y="178" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="276.96500000000003" y="192"
+          font-size="11" fill="#1a1a1a">planFlightLines</text>
+      <line x1="268.96500000000003" y1="203" x2="416.857" y2="203"
+          stroke="#40657e" stroke-width="1" />
+      <text x="342.91100000000006" y="214" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="276.96500000000003" y="228"
+          font-size="11" fill="#1a1a1a">area : ~AreaTopic</text>
+      <text x="276.96500000000003" y="243"
+          font-size="11" fill="#1a1a1a">lines : FlightLinesTopic</text></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="195"><rect x="456.85699999999997" y="135" width="161.761" height="119"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M457.35699999999997,167 L457.35699999999997,135.5 L618.1179999999999,135.5 L618.1179999999999,167 Z" fill="#ccdce5" />
+      <text x="537.7375" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="537.7375" y="161" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">OperatorConsole</text>
+      <line x1="456.85699999999997" y1="167" x2="618.6179999999999" y2="167"
+          stroke="#40657e" stroke-width="1" />
+      <text x="537.7375" y="178" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="464.85699999999997" y="192"
+          font-size="11" fill="#1a1a1a">presentProgress</text>
+      <line x1="456.85699999999997" y1="203" x2="618.6179999999999" y2="203"
+          stroke="#40657e" stroke-width="1" />
+      <text x="537.7375" y="214" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="464.85699999999997" y="228"
+          font-size="11" fill="#1a1a1a">progress : ~ProgressTopic</text>
+      <text x="464.85699999999997" y="243"
+          font-size="11" fill="#1a1a1a">health : ~HealthTopic</text></g>
+  
+</svg>

@@ -7,7 +7,7 @@ use super::{
 };
 use crate::model::graph::{DiagramGraph, EdgeKind, GraphEdge, GraphNode, NodeShape, compartments_height};
 use crate::render::number::Js;
-use crate::render::page::{PAGE_HEIGHT, PAGE_WIDTH};
+use crate::render::page::{PAGE_HEIGHT, PAGE_WIDTH, scale_to_page};
 use crate::render::text_metrics::{Weight, measure_text};
 use org_eclipse_elk_graph_json::org::eclipse::elk::graph::json::layout_api::layout_value;
 use serde_json::{Map, Value, json};
@@ -34,6 +34,10 @@ const PACKING_ASPECT: &str = "1.6";
 /// Gaps between the cells of a grid.
 const GRID_GAP_X: f64 = 40.0;
 const GRID_GAP_Y: f64 = 20.0;
+/// Between the members of a band, side by side in a row.
+const ROW_GAP_X: f64 = 20.0;
+/// The widest such a row may be: landscape A4, less room for the boxes round it.
+const MAX_ROW: f64 = PAGE_WIDTH - 150.0;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum Algorithm {
@@ -54,6 +58,23 @@ pub struct LayoutOptions {
     /// a package's modules never carry an edge, and packages that import nothing
     /// from each other stood in one long row that set the whole drawing's width.
     pub grid_leaves: bool,
+    /// Every line carries a label at its middle, as the implementation view's
+    /// «import» does. ELK sets such a label in a layer of its own, so a line
+    /// crosses two gaps between layers instead of one: each is made the narrower,
+    /// or a stack of four packages runs off the page's height.
+    pub labelled_lines: bool,
+    /// Lay out top to bottom and left to right both, and keep whichever prints the
+    /// larger on landscape A4, or on a tie the one nearer the page's shape. For the
+    /// physical view, whose connections have no direction to keep: a chain of parts
+    /// joined one to the next stood in a column a page's height.
+    pub landscape: bool,
+}
+
+/// Which way ELK sets its layers out.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Direction {
+    Down,
+    Right,
 }
 
 /// A box ortho places itself (see `grid_leaves`), relative to the top-left of the
@@ -90,6 +111,7 @@ const BUNDLE_GAP_Y: f64 = 40.0;
 
 struct Conversion<'a> {
     packing: bool,
+    direction: Direction,
     edges: &'a [GraphEdge],
     bundles: HashMap<String, Bundle<'a>>,
     /// For each line rerouted through a block's port: the port, and whether the
@@ -137,28 +159,53 @@ fn grid_of<'a>(n: &GraphNode, children: &'a [GraphNode]) -> (Grid<'a>, f64, f64)
         })
         .collect();
     let count = children.len();
-    let columns = if count <= 3 { count } else { (count as f64).sqrt().ceil() as usize };
+    let widths_of = |columns: usize| -> Vec<f64> {
+        (0..columns)
+            .map(|column| laid.iter().skip(column).step_by(columns).fold(f64::NEG_INFINITY, |m, c| m.max(c.0)))
+            .collect()
+    };
+    // A layer's band shows its members by name alone, in one row, wrapped evenly only
+    // where it would run off the page.
+    let band = n.shape == NodeShape::Band;
+    let gap_x = if band { ROW_GAP_X } else { GRID_GAP_X };
+    let columns = if band {
+        let mut columns = count;
+        while columns > 1 && before(&widths_of(columns), columns, gap_x) - gap_x > MAX_ROW {
+            columns -= 1;
+        }
+        count.div_ceil(count.div_ceil(columns))
+    } else if count <= 3 {
+        count
+    } else {
+        (count as f64).sqrt().ceil() as usize
+    };
     let rows = count.div_ceil(columns);
-    let widths: Vec<f64> = (0..columns)
-        .map(|column| laid.iter().skip(column).step_by(columns).fold(f64::NEG_INFINITY, |m, c| m.max(c.0)))
-        .collect();
+    let widths = widths_of(columns);
     let heights: Vec<f64> = (0..rows)
         .map(|row| laid.iter().skip(row * columns).take(columns).fold(f64::NEG_INFINITY, |m, c| m.max(c.1)))
         .collect();
     let pad = padding_of(n);
-    let grid_width = pad.left + before(&widths, columns, GRID_GAP_X) - GRID_GAP_X + pad.right;
+    let grid_width = pad.left + before(&widths, columns, gap_x) - gap_x + pad.right;
     let width = grid_width.max(n.width);
     let indent = (width - grid_width) / 2.0;
     let mut cells = Vec::new();
     for (i, (node, (cell_width, cell_height, inner))) in children.iter().zip(laid).enumerate() {
         let (column, row) = (i % columns, i / columns);
-        let x = indent + pad.left + before(&widths, column, GRID_GAP_X) + (widths[column] - cell_width) / 2.0;
+        let x = indent + pad.left + before(&widths, column, gap_x) + (widths[column] - cell_width) / 2.0;
         let y = pad.top + before(&heights, row, GRID_GAP_Y) + (heights[row] - cell_height) / 2.0;
         cells.push(Cell { node, x, y, width: cell_width, height: cell_height });
         cells.extend(inner.into_iter().map(|c| Cell { x: x + c.x, y: y + c.y, ..c }));
     }
     let height = pad.top + before(&heights, rows, GRID_GAP_Y) - GRID_GAP_Y + pad.bottom;
     (cells, width, height)
+}
+
+/// How wide `n` is drawn with what it holds as a grid, as `grid_leaves` lays it out.
+pub fn grid_width(n: &GraphNode) -> f64 {
+    match n.children.as_deref() {
+        Some(children) if !children.is_empty() => grid_of(n, children).1,
+        _ => n.width,
+    }
 }
 
 /// Whether no edge or port reaches anything `n` holds, at any depth.
@@ -347,14 +394,16 @@ fn to_elk_node<'a>(n: &'a GraphNode, conversion: &mut Conversion<'a>) -> Value {
         // ELK sizes a container to its contents; the container's own size, worked
         // out from its name, keeps a long name inside its box, and the contents
         // centre under the name when they are the narrower. Layering downwards, ELK
-        // reads both with their axes swapped; packing has no direction and takes them
-        // as they are.
-        let (first, second) = if packing { (n.width, n.height) } else { (n.height, n.width) };
+        // reads both with their axes swapped, as it does the alignment; layering to the
+        // right, and packing, which has no direction, it takes them as they are.
+        let down = !packing && conversion.direction == Direction::Down;
+        let (first, second) = if down { (n.height, n.width) } else { (n.width, n.height) };
+        let alignment = if down { "H_LEFT V_CENTER" } else { "H_CENTER V_TOP" };
         layout_options.extend(options(&[
             ("elk.padding", padding),
             ("elk.nodeSize.constraints", "MINIMUM_SIZE".into()),
             ("elk.nodeSize.minimum", format!("({}, {})", Js(first), Js(second))),
-            ("elk.contentAlignment", if packing { "H_CENTER V_TOP" } else { "H_LEFT V_CENTER" }.into()),
+            ("elk.contentAlignment", alignment.into()),
             ("elk.spacing.nodeNode", if packing { "24" } else { "40" }.into()),
         ]));
         if !packing {
@@ -414,11 +463,13 @@ fn to_elk_node<'a>(n: &'a GraphNode, conversion: &mut Conversion<'a>) -> Value {
 fn to_elk_graph<'a>(
     graph: &'a DiagramGraph,
     layout_options: LayoutOptions,
+    direction: Direction,
     flow_labels: bool,
 ) -> (Value, Conversion<'a>) {
     let packing = layout_options.algorithm == Algorithm::RectPacking;
     let mut conversion = Conversion {
         packing,
+        direction,
         edges: &graph.edges,
         bundles: HashMap::new(),
         ports_of: HashMap::new(),
@@ -433,10 +484,13 @@ fn to_elk_graph<'a>(
             // node that contains it.
             "org.eclipse.elk.json.edgeCoords": "ROOT",
             "elk.algorithm": "layered",
-            "elk.direction": "DOWN",
+            "elk.direction": if direction == Direction::Down { "DOWN" } else { "RIGHT" },
             "elk.hierarchyHandling": "INCLUDE_CHILDREN",
             "elk.spacing.nodeNode": "50",
-            "elk.layered.spacing.nodeNodeBetweenLayers": "70",
+            "elk.layered.spacing.nodeNodeBetweenLayers": if layout_options.labelled_lines { "12" } else { "70" },
+            // A line that turns between two layers keeps clear of the boxes it runs past,
+            // though a straight one may be short.
+            "elk.layered.spacing.edgeNodeBetweenLayers": if layout_options.labelled_lines { "20" } else { "10" },
             "elk.spacing.edgeNode": "30",
             "elk.spacing.edgeEdge": "20",
             "elk.edgeRouting": "ORTHOGONAL",
@@ -494,7 +548,7 @@ fn to_elk_graph<'a>(
 
 /// The JSON ELK is given for `graph`.
 pub fn elk_graph(graph: &DiagramGraph, layout_options: LayoutOptions) -> Value {
-    to_elk_graph(graph, layout_options, false).0
+    to_elk_graph(graph, layout_options, Direction::Down, false).0
 }
 
 fn number_or(value: &Value, key: &str, default: f64) -> f64 {
@@ -533,6 +587,7 @@ fn cell_node(cell: &Cell, x: f64, y: f64) -> LaidOutNode {
         height: cell.height,
         element: n.element,
         source: None,
+        opens: None,
     }
 }
 
@@ -543,12 +598,35 @@ fn cell_node(cell: &Cell, x: f64, y: f64) -> LaidOutNode {
 /// name finds no such place is the graph laid out again, with ELK keeping room for
 /// every flow's name, which makes the drawing taller.
 pub fn layout_graph(graph: &DiagramGraph, layout_options: LayoutOptions) -> Result<LaidOutDiagram, String> {
-    let (elk_graph, conversion) = to_elk_graph(graph, layout_options, false);
+    let down = layout_towards(graph, layout_options, Direction::Down)?;
+    if !layout_options.landscape {
+        return Ok(down);
+    }
+    let right = layout_towards(graph, layout_options, Direction::Right)?;
+    // How well a drawing suits the page: the larger it prints, and then the nearer
+    // the page's own shape.
+    let fit = |d: &LaidOutDiagram| {
+        let scale = scale_to_page(d.width, d.height);
+        (scale, -(d.width / d.height / (PAGE_WIDTH / PAGE_HEIGHT)).ln().abs())
+    };
+    let ((down_scale, down_shape), (right_scale, right_shape)) = (fit(&down), fit(&right));
+    let right_fits_better =
+        right_scale > down_scale + 1e-9 || (right_scale >= down_scale - 1e-9 && right_shape > down_shape);
+    Ok(if right_fits_better { right } else { down })
+}
+
+/// `graph` laid out with its layers set out in `direction`.
+fn layout_towards(
+    graph: &DiagramGraph,
+    layout_options: LayoutOptions,
+    direction: Direction,
+) -> Result<LaidOutDiagram, String> {
+    let (elk_graph, conversion) = to_elk_graph(graph, layout_options, direction, false);
     let mut diagram = laid_out(graph, &conversion, &layout(elk_graph)?);
     if place_flow_labels(&mut diagram) {
         return Ok(diagram);
     }
-    let (elk_graph, conversion) = to_elk_graph(graph, layout_options, true);
+    let (elk_graph, conversion) = to_elk_graph(graph, layout_options, direction, true);
     Ok(laid_out(graph, &conversion, &layout(elk_graph)?))
 }
 
@@ -614,6 +692,7 @@ fn laid_out(graph: &DiagramGraph, conversion: &Conversion, result: &Value) -> La
                 height: number_or(c, "height", 40.0),
                 element: source.and_then(|s| s.element),
                 source: None,
+                opens: None,
             });
             let cells = conversion.grids.as_ref().and_then(|grids| grids.get(id));
             nodes.extend(cells.into_iter().flatten().map(|cell| cell_node(cell, x + cell.x, y + cell.y)));

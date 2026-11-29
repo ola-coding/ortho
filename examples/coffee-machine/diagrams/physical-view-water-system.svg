@@ -1,0 +1,105 @@
+<svg data-kind="physical" xmlns="http://www.w3.org/2000/svg" width="459.51233333333334" height="484"
+     viewBox="0 0 459.51233333333334 484" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Physical view — Water system (generated from examples/coffee-machine/physical.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="459.51233333333334" height="484" fill="white" />
+  <rect x="8" y="8" width="443.51233333333334" height="468" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L258.10699999999997,8 L258.10699999999997,22 A8,8 0 0 1 250.10699999999997,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Physical view — Water system</tspan></text>
+  <path d="M250.31933333333336,476 L250.31933333333336,467 A6,6 0 0 1 256.31933333333336,461 L451.51233333333334,461 L451.51233333333334,466 A10,10 0 0 1 441.51233333333334,476 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="443.51233333333334" y="472" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/physical.sysml</text>
+  
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="228"><rect x="36" y="60" width="387.51233333333334" height="382" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L413.51233333333334,60.5 A9.5,9.5 0 0 1 423.01233333333334,70 L423.01233333333334,92 Z" fill="#ccdce5" />
+      <text x="229.75616666666667" y="73" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="229.75616666666667" y="86" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">water : WaterSystem</text>
+      <line x1="36" y1="92" x2="423.51233333333334" y2="92"
+          stroke="#40657e" stroke-width="1" /></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="175"><rect x="61" y="105" width="145.44400000000002" height="68" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M61.5,137 L61.5,115 A9.5,9.5 0 0 1 71,105.5 L196.44400000000002,105.5 A9.5,9.5 0 0 1 205.94400000000002,115 L205.94400000000002,137 Z" fill="#ccdce5" />
+      <text x="133.722" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="133.722" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">tank : WaterTank</text>
+      <line x1="61" y1="137" x2="206.44400000000002" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="133.722" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="69" y="162"
+          font-size="11" fill="#1a1a1a">storeWater</text>
+      <rect x="128.722" y="168" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="176"><rect x="82.40733333333336" y="227" width="158.944" height="68" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M82.90733333333336,259 L82.90733333333336,237 A9.5,9.5 0 0 1 92.40733333333336,227.5 L231.35133333333334,227.5 A9.5,9.5 0 0 1 240.85133333333334,237 L240.85133333333334,259 Z" fill="#ccdce5" />
+      <text x="161.87933333333336" y="240" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="161.87933333333336" y="253" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">pump : WaterPump</text>
+      <line x1="82.40733333333336" y1="259" x2="241.35133333333334" y2="259"
+          stroke="#40657e" stroke-width="1" />
+      <text x="161.87933333333336" y="270" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="90.40733333333336" y="284"
+          font-size="11" fill="#1a1a1a">pumpWater</text>
+      <rect x="128.722" y="222" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="156.87933333333336" y="290" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="185.0366666666667" y="222" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="177"><rect x="146.87933333333334" y="349" width="235.59300000000002" height="68" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M147.37933333333334,381 L147.37933333333334,359 A9.5,9.5 0 0 1 156.87933333333334,349.5 L372.4723333333334,349.5 A9.5,9.5 0 0 1 381.9723333333334,359 L381.9723333333334,381 Z" fill="#ccdce5" />
+      <text x="264.67583333333334" y="362" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="264.67583333333334" y="375" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">heater : Thermoblock</text>
+      <line x1="146.87933333333334" y1="381" x2="382.4723333333334" y2="381"
+          stroke="#40657e" stroke-width="1" />
+      <text x="264.67583333333334" y="392" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="154.87933333333334" y="406"
+          font-size="11" fill="#1a1a1a">heatWater</text>
+      <rect x="156.87933333333334" y="344" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="213.88133333333334" y="344" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="295.12033333333335" y="344" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="362.4723333333334" y="344" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+  
+    <polyline points="133.722,178 133.722,222" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <path d="M133.722,205 L129.722,195 L137.722,195 z" fill="#1a1a1a" />
+    <text x="125.72200000000001" y="203.5" text-anchor="end" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Water</text>
+    <polyline points="161.87933333333334,300 161.87933333333334,344" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <path d="M161.87933333333334,327 L157.87933333333334,317 L165.87933333333334,317 z" fill="#1a1a1a" />
+    <text x="153.87933333333334" y="325.5" text-anchor="end" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Water</text>
+  
+    <text x="139.722" y="188" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterOut</text>
+    <text x="91.72" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterIn</text>
+    <text x="167.87933333333336" y="310" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterOut</text>
+    <text x="196.0366666666667" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
+    <text x="167.87933333333334" y="341" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterIn</text>
+    <text x="224.88133333333334" y="341" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">hotWaterOut</text>
+    <text x="306.12033333333335" y="341" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">steamOut</text>
+    <text x="373.4723333333334" y="341" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
+</svg>

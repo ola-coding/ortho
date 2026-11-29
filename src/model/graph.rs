@@ -8,6 +8,8 @@ pub enum NodeShape {
     Usage,
     Actor,
     Package,
+    /// A package drawn as a layer of a stack: its members by name alone, in a row.
+    Band,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -24,6 +26,9 @@ pub const USAGE_RADIUS: f64 = 10.0;
 pub const COMPARTMENT_LINE_HEIGHT: f64 = 15.0;
 pub const COMPARTMENT_TITLE_HEIGHT: f64 = 13.0;
 pub const COMPARTMENT_PADDING: f64 = 8.0;
+/// Room kept at the bottom of a box that opens a view one level down, for the mark
+/// there, below whatever the box lists.
+pub const MARK_ROOM: f64 = 20.0;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum EdgeKind {
@@ -113,6 +118,30 @@ pub struct DiagramGraph {
     pub edges: Vec<GraphEdge>,
 }
 
+impl DiagramGraph {
+    /// The element of every box, nested ones included, each before what it holds.
+    pub fn elements(&self) -> Vec<NodeId> {
+        fn visit(nodes: &[GraphNode], elements: &mut Vec<NodeId>) {
+            for node in nodes {
+                elements.extend(node.element);
+                visit(node.children.as_deref().unwrap_or_default(), elements);
+            }
+        }
+        let mut elements = Vec::new();
+        visit(&self.nodes, &mut elements);
+        elements
+    }
+
+    /// The elements of the boxes at the top of the diagram: inside no other box, and
+    /// below none in a tree.
+    pub fn top_elements(&self) -> Vec<NodeId> {
+        let below = |node: &GraphNode| {
+            self.edges.iter().any(|edge| edge.kind == EdgeKind::Decomposition && edge.target_id == node.id)
+        };
+        self.nodes.iter().filter(|node| !below(node)).filter_map(|node| node.element).collect()
+    }
+}
+
 impl NodeShape {
     /// Its name as text.
     pub fn name(self) -> &'static str {
@@ -120,7 +149,7 @@ impl NodeShape {
             NodeShape::Definition => "definition",
             NodeShape::Usage => "usage",
             NodeShape::Actor => "actor",
-            NodeShape::Package => "package",
+            NodeShape::Package | NodeShape::Band => "package",
         }
     }
 }

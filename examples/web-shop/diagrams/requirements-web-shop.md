@@ -94,17 +94,17 @@ What the web shop shall do for its customers and its staff.
 
 | ID | Requirement | Satisfied by | Verified by |
 |:---|:---|:---|:---|
-| [REQ-1](#product-search) | Product search | [CatalogueFunction](../implementation.sysml#L111) | [Search test](../verification.sysml#L11) (Test) |
-| [REQ-2](#catalogue-size) | Catalogue size | [ProductTable](../implementation.sysml#L118) | [Search test](../verification.sysml#L11) (Test) |
-| [REQ-3](#guest-cart) | Guest cart | [StorefrontApp](../implementation.sysml#L93) | [Checkout test](../verification.sysml#L22) (Test) |
-| [REQ-4](#paid-orders) | Paid orders | [OrderFunction](../implementation.sysml#L130) | [Checkout test](../verification.sysml#L22) (Test) |
-| [REQ-4.1](#card-details) | &emsp;Card details | [PaymentFunction](../implementation.sysml#L140) | [Card data inspection](../verification.sysml#L34) (Inspection) |
-| [REQ-4.2](#confirmation-time) | &emsp;Confirmation time | [OrderFunction](../implementation.sysml#L130) | [Checkout test](../verification.sysml#L22) (Test) |
-| [REQ-5](#order-fulfilment) | Order fulfilment | [FulfilmentFunction](../implementation.sysml#L159) | [Fulfilment demonstration](../verification.sysml#L44) (Demonstration) |
+| [REQ-1](#product-search) | Product search | [CatalogueFunction](../implementation.sysml#L107) | [Search test](../verification.sysml#L11) (Test) |
+| [REQ-2](#catalogue-size) | Catalogue size | [ProductTable](../implementation.sysml#L114) | [Search test](../verification.sysml#L11) (Test) |
+| [REQ-3](#guest-cart) | Guest cart | [StorefrontApp](../implementation.sysml#L85) | [Checkout test](../verification.sysml#L22) (Test) |
+| [REQ-4](#paid-orders) | Paid orders | [OrderFunction](../implementation.sysml#L126) | [Checkout test](../verification.sysml#L22) (Test) |
+| [REQ-4.1](#card-details) | &emsp;Card details | [PaymentFunction](../implementation.sysml#L138) | [Card data inspection](../verification.sysml#L34) (Inspection) |
+| [REQ-4.2](#confirmation-time) | &emsp;Confirmation time | [OrderFunction](../implementation.sysml#L126) | [Checkout test](../verification.sysml#L22) (Test) |
+| [REQ-5](#order-fulfilment) | Order fulfilment | [FulfilmentFunction](../implementation.sysml#L157) | [Fulfilment demonstration](../verification.sysml#L44) (Demonstration) |
 | [REQ-5.1](#stock-reservation) | &emsp;Stock reservation | through [REQ-5](#order-fulfilment) | [Fulfilment demonstration](../verification.sysml#L44) (Demonstration) |
 | [REQ-5.2](#pick-list) | &emsp;Pick list | through [REQ-5](#order-fulfilment) | [Fulfilment demonstration](../verification.sysml#L44) (Demonstration) |
 | [REQ-5.3](#shipment-booking) | &emsp;Shipment booking | through [REQ-5](#order-fulfilment) | [Fulfilment demonstration](../verification.sysml#L44) (Demonstration) |
-| [REQ-6](#order-status) | Order status | [StorefrontApp](../implementation.sysml#L93) | [Fulfilment demonstration](../verification.sysml#L44) (Demonstration) |
+| [REQ-6](#order-status) | Order status | [StorefrontApp](../implementation.sysml#L85) | [Fulfilment demonstration](../verification.sysml#L44) (Demonstration) |
 | [REQ-7](#order-emails) | Order emails | [NotifyFunction](../implementation.sysml#L167) | [Fulfilment demonstration](../verification.sysml#L44) (Demonstration) |
-| [REQ-8](#availability) | Availability | [S3](../implementation.sysml#L17), [Lambda](../implementation.sysml#L20), [DynamoDB](../implementation.sysml#L24) | [Availability analysis](../verification.sysml#L59) (Analysis) |
-| [REQ-9](#peak-load) | Peak load | [Lambda](../implementation.sysml#L20), [DynamoDB](../implementation.sysml#L24) | [Peak load test](../verification.sysml#L69) (Test) |
+| [REQ-8](#availability) | Availability | [ApiGateway](../implementation.sysml#L189), [Lambda](../implementation.sysml#L196), [DynamoDB](../implementation.sysml#L202), [EventBridge](../implementation.sysml#L206), [CloudFront](../implementation.sysml#L221), [S3](../implementation.sysml#L227) | [Availability analysis](../verification.sysml#L59) (Analysis) |
+| [REQ-9](#peak-load) | Peak load | [ApiGateway](../implementation.sysml#L189), [Lambda](../implementation.sysml#L196), [DynamoDB](../implementation.sysml#L202), [CloudFront](../implementation.sysml#L221) | [Peak load test](../verification.sysml#L69) (Test) |

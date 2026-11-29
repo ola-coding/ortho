@@ -11,12 +11,12 @@ const EXAMPLES = [
   {
     name: 'coffee-machine',
     label: 'Coffee machine',
-    detail: 'All six views, from what users ask for to the board that runs each program.',
+    detail: 'All six views, from what users ask for to the processor that runs each program.',
   },
   {
     name: 'survey-drone',
     label: 'Survey drone',
-    detail: 'A drone and its ground tablet: a larger model, its software deployed over three computers.',
+    detail: 'A drone that maps a ground area: a larger model, its large views split into levels.',
   },
   {
     name: 'web-shop',

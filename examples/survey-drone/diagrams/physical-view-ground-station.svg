@@ -1,0 +1,82 @@
+<svg data-kind="physical" xmlns="http://www.w3.org/2000/svg" width="334.416" height="428"
+     viewBox="0 0 334.416 428" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Physical view — Ground station (generated from examples/survey-drone/physical.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="334.416" height="428" fill="white" />
+  <rect x="8" y="8" width="318.416" height="412" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L265.169,8 L265.169,22 A8,8 0 0 1 257.169,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Physical view — Ground station</tspan></text>
+  <path d="M135.321,420 L135.321,411 A6,6 0 0 1 141.321,405 L326.416,405 L326.416,410 A10,10 0 0 1 316.416,420 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="318.416" y="416" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/physical.sysml</text>
+  
+    <g data-file="examples/survey-drone/physical.sysml" data-line="238"><rect x="36" y="60" width="262.416" height="326" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L288.416,60.5 A9.5,9.5 0 0 1 297.916,70 L297.916,92 Z" fill="#ccdce5" />
+      <text x="167.208" y="73" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="167.208" y="86" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">ground : GroundStation</text>
+      <line x1="36" y1="92" x2="298.416" y2="92"
+          stroke="#40657e" stroke-width="1" /></g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="223"><rect x="61" y="199" width="212.416" height="40" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="167.208" y="216" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="167.208" y="229" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">gcs : GroundControlStation</text>
+      <rect x="162.208" y="234" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="125.13866666666667" y="194" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="199.27733333333333" y="194" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="224"><rect x="65.84066666666666" y="105" width="128.596" height="40" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="130.13866666666667" y="122" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="130.13866666666667" y="135" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">base : RtkBase</text>
+      <rect x="125.13866666666667" y="140" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="225"><rect x="126.38533333333334" y="293" width="127.468" height="68" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M126.88533333333334,325 L126.88533333333334,303 A9.5,9.5 0 0 1 136.38533333333334,293.5 L243.85333333333335,293.5 A9.5,9.5 0 0 1 253.35333333333335,303 L253.35333333333335,325 Z" fill="#ccdce5" />
+      <text x="190.11933333333334" y="306" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="190.11933333333334" y="319" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">radio : IpRadio</text>
+      <line x1="126.38533333333334" y1="325" x2="253.85333333333335" y2="325"
+          stroke="#40657e" stroke-width="1" />
+      <text x="190.11933333333334" y="336" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
+      <text x="134.38533333333334" y="350"
+          font-size="11" fill="#1a1a1a">exchangeTelemetry</text>
+      <rect x="162.208" y="288" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="208.03066666666666" y="288" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+  
+    <polyline points="167.208,244 167.208,288" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <polyline points="130.13866666666667,150 130.13866666666667,194" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <path d="M130.13866666666667,177 L126.13866666666667,167 L134.13866666666667,167 z" fill="#1a1a1a" />
+    <text x="122.13866666666667" y="175.5" text-anchor="end" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Corrections</text>
+  
+    <text x="173.208" y="254" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">radioLink</text>
+    <text x="63.50366666666667" y="191" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">correctionsIn</text>
+    <text x="210.27733333333333" y="191" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">wifi</text>
+    <text x="136.13866666666667" y="160" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">correctionsOut</text>
+    <text x="120.436" y="285" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ethernet</text>
+    <text x="219.03066666666666" y="285" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">rf</text>
+</svg>

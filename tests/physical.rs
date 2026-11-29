@@ -1,8 +1,9 @@
 //! The physical view: the product as nested parts, wired port to port.
-use ortho::diagrams::physical::extract_physical_graph;
+use ortho::diagrams::physical::{extract_folded_physical_graph, extract_physical_graph};
 use ortho::layout::elk::{LayoutOptions, layout_graph};
 use ortho::layout::{LaidOutDiagram, LaidOutNode, PORT_SIZE};
 use ortho::model::graph::{BOX_HEADER_HEIGHT, DiagramGraph, EdgeKind, NodeShape, compartments_height};
+use ortho::model::views::{Levels, exposed_elements};
 use ortho::parser::workspace::Workspace;
 use ortho::render::svg::render_svg;
 use ortho::render::theme::LIGHT;
@@ -251,11 +252,25 @@ fn draws_a_flow_with_no_connection_as_a_line_of_its_own() {
 
 #[test]
 fn places_each_flow_name_beside_its_arrowhead_clear_of_everything_else_in_the_same_layout() {
-    // The coffee machine's flows run along its pipes and its mains cable.
+    // The coffee machine's flows run along its pipes and its mains cable, inside
+    // each of its subsystems, a view of its own one level below the machine's.
     let workspace =
         common::example("coffee-machine", &["physical.sysml", "logical.sysml", "use-case.sysml", "requirements.sysml"]);
-    let graph = graph_of(&workspace);
-    let laid_out = laid_out(&graph);
+    let ast = &workspace.ast;
+    let views = common::views(&workspace);
+    let levels = Levels::new(ast, &views);
+    let mut flows = 0;
+    for view in views.into_iter().skip(1) {
+        let graph = extract_folded_physical_graph(ast, &exposed_elements(ast, view), &levels.closed(view));
+        flows += flows_placed_in_free_space(&graph);
+    }
+    assert_eq!(flows, 6);
+}
+
+/// How many flows `graph` carries, each checked to have its name placed in free
+/// space beside its arrowhead, in the layout `graph` has without its flows.
+fn flows_placed_in_free_space(graph: &DiagramGraph) -> usize {
+    let laid_out = laid_out(graph);
     let mut without = graph.clone();
     without.edges.iter_mut().for_each(|e| e.flows.clear());
     let plain = layout_graph(&without, LayoutOptions::default()).unwrap();
@@ -292,5 +307,31 @@ fn places_each_flow_name_beside_its_arrowhead_clear_of_everything_else_in_the_sa
             flows += 1;
         }
     }
-    assert_eq!(flows, 8);
+    flows
+}
+
+#[test]
+fn sets_a_chain_of_parts_left_to_right_when_that_suits_landscape_a4_better() {
+    // Each part joined to the next: layered top to bottom, a column of them.
+    let mut model = String::from("package Hardware { port def Link { inout item data : Data; } item def Data;");
+    for i in 0..4 {
+        model.push_str(&format!(" part def Unit{i} {{ port a : Link; port b : Link; }}"));
+    }
+    model.push_str(" part def Chain {");
+    for i in 0..4 {
+        model.push_str(&format!(" part u{i} : Unit{i};"));
+    }
+    for i in 0..3 {
+        model.push_str(&format!(" connect u{i}.b to u{}.a;", i + 1));
+    }
+    model.push_str(" } part chain : Chain; view 'Chain' : InterconnectionView { expose chain; } }");
+    let graph = graph_of(&parse_ok(&model));
+    let column = laid_out(&graph);
+    assert!(column.height > column.width);
+    // Both fit the page at their own size, so the one nearer its shape is kept: the
+    // chain runs across it.
+    let row = layout_graph(&graph, LayoutOptions { landscape: true, ..LayoutOptions::default() }).unwrap();
+    assert!(row.width > row.height);
+    let units: Vec<f64> = (0..4).map(|i| node(&row, &format!("u{i} ")).x).collect();
+    assert!(units.windows(2).all(|pair| pair[0] < pair[1]), "{units:?}");
 }

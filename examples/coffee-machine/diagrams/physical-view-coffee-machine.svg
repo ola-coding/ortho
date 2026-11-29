@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1131.56" height="835"
-     viewBox="0 0 1131.56 835" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="physical" xmlns="http://www.w3.org/2000/svg" width="708.8116666666667" height="720"
+     viewBox="0 0 708.8116666666667 720" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Physical view — Coffee Machine (generated from examples/coffee-machine/physical.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,297 +11,173 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="1131.56" height="835" fill="white" />
-  <rect x="8" y="8" width="1115.56" height="819" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="708.8116666666667" height="720" fill="white" />
+  <rect x="8" y="8" width="692.8116666666667" height="704" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L267.875,8 L267.875,22 A8,8 0 0 1 259.875,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Physical view — Coffee Machine</tspan></text>
-  <path d="M922.367,827 L922.367,818 A6,6 0 0 1 928.367,812 L1123.56,812 L1123.56,817 A10,10 0 0 1 1113.56,827 Z"
+  <path d="M499.61866666666674,712 L499.61866666666674,703 A6,6 0 0 1 505.61866666666674,697 L700.8116666666667,697 L700.8116666666667,702 A10,10 0 0 1 690.8116666666667,712 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="1115.56" y="823" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/physical.sysml</text>
+  <text x="692.8116666666667" y="708" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/physical.sysml</text>
   
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="224"><rect x="36" y="60" width="1059.56" height="733" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="250"><rect x="36" y="60" width="636.8116666666667" height="618" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L1085.56,60.5 A9.5,9.5 0 0 1 1095.06,70 L1095.06,92 Z" fill="#ccdce5" />
-      <text x="565.78" y="73" text-anchor="middle"
+      <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L662.8116666666667,60.5 A9.5,9.5 0 0 1 672.3116666666667,70 L672.3116666666667,92 Z" fill="#ccdce5" />
+      <text x="354.40583333333336" y="73" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="565.78" y="86" text-anchor="middle"
+      <text x="354.40583333333336" y="86" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">machine : CoffeeMachine</text>
-      <line x1="36" y1="92" x2="1095.56" y2="92"
+      <line x1="36" y1="92" x2="672.8116666666667" y2="92"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="177"><rect x="526.452" y="334" width="145.44400000000002" height="68" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="228"><rect x="90.32333333333332" y="319" width="171.232" height="118" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M526.952,366 L526.952,344 A9.5,9.5 0 0 1 536.452,334.5 L661.896,334.5 A9.5,9.5 0 0 1 671.396,344 L671.396,366 Z" fill="#ccdce5" />
-      <text x="599.174" y="347" text-anchor="middle"
+      <path d="M90.82333333333332,351 L90.82333333333332,329 A9.5,9.5 0 0 1 100.32333333333332,319.5 L251.55533333333335,319.5 A9.5,9.5 0 0 1 261.05533333333335,329 L261.05533333333335,351 Z" fill="#ccdce5" />
+      <text x="175.9393333333333" y="332" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="599.174" y="360" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">tank : WaterTank</text>
-      <line x1="526.452" y1="366" x2="671.896" y2="366"
+      <text x="175.9393333333333" y="345" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">water : WaterSystem</text>
+      <line x1="90.32333333333332" y1="351" x2="261.55533333333335" y2="351"
           stroke="#40657e" stroke-width="1" />
-      <text x="599.174" y="377" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="534.452" y="391"
-          font-size="11" fill="#1a1a1a">storeWater</text>
-      <rect x="594.174" y="397" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="178"><rect x="370.86133333333333" y="456" width="158.944" height="68" rx="10" ry="10"
+      <text x="175.9393333333333" y="362" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">parts</text>
+      <text x="98.32333333333332" y="376"
+          font-size="11" fill="#1a1a1a">tank : WaterTank</text>
+      <text x="98.32333333333332" y="391"
+          font-size="11" fill="#1a1a1a">pump : WaterPump</text>
+      <text x="98.32333333333332" y="406"
+          font-size="11" fill="#1a1a1a">heater : Thermoblock</text>
+      <rect x="201.14466666666664" y="432" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M371.36133333333333,488 L371.36133333333333,466 A9.5,9.5 0 0 1 380.86133333333333,456.5 L519.8053333333334,456.5 A9.5,9.5 0 0 1 529.3053333333334,466 L529.3053333333334,488 Z" fill="#ccdce5" />
-      <text x="450.3333333333333" y="469" text-anchor="middle"
+      <rect x="140.73399999999998" y="432" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="201.14466666666664" y="314" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <rect x="140.73399999999998" y="314" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <a href="physical-view-water-system.svg"><title>Open Physical view — Water system</title>
+        <rect x="156.97833333333335" y="413" width="104.577" height="24" fill="#000" fill-opacity="0" />
+        <text x="227.55533333333335" y="429" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Water system</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="232.55533333333335" y="422.5" width="8" height="7" rx="2" />
+          <rect x="248.55533333333335" y="422.5" width="8" height="7" rx="2" />
+          <line x1="240.55533333333335" y1="426" x2="248.55533333333335" y2="426" /></g></a></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="229"><rect x="376.3026666666667" y="535" width="220.036" height="118" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M376.8026666666667,567 L376.8026666666667,545 A9.5,9.5 0 0 1 386.3026666666667,535.5 L586.3386666666668,535.5 A9.5,9.5 0 0 1 595.8386666666668,545 L595.8386666666668,567 Z" fill="#ccdce5" />
+      <text x="486.32066666666674" y="548" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="450.3333333333333" y="482" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">pump : WaterPump</text>
-      <line x1="370.86133333333333" y1="488" x2="529.8053333333334" y2="488"
+      <text x="486.32066666666674" y="561" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">coffee : CoffeeSystem</text>
+      <line x1="376.3026666666667" y1="567" x2="596.3386666666668" y2="567"
           stroke="#40657e" stroke-width="1" />
-      <text x="450.3333333333333" y="499" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="378.86133333333333" y="513"
-          font-size="11" fill="#1a1a1a">pumpWater</text>
-      <rect x="473.49066666666664" y="451" width="10" height="10" rx="2" ry="2"
+      <text x="486.32066666666674" y="578" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">parts</text>
+      <text x="384.3026666666667" y="592"
+          font-size="11" fill="#1a1a1a">hopper : BeanHopper</text>
+      <text x="384.3026666666667" y="607"
+          font-size="11" fill="#1a1a1a">grinder : Grinder</text>
+      <text x="384.3026666666667" y="622"
+          font-size="11" fill="#1a1a1a">brewUnit : BrewUnit</text>
+      <rect x="386.3026666666667" y="530" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="445.3333333333333" y="519" width="10" height="10" rx="2" ry="2"
+      <rect x="576.3386666666668" y="530" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="417.176" y="451" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="179"><rect x="394.23466666666667" y="578" width="173.296" height="68" rx="10" ry="10"
+      <rect x="486.80166666666673" y="530" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M394.73466666666667,610 L394.73466666666667,588 A9.5,9.5 0 0 1 404.23466666666667,578.5 L557.5306666666667,578.5 A9.5,9.5 0 0 1 567.0306666666667,588 L567.0306666666667,610 Z" fill="#ccdce5" />
-      <text x="480.88266666666664" y="591" text-anchor="middle"
+      <a href="physical-view-coffee-system.svg"><title>Open Physical view — Coffee system</title>
+        <rect x="489.5296666666668" y="629" width="106.809" height="24" fill="#000" fill-opacity="0" />
+        <text x="562.3386666666668" y="645" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Coffee system</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="567.3386666666668" y="638.5" width="8" height="7" rx="2" />
+          <rect x="583.3386666666668" y="638.5" width="8" height="7" rx="2" />
+          <line x1="575.3386666666668" y1="642" x2="583.3386666666668" y2="642" /></g></a></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="230"><rect x="98.06733333333332" y="535" width="148" height="103" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M98.56733333333332,567 L98.56733333333332,545 A9.5,9.5 0 0 1 108.06733333333332,535.5 L236.06733333333332,535.5 A9.5,9.5 0 0 1 245.56733333333332,545 L245.56733333333332,567 Z" fill="#ccdce5" />
+      <text x="172.06733333333332" y="548" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="480.88266666666664" y="604" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">heater : Thermoblock</text>
-      <line x1="394.23466666666667" y1="610" x2="567.5306666666667" y2="610"
+      <text x="172.06733333333332" y="561" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">milk : MilkSystem</text>
+      <line x1="98.06733333333332" y1="567" x2="246.06733333333332" y2="567"
           stroke="#40657e" stroke-width="1" />
-      <text x="480.88266666666664" y="621" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="402.23466666666667" y="635"
-          font-size="11" fill="#1a1a1a">heatWater</text>
-      <rect x="445.3333333333333" y="573" width="10" height="10" rx="2" ry="2"
+      <text x="172.06733333333332" y="578" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">parts</text>
+      <text x="106.06733333333332" y="592"
+          font-size="11" fill="#1a1a1a">milkTube : MilkTube</text>
+      <text x="106.06733333333332" y="607"
+          font-size="11" fill="#1a1a1a">wand : SteamWand</text>
+      <rect x="140.73399999999998" y="530" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="445.3333333333333" y="641" width="10" height="10" rx="2" ry="2"
+      <rect x="193.40066666666667" y="530" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="506.432" y="641" width="10" height="10" rx="2" ry="2"
+      <a href="physical-view-milk-system.svg"><title>Open Physical view — Milk system</title>
+        <rect x="150.68833333333333" y="614" width="95.37899999999999" height="24" fill="#000" fill-opacity="0" />
+        <text x="212.06733333333332" y="630" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Milk system</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="217.06733333333332" y="623.5" width="8" height="7" rx="2" />
+          <rect x="233.06733333333332" y="623.5" width="8" height="7" rx="2" />
+          <line x1="225.06733333333332" y1="627" x2="233.06733333333332" y2="627" /></g></a></g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="231"><rect x="130.73399999999998" y="105" width="245.074" height="118" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="506.432" y="573" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="180"><rect x="135.276" y="334" width="172.624" height="68" rx="10" ry="10"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M135.776,366 L135.776,344 A9.5,9.5 0 0 1 145.276,334.5 L297.9,334.5 A9.5,9.5 0 0 1 307.4,344 L307.4,366 Z" fill="#ccdce5" />
-      <text x="221.58800000000002" y="347" text-anchor="middle"
+      <path d="M131.23399999999998,137 L131.23399999999998,115 A9.5,9.5 0 0 1 140.73399999999998,105.5 L365.808,105.5 A9.5,9.5 0 0 1 375.308,115 L375.308,137 Z" fill="#ccdce5" />
+      <text x="253.271" y="118" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="221.58800000000002" y="360" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">hopper : BeanHopper</text>
-      <line x1="135.276" y1="366" x2="307.9" y2="366"
+      <text x="253.271" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">electronics : Electronics</text>
+      <line x1="130.73399999999998" y1="137" x2="375.808" y2="137"
           stroke="#40657e" stroke-width="1" />
-      <text x="221.58800000000002" y="377" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="143.276" y="391"
-          font-size="11" fill="#1a1a1a">storeBeans</text>
-      <rect x="216.58800000000002" y="397" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="181"><rect x="175.90933333333334" y="456" width="142.036" height="68" rx="10" ry="10"
+      <text x="253.271" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">parts</text>
+      <text x="138.73399999999998" y="162"
+          font-size="11" fill="#1a1a1a">psu : MainsSupply</text>
+      <text x="138.73399999999998" y="177"
+          font-size="11" fill="#1a1a1a">controller : ControlBoard</text>
+      <text x="138.73399999999998" y="192"
+          font-size="11" fill="#1a1a1a">display : TouchDisplay</text>
+      <rect x="140.73399999999998" y="218" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M176.40933333333334,488 L176.40933333333334,466 A9.5,9.5 0 0 1 185.90933333333334,456.5 L307.94533333333334,456.5 A9.5,9.5 0 0 1 317.44533333333334,466 L317.44533333333334,488 Z" fill="#ccdce5" />
-      <text x="246.92733333333334" y="469" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="246.92733333333334" y="482" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">grinder : Grinder</text>
-      <line x1="175.90933333333334" y1="488" x2="317.94533333333334" y2="488"
-          stroke="#40657e" stroke-width="1" />
-      <text x="246.92733333333334" y="499" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="183.90933333333334" y="513"
-          font-size="11" fill="#1a1a1a">grindBeans</text>
-      <rect x="216.58800000000002" y="451" width="10" height="10" rx="2" ry="2"
+      <rect x="355.808" y="218" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="241.92733333333334" y="519" width="10" height="10" rx="2" ry="2"
+      <rect x="251.601" y="218" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="267.26666666666665" y="451" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="182"><rect x="185.88733333333334" y="700" width="201.141" height="68" rx="10" ry="10"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M186.38733333333334,732 L186.38733333333334,710 A9.5,9.5 0 0 1 195.88733333333334,700.5 L377.0283333333333,700.5 A9.5,9.5 0 0 1 386.5283333333333,710 L386.5283333333333,732 Z" fill="#ccdce5" />
-      <text x="286.4578333333333" y="713" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="286.4578333333333" y="726" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">brewUnit : BrewUnit</text>
-      <line x1="185.88733333333334" y1="732" x2="387.0283333333333" y2="732"
-          stroke="#40657e" stroke-width="1" />
-      <text x="286.4578333333333" y="743" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="193.88733333333334" y="757"
-          font-size="11" fill="#1a1a1a">extractShot</text>
-      <rect x="310.02633333333335" y="695" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="241.92733333333334" y="695" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="367.0283333333333" y="695" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="195.88733333333334" y="695" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="183"><rect x="607.5306666666667" y="578" width="164.932" height="68" rx="10" ry="10"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M608.0306666666667,610 L608.0306666666667,588 A9.5,9.5 0 0 1 617.5306666666667,578.5 L762.4626666666667,578.5 A9.5,9.5 0 0 1 771.9626666666667,588 L771.9626666666667,610 Z" fill="#ccdce5" />
-      <text x="689.9966666666667" y="591" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="689.9966666666667" y="604" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">milkTube : MilkTube</text>
-      <line x1="607.5306666666667" y1="610" x2="772.4626666666667" y2="610"
-          stroke="#40657e" stroke-width="1" />
-      <text x="689.9966666666667" y="621" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="615.5306666666667" y="635"
-          font-size="11" fill="#1a1a1a">drawMilk</text>
-      <rect x="684.9966666666667" y="573" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="684.9966666666667" y="641" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="184"><rect x="615.6006666666667" y="700" width="185.778" height="68" rx="10" ry="10"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M616.1006666666667,732 L616.1006666666667,710 A9.5,9.5 0 0 1 625.6006666666667,700.5 L791.3786666666667,700.5 A9.5,9.5 0 0 1 800.8786666666667,710 L800.8786666666667,732 Z" fill="#ccdce5" />
-      <text x="708.4896666666667" y="713" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="708.4896666666667" y="726" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">wand : SteamWand</text>
-      <line x1="615.6006666666667" y1="732" x2="801.3786666666667" y2="732"
-          stroke="#40657e" stroke-width="1" />
-      <text x="708.4896666666667" y="743" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="623.6006666666667" y="757"
-          font-size="11" fill="#1a1a1a">frothMilk</text>
-      <rect x="625.6006666666667" y="695" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="684.9966666666667" y="695" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="781.3786666666667" y="695" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="735.3386666666668" y="695" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="185"><rect x="109.27600000000001" y="227" width="211.599" height="40" rx="10" ry="10"
-          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="215.0755" y="244" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="215.0755" y="257" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">controller : ControlBoard</text>
-      <rect x="210.0755" y="222" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="251.235" y="262" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="186.36700000000002" y="262" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="119.27600000000001" y="262" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="300.875" y="262" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="186"><rect x="786.172" y="456" width="180.112" height="68" rx="10" ry="10"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M786.672,488 L786.672,466 A9.5,9.5 0 0 1 796.172,456.5 L956.284,456.5 A9.5,9.5 0 0 1 965.784,466 L965.784,488 Z" fill="#ccdce5" />
-      <text x="876.2280000000001" y="469" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="876.2280000000001" y="482" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">display : TouchDisplay</text>
-      <line x1="786.172" y1="488" x2="966.284" y2="488"
-          stroke="#40657e" stroke-width="1" />
-      <text x="876.2280000000001" y="499" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="794.172" y="513"
-          font-size="11" fill="#1a1a1a">selectBeverage</text>
-      <rect x="871.2280000000001" y="451" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="187"><rect x="139.28750000000002" y="105" width="151.576" height="68" rx="10" ry="10"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M139.78750000000002,137 L139.78750000000002,115 A9.5,9.5 0 0 1 149.28750000000002,105.5 L280.86350000000004,105.5 A9.5,9.5 0 0 1 290.36350000000004,115 L290.36350000000004,137 Z" fill="#ccdce5" />
-      <text x="215.07550000000003" y="118" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="215.07550000000003" y="131" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">psu : MainsSupply</text>
-      <line x1="139.28750000000002" y1="137" x2="290.86350000000004" y2="137"
-          stroke="#40657e" stroke-width="1" />
-      <text x="215.07550000000003" y="148" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="147.28750000000002" y="162"
-          font-size="11" fill="#1a1a1a">supplyPower</text>
-      <rect x="210.07550000000003" y="168" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+      <a href="physical-view-electronics.svg"><title>Open Physical view — Electronics</title>
+        <rect x="284.236" y="199" width="91.572" height="24" fill="#000" fill-opacity="0" />
+        <text x="341.808" y="215" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Electronics</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="346.808" y="208.5" width="8" height="7" rx="2" />
+          <rect x="362.808" y="208.5" width="8" height="7" rx="2" />
+          <line x1="354.808" y1="212" x2="362.808" y2="212" /></g></a></g>
   
-    <polyline points="599.174,407 599.174,429 478.49066666666664,429 478.49066666666664,451" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <path d="M533.8323333333333,429 L543.8323333333333,425 L543.8323333333333,433 z" fill="#1a1a1a" />
-    <text x="538.8323333333333" y="418.5" text-anchor="middle" font-size="10"
-          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Water</text>
-    <polyline points="450.3333333333333,529 450.3333333333333,573" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <path d="M450.3333333333333,556 L446.3333333333333,546 L454.3333333333333,546 z" fill="#1a1a1a" />
-    <text x="442.3333333333333" y="554.5" text-anchor="end" font-size="10"
-          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Water</text>
-    <polyline points="450.3333333333333,651 450.3333333333333,673 315.02633333333335,673 315.02633333333335,695" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <path d="M350.6184333333333,673 L360.6184333333333,669 L360.6184333333333,677 z" fill="#1a1a1a" />
-    <text x="355.6184333333333" y="662.5" text-anchor="middle" font-size="10"
+    <polyline points="206.14466666666667,442 206.14466666666667,464 480.8016666666667,464 480.8016666666667,508 391.3026666666667,508 391.3026666666667,530" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <path d="M480.8016666666667,486 L476.8016666666667,476 L484.8016666666667,476 z" fill="#1a1a1a" />
+    <text x="472.8016666666667" y="484.5" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">HotWater</text>
-    <polyline points="511.432,651 511.432,673 630.6006666666667,673 630.6006666666667,695" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <path d="M576.0163333333334,673 L566.0163333333334,677 L566.0163333333334,669 z" fill="#1a1a1a" />
-    <text x="571.0163333333334" y="690.5" text-anchor="middle" font-size="10"
+    <polyline points="145.73399999999998,442 145.73399999999998,530" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <path d="M145.73399999999998,486 L141.73399999999998,476 L149.73399999999998,476 z" fill="#1a1a1a" />
+    <text x="137.73399999999998" y="484.5" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Steam</text>
-    <polyline points="689.9966666666667,651 689.9966666666667,695" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <path d="M689.9966666666667,678 L685.9966666666667,668 L693.9966666666667,668 z" fill="#1a1a1a" />
-    <text x="681.9966666666667" y="676.5" text-anchor="end" font-size="10"
-          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Milk</text>
-    <polyline points="221.58800000000002,407 221.58800000000002,451" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <path d="M221.58800000000002,434 L217.58800000000002,424 L225.58800000000002,424 z" fill="#1a1a1a" />
-    <text x="213.58800000000002" y="432.5" text-anchor="end" font-size="10"
-          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">CoffeeBeans</text>
-    <polyline points="246.92733333333334,529 246.92733333333334,695" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <path d="M246.92733333333334,617 L242.92733333333334,607 L250.92733333333334,607 z" fill="#1a1a1a" />
-    <text x="238.92733333333334" y="615.5" text-anchor="end" font-size="10"
-          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">GroundCoffee</text>
-    <polyline points="215.0755,178 215.0755,222" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <path d="M215.0755,205 L211.0755,195 L219.0755,195 z" fill="#1a1a1a" />
-    <text x="207.0755" y="203.5" text-anchor="end" font-size="10"
-          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">ElectricPower</text>
-    <polyline points="191.36700000000002,272 191.36700000000002,314 422.176,314 422.176,451" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <text x="455.81399999999996" y="379.5" text-anchor="middle" font-size="9"
+    <polyline points="145.73399999999998,228 145.73399999999998,250 156.73399999999998,250 156.73399999999998,292 206.14466666666667,292 206.14466666666667,314" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <text x="190.37199999999999" y="279" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: ControlLink</text>
-    <polyline points="191.36700000000002,272 191.36700000000002,314 775.172,314 775.172,551 511.432,551 511.432,573" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <text x="742.5340000000001" y="379.5" text-anchor="middle" font-size="9"
+    <polyline points="145.73399999999998,228 145.73399999999998,314" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <text x="113.09599999999999" y="279" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: ControlLink</text>
-    <polyline points="124.27600000000001,272 124.27600000000001,324 411.176,324 411.176,429 272.26666666666665,429 272.26666666666665,451" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <text x="378.53799999999995" y="379.5" text-anchor="middle" font-size="9"
+    <polyline points="360.808,228 360.808,250 491.80166666666673,250 491.80166666666673,292 502.80166666666673,292 502.80166666666673,498 581.3386666666668,498 581.3386666666668,530" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <text x="536.4396666666668" y="381" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: ControlLink</text>
-    <polyline points="124.27600000000001,272 124.27600000000001,673 200.88733333333334,673 200.88733333333334,695" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <text x="91.638" y="493" text-anchor="middle" font-size="9"
+    <polyline points="360.808,228 360.808,250 491.80166666666673,250 491.80166666666673,530" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <text x="459.16366666666664" y="381" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: ControlLink</text>
-    <polyline points="305.875,272 305.875,294 1006.284,294 1006.284,673 740.3386666666668,673 740.3386666666668,695" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <text x="1039.922" y="493" text-anchor="middle" font-size="9"
-          fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: ControlLink</text>
-    <polyline points="256.235,272 256.235,304 876.2280000000001,304 876.2280000000001,451" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <text x="843.5900000000001" y="379.5" text-anchor="middle" font-size="9"
+    <polyline points="256.601,228 256.601,260 408.0416666666667,260 408.0416666666667,498 198.40066666666667,498 198.40066666666667,530" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <text x="375.40366666666665" y="381" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: ControlLink</text>
   
-    <text x="605.174" y="417" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterOut</text>
-    <text x="484.49066666666664" y="448" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterIn</text>
-    <text x="456.3333333333333" y="539" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterOut</text>
-    <text x="391.13599999999997" y="448" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
-    <text x="408.3313333333333" y="570" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterIn</text>
-    <text x="384.09433333333334" y="661" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">hotWaterOut</text>
-    <text x="517.432" y="661" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">steamOut</text>
-    <text x="517.432" y="570" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
-    <text x="227.58800000000002" y="417" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">beansOut</text>
-    <text x="178.06500000000003" y="448" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">beansIn</text>
-    <text x="252.92733333333334" y="539" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">groundsOut</text>
-    <text x="278.26666666666665" y="448" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
-    <text x="321.02633333333335" y="692" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterIn</text>
-    <text x="252.92733333333334" y="692" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">groundsIn</text>
-    <text x="378.0283333333333" y="692" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">coffeeOut</text>
-    <text x="206.88733333333334" y="692" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
-    <text x="695.9966666666667" y="570" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">pickup</text>
-    <text x="695.9966666666667" y="661" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">milkOut</text>
-    <text x="636.6006666666667" y="692" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">steamIn</text>
-    <text x="695.9966666666667" y="692" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">milkIn</text>
-    <text x="792.3786666666667" y="692" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">milkOut</text>
-    <text x="746.3386666666668" y="692" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
-    <text x="221.0755" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">powerIn</text>
-    <text x="262.235" y="282" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">uiLink</text>
-    <text x="197.36700000000002" y="282" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterCtrl</text>
-    <text x="130.276" y="282" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">coffeeCtrl</text>
-    <text x="311.875" y="282" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">milkCtrl</text>
-    <text x="882.2280000000001" y="448" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
-    <text x="221.07550000000003" y="188" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">powerOut</text>
+    <text x="212.14466666666664" y="452" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">heater.hotWaterOut</text>
+    <text x="60.999999999999986" y="452" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">heater.steamOut</text>
+    <text x="212.14466666666664" y="311" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">pump.ctrlIn</text>
+    <text x="82.31199999999998" y="311" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">heater.ctrlIn</text>
+    <text x="397.3026666666667" y="527" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">brewUnit.waterIn</text>
+    <text x="587.3386666666668" y="527" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">grinder.ctrlIn</text>
+    <text x="497.80166666666673" y="527" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">brewUnit.ctrlIn</text>
+    <text x="74.17599999999999" y="527" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">wand.steamIn</text>
+    <text x="204.40066666666667" y="527" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">wand.ctrlIn</text>
+    <text x="151.73399999999998" y="238" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">controller.waterCtrl</text>
+    <text x="366.808" y="238" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">controller.coffeeCtrl</text>
+    <text x="262.601" y="238" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">controller.milkCtrl</text>
 </svg>

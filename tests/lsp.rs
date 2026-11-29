@@ -367,15 +367,15 @@ fn opens_a_preview_that_shows_the_diagrams_ortho_render_writes_and_follows_each_
     assert_eq!(state["errors"], json!([]));
     let expected = rendered(&folder);
     let views = state["views"].as_array().unwrap();
-    assert_eq!((views.len(), expected.len()), (7, 7));
+    assert_eq!((views.len(), expected.len()), (15, 15));
     for (file, written) in &expected {
         let view = views.iter().find(|view| view["file"] == file.as_str()).unwrap();
         assert_eq!(content(view), written.as_str(), "{file}");
     }
     // The diagrams first, from what is asked of the system to how it runs, then the table.
     assert_eq!(views[0]["heading"], "Use case view — Coffee Machine");
-    assert_eq!(views[6]["heading"], "Requirements — Coffee Machine");
-    assert_eq!(views[6]["svg"], "");
+    assert_eq!(views[14]["heading"], "Requirements — Coffee Machine");
+    assert_eq!(views[14]["svg"], "");
     // Nothing is written beside the model until the page is asked to.
     assert!(!folder.join("diagrams").exists());
 
@@ -415,7 +415,7 @@ fn a_box_of_the_preview_opens_its_line_in_the_editor_and_save_writes_the_diagram
 
     let saved = post(port, "/save", json!({}));
     assert_eq!(saved["ok"], true, "{saved}");
-    assert_eq!(saved["message"], "Wrote 7 views to diagrams/");
+    assert_eq!(saved["message"], "Wrote 15 views to diagrams/");
     for (file, written) in rendered(&folder) {
         assert_eq!(std::fs::read_to_string(folder.join("diagrams").join(&file)).unwrap(), written, "{file}");
     }
@@ -460,10 +460,14 @@ fn the_preview_draws_the_model_again_as_it_is_typed_and_its_table_opens_lines() 
     std::fs::write(folder.parent().unwrap().join("other.sysml"), "").unwrap();
     assert_eq!(post(port, "/open", json!({ "link": "../../other.sysml#L1" })), json!({ "ok": false }));
 
-    // The page reads the table with the VS Code preview's reader.
+    // The page reads the table with the VS Code preview's reader, and sorts the views
+    // into tabs and levels as that preview does.
     let (status, reader) = http(port, "GET", "/markdown.js", &format!("Host: 127.0.0.1:{port}\r\n"), "");
     assert_eq!(status, 200);
     assert!(reader.contains("orthoMarkdown"));
+    let (status, levels) = http(port, "GET", "/levels.js", &format!("Host: 127.0.0.1:{port}\r\n"), "");
+    assert_eq!(status, 200);
+    assert!(levels.contains("orthoLevels"));
 }
 
 #[test]
@@ -501,7 +505,7 @@ fn a_code_action_on_a_view_shows_it_in_the_preview() {
     let port = address.rsplit(':').next().unwrap().parse().unwrap();
     let state = get(port, "/state?session=&after=0");
     assert_eq!(state["select"]["file"], view);
-    assert_eq!(state["views"].as_array().unwrap().len(), 7);
+    assert_eq!(state["views"].as_array().unwrap().len(), 15);
 }
 
 /// Two models in folders of their own, side by side in one project, as a test's own.

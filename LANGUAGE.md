@@ -1,22 +1,22 @@
 # The SysML v2 that ortho reads
 
 ortho reads the whole SysML v2 textual notation, draws six views from it and
-writes its requirements as a specification. This page says, view by view, what
-each view draws from a model. Section
-numbers (§) point into **OMG SysML v2.0, Part 1, formal/2026-03-02**,
-<https://www.omg.org/spec/SysML/2.0/>, which is the authority.
-
-Where a view draws, ortho checks a model as SysML v2 does; elsewhere, only
-its syntax ([how this is checked](#how-this-is-checked)). What each view is
-for is in [VIEWS.md](VIEWS.md).
+writes its requirements as a specification. This page says, view by view,
+what to write and what each view draws from it; [VIEWS.md](VIEWS.md) says
+what each view is for. Section numbers (§) point into **OMG SysML v2.0, Part
+1, formal/2026-03-02**, <https://www.omg.org/spec/SysML/2.0/>, which is the
+authority. Where a view draws, ortho checks a model as SysML v2 does;
+elsewhere, only its syntax ([how this is checked](#how-this-is-checked)).
 
 ## Rules for every file
 
-**Packages and imports** (§7.5). A file holds one or more `package`s. What it
-declares outside them belongs to the root namespace, which every file sees:
-the examples' implementation view stands there, beside the packages it
-exposes, since no package holds them all. An `import` states its visibility
-(§7.5.3), and `private import` is almost always the right one.
+**Packages and imports** (§7.5). A file holds one or more `package`s; what it
+declares outside them belongs to the root namespace, which every file sees,
+as the examples' implementation views do. An `import` states its visibility
+(§7.5.3), and `private import` is almost always the right one; `public`
+passes an import on to whoever imports this package, and `protected` acts
+like `private` in a package. A package's own members come before what it
+imports.
 
 ```sysml
 package Hardware {
@@ -29,25 +29,11 @@ package Hardware {
 }
 ```
 
-`public` passes an import on to whoever imports this package; `protected`
-acts like `private` in a package.
-
-```sysml
-package Units {
-    public import ScalarValues::Real;
-    protected import ScalarValues::String;
-}
-```
-
-- **Imports make names visible.** After `private import Deployment::*;`,
-  `sw.videoStreamer` is `Deployment::sw.videoStreamer`. A package's own members
-  come before what it imports.
-- **Attribute types are not resolved.** Import the library packages they come
-  from anyway, so that other tools find them: `ScalarValues` for `Real`,
-  `String`, `Integer` and `Boolean`, `ISQ` for quantities such as `MassValue`
-  and `LengthValue`, and `SI` for their units, such as `[g]`, `[mm]` and
-  `['°C']`. A value with its unit, `capacity : VolumeValue = 1.9 [L]`, says
-  more than a unit in the name, `capacity_l : Real = 1.9`.
+Attribute types are not resolved, but import the library packages they come
+from anyway, so that other tools find them: `ScalarValues` for `Real`,
+`String`, `Integer` and `Boolean`, `ISQ` for quantities such as `MassValue`,
+and `SI` for units such as `[g]`, `[mm]` and `['°C']`. A value with its unit,
+`capacity : VolumeValue = 1.9 [L]`, says more than a unit in the name.
 
 **Definitions and usages** (§7.6). `part def Motor` defines a kind of part;
 `part motor : Motor` uses one, optionally with a multiplicity: `[4]`,
@@ -70,33 +56,29 @@ package Power {
 features, and a chain starts at a usage: `Hardware::machine.controller`, not
 `Hardware::CoffeeMachine::controller`. So a file that others refer to declares
 one usage of each whole for them to start from: `part sw { ... }`,
-`part machine : CoffeeMachine` or `action beverage : MakeBeverage`. A
-segment after the first that names nothing is an error, which says what the
-segment before has: the name closest to the one written, `Did you mean
-'storeMrBeans'?`, or else its features by name.
+`part machine : CoffeeMachine` or `action beverage : MakeBeverage`. A segment
+that names nothing is an error, which names the closest feature there, `Did
+you mean 'storeMrBeans'?`, or else lists them.
 
-**Names** (§8.2.2.1.2). A name in single quotes may hold anything, as in
-`'Brew unit'`, and is the same name without them. An unquoted name may not be
-one of SysML v2's 128 reserved words, even those ortho does not use, such as
-`frame`, `state`, `item`, `flow` and `out`. A short name in angle brackets,
-`part def <BU> 'Brew unit';`, names the element too, as does an `alias`. Name
-no top-level package after a standard library package, such as `UseCases`,
-`Requirements` or `Views`: it hides the library's, and other tools may find the
-library's instead. ortho warns of one, and renders anyway.
+**Names** (§8.2.2.1.2). A name in single quotes may hold anything, `'Brew
+unit'`, and is the same name without them. An unquoted name may not be one of
+SysML v2's 128 reserved words, even those ortho does not draw, such as
+`frame`, `state`, `item`, `flow`, `message` and `out`. A short name in angle
+brackets, `part def <BU> 'Brew unit';`, names the element too, as does an
+`alias`. ortho warns of a top-level package named after a standard library
+package, such as `UseCases`, `Requirements` or `Views`, which hides the
+library's from other tools.
 
-**Typing** (§8.3). A part is typed by a part definition, and so is an actor,
-which is a part: `part controller : Board`, not `part controller : Brew`
-where `Brew` is an `action def`. An interface, connection or allocation
-definition is one kind of part definition, and an item definition, which a
-part definition specializes, is accepted too. A part typed by behaviour or
-data, an action, use case, occurrence, enum or attribute definition, or by a
-port definition, is an error. A port, an action and a use case can only name
-their own kind of definition at all.
+**Typing** (§8.3). A part, and so an actor, is typed by a part definition,
+or an interface, connection, allocation or item definition. A part
+typed by behaviour or data, an action, use case, occurrence, enum or attribute
+definition, or by a port definition, is an error. A port, an action and a use
+case name only their own kind of definition.
 
-**Comments** (§8.2.2.4). `// ...` and `//* ... */` are notes, which no tool
-keeps. `/* ... */`, `doc /* ... */` and `comment about x /* ... */` are part of
-the model; no view draws them. So say what an element is with a `doc` in its
-body, which other tools show, and keep `//` for notes on how the model is
+**Comments** (§8.2.2.4). `// ...` and `//* ... */` are notes no tool keeps.
+`doc /* ... */`, `/* ... */` and `comment about x /* ... */` are part of the
+model, which other tools show, though no view draws them: say what an element
+is with a `doc` in its body, and keep `//` for notes on how the model is
 written.
 
 ```sysml
@@ -110,16 +92,12 @@ package Hardware {
 ## Views
 
 A model declares its views (§7.26), and ortho draws each: a `view` typed by
-one of the standard view definitions, exposing what the diagram shows. Write it
-after the model, as OMG's models do. Its name is the diagram's heading
-(§7.26.5), in single quotes unless it is a plain name: the frame's tab reads
-«view» and the name (§8.2.3.26). ortho matches the definition by name, so import
-`StandardViewDefinitions` for other tools.
-
-A view may also name how it is rendered (§7.26.2). The logical view says
-`render asTreeDiagram;`, the standard library's tree rendering, imported from
-`Views`. ortho draws a function tree as a tree either way; the line asks other
-tools to do the same.
+one of the standard view definitions, exposing what the diagram shows,
+written after the model, as OMG's models do. Its name is the diagram's
+heading, in single quotes unless it is a plain name. ortho matches the
+definition by name, but import `StandardViewDefinitions` for other tools. A
+view may also name how it is rendered (§7.26.2), such as the library's
+`render asTreeDiagram;` from `Views`, which ortho draws as a tree either way.
 
 ```sysml
 package Functions {
@@ -141,40 +119,64 @@ package Functions {
 |---|---|---|
 | use case | `GeneralView` | the package of use cases |
 | logical | `GeneralView` | the `action def` of each function tree, and the use cases they refine |
-| implementation | `GeneralView` | the packages of software, one per layer or stack |
+| implementation | `GeneralView` | the packages of software, one per layer |
 | physical | `InterconnectionView` | the product's `part` usage |
 | deployment | `GeneralView` | the package of allocations |
 | process | `SequenceView` | the scenario's `occurrence def` |
 | requirements | `GridView` | the package of requirements |
 
 A view draws only what it exposes, and a `GeneralView` draws whatever that is.
-A `GridView` is not drawn but written, as a table of
-[requirements](#requirements). ortho skips any other view a model declares, and
-says why; with nothing left to draw, it fails.
+A `GridView` is written, not drawn, as a table of
+[requirements](#requirements). ortho skips any other view, and says why; with
+nothing left to draw, it fails. Name each view `'<Kind> view — <Name>'`, so
+that a closed box names the view below by what differs, `<Name>`.
 
-### Keeping a view on one page
+### A view per level
 
-ortho draws for landscape A4 and warns of a view whose names would print
-smaller than 6 pt once it is shrunk to fit. ortho already sets out what it can
-in rows: use cases, packages that import nothing from each other, and packages
-that all import the same one. What it cannot shorten is a view that simply
-holds too much. A real model outgrows one page, and that is as it should be:
-split it into views, each about one concern and one level of the system's
-breakdown, the way MBSE practice divides a model. More views, each about one
-thing, read better than one crowded one:
+A view that exposes part of what another view of its kind draws is a level
+below it, and the view above draws that part closed and linked to it, as
+[VIEWS.md](VIEWS.md#levels-and-layers) shows. `expose X::**;` draws every
+level open.
 
-- **Logical view:** expose one branch of a big tree, `expose MakeBeverage::prepareWater;`,
-  in a view of its own, and keep the whole tree's view to its upper levels by
-  exposing a smaller tree. A tree of more than about twenty functions, or more
-  than seven side by side under one parent, rarely fits.
-- **Use case view:** one view for each actor, or each kind of use case,
-  exposing a package of its own.
-- **Implementation view:** expose fewer packages, `expose Onboard;`, in a view
-  for each layer or stack, rather than the whole software at once.
-- **Physical view:** expose one subsystem's `part`, not the whole product.
-- **Process view:** one scenario per view; a scenario with more than about
-  eight lifelines is two scenarios.
-- **Deployment view:** one view for each host, or each kind of host.
+- **Logical:** a branch, `expose MakeBeverage::prepareWater;`.
+- **Physical:** a subsystem, `expose system::drone;`. `expose` takes a
+  qualified name, not a feature chain: `system.drone` does not parse.
+- **Implementation:** a layer, `expose Middleware;`, beside the view of all
+  of them, or a package inside one, `expose Applications::Ordering;`.
+
+```sysml
+package Applications {
+    package Ordering {
+        private import Platform::*;
+
+        part def OrderFunction :> Lambda;
+        part def OrderTable :> DynamoDB;
+    }
+}
+
+package Platform {
+    part def Lambda;
+    part def DynamoDB;
+}
+
+view 'Implementation view — Shop' : StandardViewDefinitions::GeneralView {
+    expose Applications;
+    expose Platform;
+}
+view 'Implementation view — Applications' : StandardViewDefinitions::GeneralView {
+    expose Applications;
+}
+view 'Implementation view — Ordering' : StandardViewDefinitions::GeneralView {
+    expose Applications::Ordering;
+}
+```
+
+The shop's view stacks the applications above the platform, the applications
+naming `Ordering` and linked to their view, which draws `Ordering` closed and
+linked to its own. The platform has no view below, so its band draws `Lambda`
+and `DynamoDB` in full. Use cases, scenarios and deployments have no levels:
+split them into views side by side, each exposing a package or scenario of
+its own.
 
 ## Use case view
 
@@ -206,19 +208,18 @@ package SystemUseCases {
 
 | You write | The view draws |
 |---|---|
-| `use case name : Def;` | a «use case» box, `name : Def`. A `use case def` is drawn itself, as a «use case def» box, only when no usage is typed by it. |
-| `subject name : System;` in a use case (def) | a «subject» box above each use case it is the subject of, joined to it by a line |
-| `actor name : Type;` | a stick figure, `name : Type`, beside each use case it takes part in: primary ones, on a `use case def`, to its left, and secondary ones, added on a single use case, to its right |
-| `include name;` | a solid «include» arrow down to that use case, below it. The target is a use case usage, never a definition. |
-| `include use case name : Def;` | the same arrow, to a «use case» box of its own. This declares a use case rather than naming one, so next to a `use case name;` it is a second one. |
+| `use case name : Def;` | a «use case» box, `name : Def`. A `use case def` is drawn itself only when no usage is typed by it. |
+| `subject name : System;` in a use case (def) | a «subject» box above each use case it is the subject of |
+| `actor name : Type;` | a stick figure beside each use case it takes part in: primary ones, on the `use case def`, to its left, secondary ones, added on one use case, to its right |
+| `include name;` | a solid «include» arrow down to that use case usage, never a definition |
+| `include use case name : Def;` | the same arrow, to a use case it declares, a second one beside any `use case name;` |
 
 The subject is a use case's first parameter, so a use case that declares an
-actor states its `subject` first, as `descale` does. Restated, it keeps its
-type: `descale`'s `machine` is the same `machine : CoffeeMachine`. Type the
-subject by a part def of its own, the system as a black box, as OMG's models
-do, and let the product's part def on the physical view specialize it,
-`part def CoffeeMachine :> SystemUseCases::CoffeeMachine`, so the product as
-built is the subject of every use case.
+actor restates its `subject` first, as `descale` does, and keeps its type.
+Type the subject by a part def of its own, the system as a black box, and let
+the product's part def specialize it, `part def CoffeeMachine :>
+SystemUseCases::CoffeeMachine`, so the product as built is the subject of
+every use case.
 
 ## Logical view
 
@@ -239,30 +240,17 @@ package Functions {
 | You write | The view draws |
 |---|---|
 | `action def Name { ... }` in a package | the root of a tree, an «action def» box |
-| `action name;` or `action name { ... }` nested in another | an «action» box under its parent, which owns it: a filled diamond at the parent's end |
+| `action name;` or `action name { ... }` nested in another | an «action» box under its parent, a filled diamond at the parent's end |
 | `action name : Def;` in a package | nothing. It is the usage a `perform` chain starts from. |
-| `expose Tree::branch;` in the view, naming a nested `action` | that branch alone, the function at its root: a tree too big for one page, split |
-| `#refinement dependency Tree to SystemUseCases::Name;` in a package | a dashed arrow from the tree's root up to the use case, when the view exposes both. `Name` may be a use case or its definition; the examples refine the use cases themselves, `makeEspresso`, and leave them off their logical views, which draw the trees alone; the use case view draws the use cases. |
-| `expose SystemUseCases::Name;` in the view | the use case, above the trees that refine it. One nothing refines stands alone. |
+| `expose Tree::branch;` in the view | that branch alone, a level below the tree's view, which draws it as its box alone |
+| `#refinement dependency Tree to SystemUseCases::Name;` in a package | a dashed arrow from the tree's root up to the use case, or its definition, when the view exposes both; from a closed branch, from its box |
+| `expose SystemUseCases::Name;` in the view | the use case, above the trees that refine it |
 
-**Refining a use case** (§7.3). A function tree says which use case it details
-with a dependency, tagged from the standard library's `ModelingMetadata`, whose
-source is "a more precise and/or accurate representation" than its target. It
-is optional, but its ends are checked: once it names a use case, that use case
-has to be loaded. A logical view that shows use cases is there to tie its trees
-to them, though, so ortho warns of a tree it draws that refines no use case,
-and renders anyway. For a view of a single branch, the tree the branch belongs
-to has to refine one, at its root or in one of its branches.
-
-The other way round, ortho checks the whole model, not one view. Once a model
-declares both a use case view and a logical view, ortho warns of each use case
-the use case view draws that no function refines, wherever the refinement is
-written and whether or not a logical view draws the use case. A refinement may
-start at a tree's root or at one of its branches, and one of a use case
-definition refines every use case of that kind. An `include` does not pass a
-refinement on: an included use case is a use case of its own and needs its own.
-A model with only one of the two views gets no warning, since the other half is
-missing, not wrong.
+**Refining a use case** (§7.3). A function tree, or a branch of one, says
+which use case it details with a dependency tagged `#refinement` from the
+standard library's `ModelingMetadata`. Its ends are checked. The examples
+refine the use cases themselves and leave them off their logical views, which
+draw the trees alone.
 
 ```sysml
 package SystemUseCases {
@@ -286,12 +274,19 @@ package Functions {
 }
 ```
 
+Once a model declares a use case view and a logical view, ortho warns of each
+use case the use case view draws that no function refines, wherever the
+refinement is written; one of a use case definition refines every use case of
+that kind, and an included use case needs its own. A logical view that shows
+use cases also gets a warning for each tree on it that refines none; for a
+view of one branch, its tree has to refine one.
+
 ## Implementation view
 
-The software, as packages of modules (§7.5, §7.11). Each layer or stack is a
-package of its own, and the view exposes them. A package around them all,
-called `Software`, would say nothing, since everything this view draws is
-software; it would only draw a frame around the rest.
+The software, as packages of modules (§7.5, §7.11). Each layer is a package
+of its own at the top of the model, importing from the layers below it, and
+the view exposes each. A package around them all, `Software`, would only draw
+a frame around the rest.
 
 ```sysml
 package Application {
@@ -331,26 +326,22 @@ package Functions {
 
 | You write | The view draws |
 |---|---|
-| `package Name { ... }` that the view exposes | a package box, or one nested inside its parent package |
+| `package Name { ... }` that the view exposes | a package box, with the packages nested in it inside; as a layer of a stack, a band |
 | `part def Name;` in a package | a module, a «part def» box, inside its package |
 | `part def Name :> Base;` | the same, headed `Name :> Base` |
-| `private import Pkg::*;` (or `Pkg::Element`, `Pkg::**`) | a dashed arrow to `Pkg`: «import»* (or «import», «import»**) |
-| `part sw { part x : Module; ... }`, in the deployment's package | nothing here. The deployment view allocates from it. |
+| `private import Pkg::*;` (or `Pkg::Element`, `Pkg::**`) | a dashed arrow to `Pkg`: «import»* (or «import», «import»**), drawn at the box of a closed package it is inside |
 | `perform Functions::use.branch.leaf;` in a module | a line in its *perform actions* compartment |
-| `port api : SomeApi;` in a module | a line in its *ports* compartment: an API it offers |
-| `port api : ~SomeApi;` in a module | the same, conjugated: an API it needs |
-| `port def SomeApi { ... }` | nothing. It types ports. |
-| a package holding no part, such as the function tree | nothing |
+| `port api : SomeApi;` in a module | a line in its *ports* compartment: an API it offers; `~SomeApi`, conjugated, one it needs |
+| another implementation view exposing a package this one draws | that package by its members' names in its band, or closed with its members listed (see [Levels and layers](VIEWS.md#levels-and-layers)), and a mark naming that view, linked to it |
+| `port def SomeApi { ... }`; a package-level `part sw { ... }`; a package holding no part, such as the function tree | nothing. They type ports, are allocated on the deployment view, or are not software. |
 
-**APIs** (§7.12). An API is a port, as on any part. The port definition's
-features say what crosses with `in`, `out` or `inout`, and the module that
-needs the API declares the port conjugated with `~`, which reverses every
-direction (§7.12.3). Where modules publish and subscribe, the port definition
-is the topic.
-
-What crosses can be an `item`, with a definition of its own, and the process
-view's messages can then carry the same item (`message brew of DoseSetting`).
-Keep the APIs in a package of their own, since they belong to no one layer.
+**APIs** (§7.12). An API is a port, as on any part. Its definition's features
+say what crosses, with `in`, `out` or `inout`, and the module that needs it
+declares the port conjugated with `~`, which reverses every direction
+(§7.12.3). Where modules publish and subscribe, the port definition is the
+topic. What crosses can be an `item` with a definition of its own, which the
+process view's messages then carry (`message brew of DoseSetting`). Keep the
+APIs in a package of their own, since they belong to no one layer.
 
 ```sysml
 package Apis {
@@ -383,26 +374,30 @@ package Application {
 
 **On its own.** `perform` is optional, so an implementation view can stand
 alone, as for a cloud solution built from a vendor's services. Declare the
-services in a package of their own: ortho knows the names in OMG's library, but
-no vendor's. To show which service talks to which, use them as parts in an
-`InterconnectionView`, as on the physical view.
+services in a package of their own, the platform its modules are built on:
+ortho knows the names in OMG's library, but no vendor's. What a module uses of
+a layer below without being built on it is a reference, `ref part mail :
+SES;`.
 
 ```sysml
-package Aws {
+package Platform {
     part def Lambda;
     part def DynamoDB;
+    part def SES;
 }
 
-package OrderSolution {
+package Ordering {
     private import StandardViewDefinitions::*;
-    private import Aws::*;
+    private import Platform::*;
 
-    part def OrderHandler :> Lambda;
+    part def OrderHandler :> Lambda {
+        ref part mail : SES;
+    }
     part def OrderTable :> DynamoDB;
 
     view 'Order solution' : GeneralView {
-        expose OrderSolution;
-        expose Aws;
+        expose Ordering;
+        expose Platform;
     }
 }
 ```
@@ -451,37 +446,28 @@ package Hardware {
 |---|---|
 | `part name : Def [n];` | a «part» box, `name : Def [n]`, with the parts of `Def` nested inside |
 | the `part` the view exposes | the top-level box |
-| `port name : PortDef;` | a port on the box's edge. `~PortDef` conjugates it: the receiving end of what the port def sends `out`. |
+| `port name : PortDef;` | a port on the box's edge; `~PortDef` is the receiving end of what the port def sends `out` |
 | `connect a.p to b.q;` | a line between the two ports (or parts) |
-| `interface : Def connect a.p to b.q;` (optionally named), or a `connection` of a `connection def` | the same line, labelled as declared: `: Def` |
-| `flow of Item from a.p.item to b.q.item;` between connected ports | a filled arrowhead on their line, pointing the way it flows, labelled `Item`, or with the flow's name when it has no `of` |
-| the same `flow` between ports no `connect` joins | a line of its own ending in a filled arrowhead, labelled `name of Item` |
-| `interface def` with its `end`s, `port def` | nothing. They type interfaces and ports. |
-| `attribute name : Type = value;` | nothing |
+| `interface : Def connect a.p to b.q;`, or a `connection` of a `connection def` | the same line, labelled `: Def` |
+| `flow of Item from a.p.item to b.q.item;` between connected ports | a filled arrowhead on their line, pointing the way it flows, labelled `Item`, or the flow's name when it has no `of` |
+| the same `flow` between ports no `connect` joins | a line of its own with a filled arrowhead, labelled `name of Item` |
 | `perform Functions::use.branch.leaf;` in a part or its definition | a line in its *perform actions* compartment |
+| another physical view exposing a part this one draws nested, `expose system::drone;` | that part closed: its parts in a *parts* compartment, a line from outside to a port inside it ending on its border at `radio.rf`, and a mark naming that view, linked to it |
+| `interface def`, `port def`, `attribute name : Type = value;` | nothing |
 
 What a part inherits through `:>`, or performs through its definition, is
-drawn as if declared.
-
-A port definition says which way its item goes, `out item water : Water`, and
-the port that receives it is conjugated, `~WaterPort`, as an API is on the
-implementation view. A port with nothing flowing through it, such as a mount,
-may stay empty, `port def MountPort;`.
-
-A flow's ends name what flows out of one port and into the other,
-`tank.waterOut.water`, as §7.16.2 writes them; naming the ports alone,
-`tank.waterOut`, is read the same. A flow is checked as a connection is: a
-misspelt end gets *Did you mean*, and `of` must name a definition. Draw a flow
-where what passes, and which way, matters to the reader, such as water, steam
-and power; data that goes both ways over one cable needs none. The product's part def specializes the
-use cases' subject, `part def Machine :> SystemUseCases::Machine`, so the
-product as built is what the use cases are about.
+drawn as if declared. A port with nothing flowing through it, such as a
+mount, may stay empty, `port def MountPort;`. A flow's ends name what flows
+out of one port and into the other, `tank.waterOut.water` (§7.16.2), though
+the ports alone, `tank.waterOut`, read the same; its ends and `of` are checked
+as a connection's are. The product's part def specializes the use cases'
+subject, `part def Machine :> SystemUseCases::Machine`.
 
 ## Deployment view
 
 Which computer runs which software (§7.15). The file declares the deployable
-software, `part sw`, one usage of each module, and maps those onto hardware
-usages.
+software, `part sw`, one usage of each module, and allocates those to
+hardware usages.
 
 ```sysml
 package Application {
@@ -515,25 +501,17 @@ package Deployment {
 
 | You write | The view draws |
 |---|---|
-| `allocate sw.part to host;` | a «part» box for the host, listing `allocated sw::part` in its *relationships* compartment, which takes a qualified name (§8.2.3.5) |
+| `allocate sw.part to host;` | a «part» box for the host, listing `allocated sw::part` in its *relationships* compartment (§8.2.3.5), on every host it is allocated to |
 | `allocation name allocate ... to ...;` | the same; the name is not drawn |
 
-Software allocated to two hosts is listed on both. Name each software usage
-after its module, `part recipeEngine : RecipeEngine`: this view lists it by name
-alone, and the implementation view draws the module. Two usages of one module
-need names of their own.
-
-The view draws nothing of its own: it maps what the other views draw onto each
-other. Once a model declares an implementation view, ortho warns of software
-that is not a usage of a module that view draws; once it declares a physical
-view, of a host that is not a part that view draws. A port stands for the part
-it is on.
-
-Every program runs somewhere. Once a model declares a deployment view and an
-implementation view, ortho warns of a usage of a module in the tree of
-deployable parts, `part sw { part recipeEngine : RecipeEngine; }`, that no
-deployment view allocates to a host. A module used inside another module runs
-where that one does, and needs no allocation of its own.
+Name each software usage after its module, `part recipeEngine :
+RecipeEngine`, since this view lists it by name alone; two usages of one module
+need names of their own. Once a model declares an implementation view, ortho
+warns of software that is not a usage of a module that view draws, and once
+it declares a physical view, of a host that is not a part that view draws; a
+port stands for its part. With a deployment view too, it warns of each usage
+in `part sw` that nothing allocates. A module used inside another runs where
+that one does.
 
 ## Process view
 
@@ -562,19 +540,18 @@ package Scenario {
 
 | You write | The view draws |
 |---|---|
-| `part name : Def;` in the scenario's `occurrence def`: a module, or a person typed by the use cases' actor, `part user : User;`. An untyped `part user;` works too. | a lifeline headed by a «part» box, once a message names it, in order of first appearance |
-| `message name from a to b;` | an arrow from `a` to `b`, labelled `name`, in document order. The ends are parts, or `event occurrence`s on them. |
-| `message name of Payload from a to b;` | the same arrow, labelled `name of Payload` |
-| `item def Payload;` | nothing. It types a payload, best the item an API carries. |
-| `then` before a message | nothing. Document order already gives the order. |
+| `part name : Def;` in the `occurrence def`: a module, or a person typed by an actor's definition, or untyped, `part user;` | a lifeline headed by a «part» box, once a message names it, in order of first appearance |
+| `message name from a to b;` | an arrow from `a` to `b`, labelled `name`, in document order; the ends are parts, or `event occurrence`s on them |
+| `message name of Payload from a to b;` | the same, labelled `name of Payload`, best the item an API between them carries |
+| `item def Payload;`, `then` | nothing |
 
 ## Realization
 
 A component names the functions it realizes, in its own body, with `perform`
-(§7.17.6): the function is "defined in a different context than that of the
-performer". ortho uses `perform`, not `allocate`, because the logical view
-holds functions rather than components; `allocate` joins components, on the
-deployment view.
+(§7.17.6), many to many. ortho uses `perform`, not `allocate`, because the
+logical view holds functions rather than components; `allocate` joins
+components, on the deployment view. A `perform` may name a use case too; one
+that names structure, such as a part or a port, is an error.
 
 ```sysml
 package Functions {
@@ -593,47 +570,19 @@ package Hardware {
 }
 ```
 
-It is many to many: a program and a device may realize one function together,
-and a part may realize several.
-
 Once a model declares a logical view and an implementation or physical view,
-every function has to have a solution. ortho warns of each function at the
-bottom of a tree a logical view draws that no module of the implementation
-view, and no part of the physical view, performs, either itself or through a
-function above it, and renders anyway. A `perform` in a part that no view
-draws does not count. Performing a typed action, `perform beverage;`, performs
-its definition's whole tree. In a model with a use case view, only a tree that
-refines a use case, at its root or in a branch, needs a solution, so a catalogue of functions can sit beside
-the product's until a use case asks for one. A model with no implementation or
-physical view gets no warning, since `perform` is optional.
-
-A `perform` may also name a use case, listed the same way. One that names
-structure, such as a part or a port, is an error.
-
-```sysml
-package Operations {
-    part def Pilot;
-
-    use case def Fly {
-        subject Aircraft;
-        actor pilot : Pilot;
-    }
-
-    use case fly : Fly;
-
-    part def Crew {
-        perform fly;
-    }
-}
-```
+ortho warns of each function at the bottom of a tree a logical view draws that
+no module or part those views draw performs, itself or through a function
+above it. Performing a typed action, `perform beverage;`, performs its whole
+tree. In a model with a use case view, only a tree that refines a use case
+needs a solution.
 
 ## Requirements
 
 What the system shall do, each requirement stated once, with an ID (§7.21). A
-`GridView` that exposes them (§9.2.20) is not drawn: ortho writes it as a
-specification in Markdown, named after the view as a diagram is, with `.md`:
-a heading and a box for each requirement, then a table of what satisfies each,
-and what verifies each once the model has a verification case.
+`GridView` that exposes them (§9.2.20) is written as a specification in
+Markdown, named after the view as a diagram is, with `.md`. How to word one
+is in [VIEWS.md](VIEWS.md#requirements).
 
 ```sysml
 package SystemRequirements {
@@ -699,65 +648,53 @@ package SystemVerification {
 
 | You write | The table shows |
 |---|---|
-| `view 'Name' : GridView { doc /* ... */ expose Pkg; }` | a document headed `Name`, its introduction the `doc`, listing the requirements in `Pkg` in the order declared. The view may expose a requirement itself instead. |
-| `requirement <'REQ-1'> 'Name' { ... }` | a heading, *Name*, over a box with the ID, `REQ-1`, the statement, the rationale and the status |
-| `doc /* ... */` in the requirement | its statement, which SysML v2 calls its `text`. A second `doc`, or an empty line in one, starts a paragraph. |
-| `@Rationale { text = "..."; }` in the requirement, from the standard library's `ModelingMetadata` | its rationale, in a column of its own where there is one |
-| `@StatusInfo { status = StatusKind::tbr; }` in the requirement, from `ModelingMetadata` | its status in the box's last column, always there: TBD, TBR or TBC in capitals, Open, Done or Closed as words, and — where none is set. A requirement still TBD, TBR or TBC is listed at the top of the table. |
-| a `requirement` nested in another | a subrequirement, under a heading one level deeper |
-| `satisfy name;` in a part def, or `satisfy name by part;` | the part def, or the `part`, under *Satisfied by*, linked to the line that declares it |
-| `verify name;` in the `objective` of a `verification def`, from the standard library's `VerificationCases` | the verification case under *Verified by*, linked to its line, a column the table has once the model has a verification case |
-| `@VerificationMethod { kind = VerificationMethodKind::test; }` in the verification case | its method, in brackets after it: Inspection, Analysis, Demonstration or Test. `kind = (VerificationMethodKind::analyze, VerificationMethodKind::test)` gives two. |
-| a `package` nested in the one the view exposes | a section of its own, headed with the package's name and introduced by its `doc`, once the table has requirements in more than one package. The exposed package's own requirements are a section too, and each requirement's heading goes one level deeper. |
-| `#derivation connection { end #original ::> a; end #derive ::> b; }`, from the standard library's `RequirementDerivation` | `a` under *Derived from* for `b`, linked, a column the table has once the model has a derivation. An original the table does not list is named by its ID, unlinked. |
-| `requirement def Name { ... }`, a requirement's `subject`, attributes and constraints | nothing. They load. |
+| `view 'Name' : GridView { doc /* ... */ expose Pkg; }` | a document headed `Name`, introduced by the `doc`, listing the requirements in `Pkg`, or one exposed itself, in the order declared |
+| `requirement <'REQ-1'> 'Name' { ... }` | a heading, *Name*, over a box with the ID, the statement, the rationale and the status |
+| `doc /* ... */` in the requirement | its statement, its `text`; a second `doc`, or an empty line in one, starts a paragraph |
+| `@Rationale { text = "..."; }`, from `ModelingMetadata` | its rationale |
+| `@StatusInfo { status = StatusKind::tbr; }`, from `ModelingMetadata` | its status, TBD, TBR or TBC in capitals, Open, Done or Closed as words, a dash where none is set; an open one is listed at the top |
+| a `requirement` nested in another | a subrequirement, a heading level deeper |
+| `satisfy name;` in a part def, or `satisfy name by part;` | the part def, or the `part`, under *Satisfied by*, linked to its line |
+| `verify name;` in the `objective` of a `verification def`, from `VerificationCases` | the case under *Verified by*, linked, once the model has a verification case |
+| `@VerificationMethod { kind = VerificationMethodKind::test; }` in the case | its method after it: Inspection, Analysis, Demonstration or Test; a list of kinds gives several |
+| a `package` nested in the one exposed | a section of its own, headed by its name and introduced by its `doc`, once the requirements are in more than one package |
+| `#derivation connection { end #original ::> a; end #derive ::> b; }`, from `RequirementDerivation` | `a` under *Derived from* for `b`, linked, or by its ID where the table does not list it |
+| `requirement def`, a requirement's `subject`, attributes and constraints | nothing |
 
-**IDs and names.** A requirement's ID is its short name, which SysML v2 calls
-its `reqId`, and says where the requirement sits, as in OMG's own examples:
-`<'REQ-1.2'>` is the second requirement in `REQ-1`. Its name is its title, in
-plain words and single quotes, `'Heat-up time'`, and a `satisfy` names it so:
-`satisfy 'Espresso time'.'Heat-up time';`. Add a requirement at the end of its
-level, and never give its ID to another: a document that cites `REQ-1.2` has
-to find the same requirement next year. ortho warns of a requirement a table
-lists that has no ID, or the ID of another, and renders anyway. How to word a
-requirement, after the patterns of EARS, is in [VIEWS.md](VIEWS.md#requirements).
+**IDs.** A requirement's ID is its short name, its `reqId`, and its name its
+title in single quotes, which a `satisfy` names: `satisfy 'Espresso
+time'.'Heat-up time';`. Add a requirement at the end of its level, and never
+give its ID to another: a document that cites `REQ-1.2` has to find the same
+requirement next year. ortho warns of a requirement a table lists with no ID,
+or with another's.
 
-**Satisfying a requirement.** A part or module says which requirements it
-meets with `satisfy`, in its own body, beside the functions it `perform`s.
-`satisfy x;` there means its owner satisfies `x`; `satisfy x by y;` names the
-one that does. Satisfying a requirement satisfies those nested in it, which the
-table shows as satisfied *through* it. A `satisfy` of anything but a
+**Satisfying.** A part or module names the requirements it meets with
+`satisfy`, beside the functions it `perform`s. Satisfying a requirement
+satisfies those nested in it, *through* it. Once a model declares a
+`GridView` and an implementation or physical view, ortho warns of each
+requirement listed that nothing satisfies. A `satisfy` of anything but a
 requirement is an error.
 
-Once a model declares a `GridView` of requirements and an implementation or
-physical view, ortho warns of each requirement a table lists that nothing
-satisfies, itself or through a requirement it is in, and renders anyway. A
-model with no implementation or physical view gets no warning, since nothing
-could satisfy it yet.
+**Status.** `@StatusInfo` marks a figure still assumed or waiting on someone:
+`tbd`, `tbr` or `tbc`, or `open`, `done` and `closed`. A requirement without
+one has no status recorded, which is not the same as open.
 
-**Status.** A figure that is still assumed, or waits on someone, gets a status
-from the standard library's `StatusInfo`: `tbd`, to be determined, `tbr`, to be
-resolved, or `tbc`, to be confirmed; `open`, `done` and `closed` are the
-others. A requirement without one has no status recorded, which is not the
-same as open.
+**Verifying.** A `verification def` names what it checks as its `subject`,
+each requirement it verifies with `verify` in its `objective`, and how with
+`@VerificationMethod`; keep the cases in a package and file of their own,
+`verification.sysml`. Verifying a requirement does not verify those nested in
+it, each needing its own `verify`. Once a model has a verification case, ortho
+warns of each requirement listed that none verifies. A `verify` of anything
+but a requirement is an error.
 
-**Verifying a requirement.** A verification case, `verification def`, says how
-requirements are shown to be met: its `subject` is what is checked, its
-`objective` names each requirement it verifies with `verify`, and its
-`@VerificationMethod` says how. One case may verify several requirements.
-Keep the cases in a package and file of their own, `verification.sysml`, as
-OMG's examples do. Unlike satisfying, verifying a requirement does not verify
-those nested in it: each states a figure of its own to show, so each needs its
-own `verify`. A `verify` of anything but a requirement is an error, and one
-that names nothing gets *did you mean*. Once a model has a verification case,
-ortho warns of each requirement a table lists that none verifies; a model
-without one gets no warning, since its verification is not planned yet.
-
-**Deriving a requirement.** A requirement derived from another, a part's
-budget from the system's, is written as the standard library's
-`RequirementDerivation` has it: a `#derivation connection` whose end tagged
-`#original` names the requirement it is derived from, and whose ends tagged
-`#derive` name those derived from it.
+**Deriving.** A requirement derived from another, a part's budget from the
+system's, is a `#derivation connection` whose end tagged `#original` names
+the requirement it is derived from and whose ends tagged `#derive` name those
+derived from it, as the library's `DerivationConnections` defines: one
+original, one or more derived, the original not among them. Keep the derived
+requirements in a package of their own nested in the one the table exposes,
+`package 'Part requirements' { ... }`. A derived requirement is satisfied and
+verified as any other, and nesting is not deriving.
 
 ```sysml
 package Derivations {
@@ -773,47 +710,25 @@ package Derivations {
 }
 ```
 
-As the library's `DerivationConnections` defines a derivation, each end names
-a requirement, there is one original and one or more derived, and the original
-is not derived in its own derivation. Anything else is an error, and an end
-that names nothing gets *did you mean*. A derivation typed by a
-`#derivation connection def` of the model has that def's ends, which carry the
-tags, so only what its own ends name is checked.
-
-A derived requirement sits a level below its original, so keep it in a
-package of its own nested in the one the table exposes, `package 'Part
-requirements' { ... }`: the table gives that package a section, and says
-under *Derived from* which requirement each was derived from. A derived
-requirement is satisfied and verified as any other; satisfying its original
-does not satisfy it, nor the other way round. Nesting is not deriving: a
-requirement nested in another is part of it, on its level.
-
 ## Parsed, not drawn
 
-Every other definition and usage, from items to states, calculations and
-metadata, parses, but no view draws it, and what it names is kept as written
-rather than checked.
-
-**Values and expressions** (KerML §8.2.5.8): a value, `capacity : Real = 1.9`,
-a quantity with its unit, `mass = 1500 [kg]`, a calculation, or a
-constraint's condition. No view evaluates them.
+Every other definition and usage, from states to calculations and metadata,
+parses, but no view draws it, and what it names is kept as written rather
+than checked. So are values and expressions (KerML §8.2.5.8), `mass = 1500
+[kg]`, which no view evaluates.
 
 ## The standard library
 
-ortho does not load the standard library, so importing one of its packages,
-such as `ScalarValues`, imports nothing. It knows the library's names, though: a
-view may name a library element, such as a part typed
-`SpatialItems::SpatialItem`, and shows it as written. A name the library does
-not have is an error, as anywhere else.
+ortho does not load the standard library, so importing one of its packages
+imports nothing. It knows the library's names, though, so a model may name a
+library element, such as a part typed `SpatialItems::SpatialItem`; a name the
+library does not have is an error.
 
 ## How this is checked
 
 Tests keep this page honest: every `sysml` block above parses on its own, with
-no errors or warnings. Another loads all 252 of OMG's own example, training and
-validation models.
-
-The example models and the blocks on this page passed the OMG pilot
-implementation, release 0.63.1, on 2026-10-31, with no errors or warnings.
-The examples have been reworked or added since, and that check has not yet
-been repeated on them. It is a one-off check, not part of CI;
-[DEVELOPMENT.md](DEVELOPMENT.md) describes how to repeat it.
+no errors or warnings, and another test loads all 252 of OMG's example,
+training and validation models. The example models and this page's blocks
+passed the OMG pilot implementation, release 0.63.1, on 2026-10-31, with no
+errors or warnings; the examples have changed since, and that one-off check
+has not been repeated. [DEVELOPMENT.md](DEVELOPMENT.md) says how to repeat it.

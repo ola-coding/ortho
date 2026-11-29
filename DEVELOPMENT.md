@@ -14,75 +14,56 @@ How ortho works inside, and why. For using it, see [README.md](README.md).
   → .svg file
 ```
 
-ortho is one Rust binary with no runtime. Users reach it only through the
-commands in `src/main.rs`: `ortho render` renders every view the model
-declares, `ortho lsp` gives an editor the same checks and diagrams
-(`src/lsp/`), and `ortho init` writes what a project starts with
+ortho is one Rust binary with no runtime, reached only through the commands in
+`src/main.rs`: `ortho render`, `ortho lsp` (`src/lsp/`) and `ortho init`
 (`src/init/`). The library in `src/lib.rs` serves the tests and `xtask/`; it
-is not a public API. `src/model/views.rs` says which of the six diagrams a
-view is and names its file, and `src/pipeline.rs` runs that diagram's
-extractor, layout and renderer on what the view exposes. A `GridView` of
-requirements is no diagram: it is written as Markdown, with no layout
-(`src/diagrams/requirements.rs`, `src/render/requirements.rs`).
+is not a public API. `src/model/views.rs` says which diagram a view is and
+names its file, and `src/pipeline.rs` runs that diagram's extractor, layout
+and renderer on what the view exposes. A `GridView` of requirements is
+written as Markdown, with no layout (`src/diagrams/requirements.rs`,
+`src/render/requirements.rs`).
 
-- **The parser is ortho's own:** a lexer, a recursive-descent parser with one
-  method per rule, then name resolution and checks. It is written from the OMG
-  specification, not copied from the EPL-licensed pilot implementation.
-  Existing parsers fell short: `sysml-v2-lsp` offers no parser API, and
-  OpenSysML's does not expose what the views draw.
+- **The parser is ortho's own,** written from the OMG specification, not
+  copied from the EPL-licensed pilot implementation: `sysml-v2-lsp` offers no
+  parser API, and OpenSysML's does not expose what the views draw.
 - **ELK** lays out the implementation, physical and deployment views, whose
-  nested boxes and ports need it. It is
-  [elk-rs](https://github.com/openedges/elk-rs), ELK ported to Rust and
-  compiled in: no Java, no service. The other three views have a fixed shape,
-  so ortho lays them out itself.
+  nested boxes and ports need it: [elk-rs](https://github.com/openedges/elk-rs),
+  ELK ported to Rust and compiled in, with no Java and no service. The other
+  three views have a fixed shape, so ortho lays them out itself.
 - **No renderer dependency.** SVG is written as text, so the output is
   deterministic and diffable.
 
 ## Parsing
 
-**Name resolution** (`src/parser/scope.rs`) follows SysML v2. A name is
-looked up where it is written: among the namespace's members and aliases,
-what a definition inherits through `:>`, what a usage's type gives it, and
-what the namespace imports; then in each namespace around it; last among the
-top-level elements. Each `::` segment is a member, or a public import, of the
-one before. A feature chain continues with dots, each segment a feature of
-the one before: its own, its type's, or one it subsets, references or
-redefines. An unnamed element answers to the name it takes on, `part :>>
-engine` to `engine` and `perform a.b` to `b` (`effective_name`); any element
-answers to its short name, and a quoted name loses its quotes as it is
-parsed. Imports, dependency ends and flow ends are references the views
-follow, so a typo in one fails, with *did you mean* for a segment of a chain
-(`chain_hint`). An import of what ortho does not have, such as the standard
-library, imports nothing.
+**Name resolution** (`src/parser/scope.rs`) follows SysML v2. A name is looked
+up where it is written: among the namespace's members and aliases, what a
+definition inherits through `:>`, what a usage's type gives it, and what the
+namespace imports; then in each namespace around it; last among the top-level
+elements. Each `::` segment is a member, or a public import, of the one
+before; each `.` segment a feature of the one before: its own, its type's, or
+one it subsets, references or redefines. An unnamed element answers to the
+name it takes on, `part :>> engine` to `engine` and `perform a.b` to `b`
+(`effective_name`), and any element to its short name. Imports, dependency
+ends and flow ends are references the views follow, so a typo fails, with
+*did you mean* for a segment of a chain (`chain_hint`).
 
 **Grammar** (`src/parser/grammar.rs`, tokens in `lexer.rs`). What the views
 draw has rules of its own, close to the spec's; every other definition and
 usage shares one of three, which keep what they name as written. All sit in
-one rule, `element`: its prefix is read once and the keyword after it picks
-the rule, which stays cheap on a broken file. A file stops at its first
-syntax error, which says where it is and what was expected.
+one rule, `element`, whose prefix is read once before the keyword picks the
+rule. A file stops at its first syntax error.
 
-**Conformance** (`src/parser/validator.rs`). After linking, the validator
-checks what the grammar cannot, all listed in [LANGUAGE.md](LANGUAGE.md): no
-reserved word as a name, chains that start at a usage, a `perform` of
-behaviour rather than structure, a `satisfy` of a requirement, a part or
-actor typed by a part definition, and a use case's subject before its actors.
+**Conformance** (`src/parser/validator.rs`) checks what the grammar cannot,
+all listed in [LANGUAGE.md](LANGUAGE.md).
 
 **Errors and warnings.** The standard says when a model is well-formed, not
-when it is complete: `perform`, `allocate` and `#refinement` are optional,
-and a view is a filter on the one model (§9.2.20). ortho keeps three cases
-apart:
-
-- **An error** is what the standard forbids, or a name that resolves to
-  nothing. The model does not load, and nothing is drawn.
-- **A warning** is a rule of ortho's method: two views that both exist and
-  disagree. The model renders anyway, so work can go in any order, and an
-  agent knows what to fix. Without them, an agent told to fix an error could
-  delete the line it points at, and the diagrams would look complete.
-- **A missing view** is neither. Every view is optional; a check between two
-  views applies once the model declares both.
-
-The warnings are found once for the whole model (`Gaps`):
+when it is complete: `perform`, `allocate` and `#refinement` are optional, and
+a view is a filter on the one model (§9.2.20). So an **error** is what the
+standard forbids, or a name that resolves to nothing, and nothing is drawn; a
+**warning** is a rule of ortho's method, two views that both exist and
+disagree, and the model renders anyway, so work can go in any order and an
+agent told to fix something does not delete the line instead; and a **missing
+view** is neither. The warnings are found once for the whole model (`Gaps`):
 
 | When the model declares… | ortho warns of… |
 |---|---|
@@ -90,84 +71,119 @@ The warnings are found once for the whole model (`Gaps`):
 | use cases and trees on one logical view | a tree there that refines none (`unrefined_trees`) |
 | a logical view, and an implementation or physical view | a function in scope that no module or part those views draw performs (`unperformed_functions`) |
 | a deployment view | an `allocate` end that neither view draws (`foreign_allocation_ends`), and software no host runs (`unhosted_software`) |
-| a GridView of requirements, and an implementation or physical view | a requirement it lists that nothing satisfies, itself or through a requirement it is in (`unsatisfied_requirements`) |
+| a GridView of requirements, and an implementation or physical view | a requirement it lists that nothing satisfies (`unsatisfied_requirements`) |
 | a GridView of requirements | a requirement it lists without an ID, or with another's (`unidentified_requirements`) |
-| any package | a top-level package named after a standard library package, which other tools may resolve to the library's |
+| a verification case | a requirement listed that none verifies (`unverified_requirements`) |
+| any package | a top-level package named after a standard library package |
 
-A function is in scope when a logical view draws it and, in a model with use
-cases, its tree refines one. A view ortho cannot draw is skipped with the
-reason (`why_undrawable`). Variability, `variation` and `variant` (§7.6),
-SysML v2's way to say which functions one product of a range addresses, is
-parsed but not yet read.
+A view ortho cannot draw is skipped with the reason (`why_undrawable`).
+Variability, `variation` and `variant` (§7.6), is parsed but not yet read.
 
 ## Layout and rendering
 
 - **Text is measured without a browser.** `src/render/text_metrics.rs` embeds
   the widths of Arial and DejaVu Sans, which the SVG's font list draws with on
   Windows, Linux and Typst, and `measure_text()` takes the wider for each
-  character, so text fits whichever is drawn. Boxes are sized with it, never
-  with character counts.
-- **ELK's quirks** (`src/layout/elk.rs`): edges come relative to the node
-  that contains them, so `org.eclipse.elk.json.edgeCoords: ROOT` is set, or
-  the lines on the implementation and physical views move. Layering
-  downwards, ELK reads a container's minimum size and content alignment with
-  their axes swapped, so they are given swapped. elk-rs names the layered
-  options `org.eclipse.elk.alg.layered.…`, not ELK's
-  `org.eclipse.elk.layered.…`.
-- **Declared order is kept:** `considerModelOrder` is set on the root and on
-  every container, so siblings stand in the order declared wherever no
-  crossing forbids it.
-- **Boxes ELK would set in one row are gridded by ortho.** ELK's `layered`
-  sets boxes with no line between them side by side: twelve packages stood
-  4522 px across. A package that no line reaches into is a grid in declared
-  order (`grid_of`), one box to ELK. More than three siblings joined the same
-  way to the same box are one block too (`bundle_node`), gridded about half
-  again as wide as the page, with a port for each line.
-- **Deployment is packed, not layered** (`rectpacking`, one level at a time):
-  with no lines, `layered` put every box in one row.
-- **The physical view draws instances, not types.** It walks down from the
-  exposed part, inherited parts and connections included, so a type fitted
-  twice is two boxes, each wired on its own.
+  character. Boxes are sized with it, never with character counts.
+- **ELK's quirks** (`src/layout/elk.rs`): edges come relative to their
+  container, so `edgeCoords: ROOT` is set; laying out downwards, ELK reads a
+  container's minimum size and content alignment with their axes swapped, so
+  they are given swapped; elk-rs names the layered options
+  `org.eclipse.elk.alg.layered.…`. `considerModelOrder` keeps siblings in the
+  order declared wherever no crossing forbids it.
+- **Boxes ELK would set in one row are gridded by ortho.** A package no line
+  reaches into is a grid in declared order (`grid_of`), one box to ELK; more
+  than three siblings joined the same way to one box are one block too
+  (`bundle_node`). Twelve packages had stood 4522 px across.
+- **The physical view is laid out both ways,** down and right, and keeps
+  whichever prints larger on landscape A4, a tie going to the one nearer the
+  page's shape (`LayoutOptions::landscape`), so a chain of parts is a row. It
+  draws instances, not types: it walks down from the exposed part, so a type
+  fitted twice is two boxes.
+- **A stack of layers** (`NodeShape::Band`, `src/layout/stack.rs`): where the
+  implementation view's top packages stack by their imports (`stacked`, a
+  cycle broken in declared order), each is a band of its members in a row,
+  all equally wide (`stand_bands_equally_wide`). ELK lays them out with
+  short gaps, since it gives each «import» label a layer of its own
+  (`LayoutOptions::labelled_lines`, 12 px between layers, 20 px from a line
+  that turns), and then `line_up_stack` sets the bands in one column, an
+  import to the next layer straight down, one past a layer in a lane on the
+  right, one back up on the left: ELK moved a passed layer aside for the line.
+- **Deployment is packed, not layered** (`rectpacking`, one level at a time).
 - **The logical view is laid out by ortho** (`src/layout/tree.rs`): a family
-  of leaves listed down a spine, any other family in a row off a bus, the
-  parent over its middle child. ELK put 27 functions in one row, 3322 px
-  across. Use cases the view exposes stand in a row above the functions that
-  depend on them.
+  of leaves listed down a spine, any other family in a row off a bus, a
+  family holding a closed branch in a row (`layout_closed_tree`). ELK had put
+  27 functions in one row.
 - **The use case view is laid out by ortho** (`src/layout/use_case.rs`), as
-  SysML v2 draws a use case (Part 1, Table 23, §8.2.3.25): its «subject»
-  above, primary actors to the left, secondary ones to the right, and
-  included use cases below, joined by «include» arrows. The subject and
-  actors are the use case's parameters, so each use case draws its own and no
-  lines cross; the groups fill rows as wide as landscape A4.
-- **Realization, APIs and allocation are compartments.** A line from a
-  function to its realizer would need both on one diagram, so a part lists
-  its *perform actions*; a module's API is a *ports* compartment, while a
-  square on the border is a port a wire lands on; a host lists what is
-  allocated to it under *relationships*. `padding_of` makes room for them
-  above nested parts.
-- **Labels** for ports, wires and «import» are ELK labels, so ELK keeps room
-  for them; port labels are painted after every line. Keywords get
-  guillemets, names do not.
-- **Flow names are placed after the layout** (`src/layout/flow_labels.rs`). A
-  flow on a connection is an arrowhead on its line, with what flows beside it
-  (§8.2.3.16). As ELK labels, the names took a layer each and pushed the
-  survey drone off its page. Placed after, in free space clear of every box,
-  port, name and line, they leave the layout as it is; an arrowhead may sit
-  on a trunk lines share, never where another line crosses. Only when a name
-  finds no place is the diagram laid out again with ELK keeping room for
-  every name.
-- **Sequence diagrams bypass ELK** (`src/render/sequence.rs`): the gaps
-  between lifelines widen only where a label needs it, and there are no
+  SysML v2 draws a use case (Part 1, Table 23), the groups filling rows as
+  wide as landscape A4.
+- **Realization, APIs and allocation are compartments,** since a line from a
+  function to its realizer would need both on one diagram; `padding_of` makes
+  room for them above nested parts. A square on a border is a port a wire
+  lands on.
+- **Labels** for ports, wires and «import» are ELK labels. **Flow names** are
+  placed after the layout, in free space clear of every box, port, name and
+  line (`src/layout/flow_labels.rs`); only when one finds no place is the
+  diagram laid out again with ELK keeping room for every name.
+- **Sequence diagrams bypass ELK** (`src/render/sequence.rs`), with no
   activation bars, since SysML v2 draws none.
-- **The notation** is in [VIEWS.md](VIEWS.md). A box's corners and keyword
-  come from what it draws (`box_of`). Each box carries the file and line that
-  declare it, as `data-file` and `data-line`, so a viewer can open the line
-  when the box is clicked.
+- **Each box carries the file and line** that declare it, `data-file` and
+  `data-line`, so a viewer can open the line when the box is clicked.
 - **Drawn for landscape A4** (`src/render/page.rs`): `ortho render` warns of a
   view whose 12 px names would print below 6 pt on A4 inside 10 mm margins,
-  which allows about 1570 × 1077 px.
-- **Themes are colour only** (`src/render/theme.rs`): every coordinate is
-  fixed first, and a test asserts both themes place everything alike.
+  about 1570 × 1077 px.
+- **Themes are colour only** (`src/render/theme.rs`): a test asserts both
+  themes place everything alike.
+
+## Levels
+
+A box with a view of its own one level down (`Levels`, `src/model/views.rs`)
+is drawn closed and carries a mark, an `<a href>` to that view's file. Which
+view opens a box: another of the same kind that exposes the box's element and
+stands a level below. A box drawn inside another, or below it in a tree,
+opens any view that exposes it; one at the top of its diagram, a view that
+exposes only some of the boxes there; of two, the one declared first. A box
+is closed wherever it opens a level (`Levels::closed`), and what a closed box
+shows opens nothing, one level at a time. `expose X::**;` draws every level.
+On the physical view a closed part lists its parts, an end inside it that a
+line from outside reaches moved to its border as `radio.rf`
+(`extract_folded_physical_graph`); on the logical view a closed branch is its
+box alone (`extract_folded_logical_graph`); on the implementation view a
+closed package is a band or lists its members
+(`extract_folded_implementation_graph`). The view's name stands beside the
+mark, without the lead-in both names share (`name_seen_from`), its box widened
+for it (`mark_width`) and made `MARK_ROOM` taller where it holds nothing else.
+Each SVG names its kind on its root, `data-kind="physical"`, and the previews
+give each kind one tab (`levels.js`), the top first and the level below in
+its place on a double-click, with a path back up.
+
+**Why so.** SysML v2 defines no navigation and no drill-down mark (§7.26.4),
+but a diagram and each compartment of a box are views that nest (§7.26.5,
+§8.2.3.1), a part may list its parts as text, and `expose X::**;` exposes
+every level (§7.26.2): the model's own views say where the levels are, and
+nothing is invented, merged or dropped. Cameo, Enterprise Architect, Capella
+and Structurizr open another diagram on a double-click and mark the box with
+an icon; SysON and Tom Sawyer expand boxes in place, which would make a saved
+SVG depend on what someone clicked. Decided with Ola on 2026-11-28 and 29,
+trying each step in the VS Code preview:
+
+- **The mark** is two small rounded boxes joined by a line, as UML marks a
+  composite state drawn elsewhere (UML 2.5, Fig. 14.8) and EA a composite
+  element. A double-click goes down a level and a single click still opens
+  the line; in the previews the mark is a sign, in an SVG on its own a link.
+- **Levels stay within one kind of view,** each about one concern. The
+  deployment view draws the drone too, but opens no physical view.
+- **A connection into a closed part** ends at the path, `radio.rf`, since the
+  name alone repeats where two parts inside have ports of one name. **A closed
+  box names its view,** for a reader on paper.
+- **A closed branch is its box alone:** listing its functions was tried and
+  spared little, and Cameo, Capella and FFBDs do not list them either.
+- **A stack of layers is wide bands,** not a column of listed packages, which
+  came out 266 × 839 px for the drone; packages side by side would set bands
+  in one long row, so only a real stack is drawn so. A layer with no view of
+  its own is a band too, its members in full.
+- **The deployment view has no levels:** it exposes allocations, not the
+  devices it draws, so nothing says that one view is below another.
 
 ## One model file per view
 
@@ -183,26 +199,19 @@ process                   →  implementation, use case
 ```
 
 Every dependency points back towards what users need: a function tree names
-the use case it refines, a component names its functions and the
-requirements it satisfies, the product specializes the use cases' subject, and
-a scenario's people are their actors, never the other way round. The
-requirements, like the use cases, name nothing. A view draws only what it
-exposes, so the files it refers to supply names, not boxes.
-
-These rules are the examples' only: [any link can be left out](VIEWS.md), and
-the web shop, which has no hardware, has no physical or deployment view. The
-example tests load each view with only the files it depends on, so a name
-from any other fails. Both ends of an allocation are named once: one
-`part sw { ... }` tree of software, in the deployment file beside the
-allocations, and one usage of the whole product, which also heads the
-physical view.
+the use case it refines, a component its functions and the requirements it
+satisfies, the product the use cases' subject, and a scenario's people their
+actors. The requirements, like the use cases, name nothing. These rules are
+the examples' only, and [any link can be left out](VIEWS.md): the web shop
+has no physical or deployment view. The example tests load each view with
+only the files it depends on, so a name from any other fails. Both ends of an
+allocation are named once: one `part sw { ... }` tree beside the allocations,
+and one usage of the whole product, which also heads the physical view.
 
 ## Working on the code
 
-You need Rust; `rust-toolchain.toml` pins the version, which `rustup`
-installs on the first `cargo` command. The repository's own chores are Rust
-too, in `xtask/`, run as `cargo xtask <task>`; `cargo xtask` alone lists
-them.
+You need Rust; `rust-toolchain.toml` pins the version. The repository's chores
+are Rust too, `cargo xtask <task>`; `cargo xtask` alone lists them.
 
 ```sh
 cargo build                         # target/debug/ortho
@@ -215,127 +224,97 @@ cargo xtask deck                    # build the pitch deck into marketing/
 cargo xtask omg-models              # fetch OMG's models, which needs Git
 cargo test -- --ignored             # count how many of OMG's models load
 cargo xtask library-names           # list the standard library's names
-cargo xtask vscode-grammar          # the extension's grammar, LANGUAGE.md and example copies
-cargo xtask zed-grammar             # the Zed highlighting, and the copies the extension, ortho init and the preview carry
+cargo xtask vscode-grammar          # the extension's grammar, ai/ and example copies
+cargo xtask zed-grammar             # the Zed highlighting, and the copies ortho init and the preview carry
 ```
 
-**Changes reach `main` only by pull request.** The rule set *Protect main*,
-with no bypass, forbids deleting or force-pushing `main` and merges a pull
-request only once CI (`.github/workflows/ci.yml`) passes: the tests on Linux,
-Windows and macOS; fmt, clippy and the generated grammars and copies up to
-date; the committed diagrams matching a fresh render; OMG's models counted;
-the VS Code extension's tests; and the Zed extension built, with its queries
-checked against the grammar it pins. On `main`, CI then publishes the deck to
-GitHub Pages. Dependabot opens grouped update pull requests each month for
-the Rust crates, the Zed extension and the GitHub Actions; it leaves out the
-ELK crate, since a new version moves every diagram. Vulnerabilities are
-reported privately, as `SECURITY.md` says.
+**Changes reach `main` only by pull request.** The rule set *Protect main*
+forbids deleting or force-pushing `main` and merges only once CI
+(`.github/workflows/ci.yml`) passes: the tests on Linux, Windows and macOS;
+fmt, clippy and the generated grammars and copies up to date; the committed
+diagrams matching a fresh render; OMG's models counted; the VS Code
+extension's tests; and the Zed extension built, its queries checked against
+the grammar it pins.
+On `main`, CI publishes the deck to GitHub Pages. Dependabot opens grouped
+updates monthly, leaving out the ELK crate, since a new version moves every
+diagram. Vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
 
-- **A new keyword** goes in `KEYWORDS` in `lexer.rs`, and is then reserved:
-  it can no longer be a name. Run `cargo xtask vscode-grammar` and `cargo
-  xtask zed-grammar` after, so both editors colour it.
+- **A new keyword** goes in `KEYWORDS` in `lexer.rs`, and is then reserved;
+  run `cargo xtask vscode-grammar` and `cargo xtask zed-grammar` after.
 - **The VS Code extension** (`editors/vscode/`) helps people check and review
-  models, which agents will mostly write, so rename, completion and other
-  editing help are left out. Its [README](editors/vscode/README.md) is its
-  Marketplace page, for systems engineers. Press F5 for a second window on
-  the coffee machine with the extension loaded; run this way it carries no
-  ortho, so set **Ortho: Path** to `target/debug/ortho`. Its version is
-  ortho's, which a test checks. Its grammar, `ai/`, `examples/`, LICENSE and
-  icon are copies made by `cargo xtask vscode-grammar`, since `vsce` packs
-  only the extension's folder; its CHANGELOG is written by hand. It is plain
-  JavaScript with no dependencies and no build step: `src/extension.js` holds
-  the commands, the preview and the Problems, and `media/` the preview's
-  page, which reads the table of requirements with `media/markdown.js`. The
-  preview renders as the model is typed: ortho runs on a copy of the model's
-  files, with what the editors hold, laid out as in the workspace, so it names
-  each file as it would the file itself, and writes the table into
-  `diagrams` beside them, as `ortho render -o diagrams` would. A requirement's
-  box finds the line that declares it by its ID. `npm test` (with `ORTHO_BIN`
-  set, against the real ortho) tests what
-  needs no VS Code, including how `ortho render`'s `Wrote` lines and `file
-  line n: message` problems are read, so keep those stable. The README's
-  screenshot is linked from GitHub at the commit that added it, so a new one
-  needs the URL moved once its commit is pushed.
+  models, which agents will mostly write, so it has no rename or completion.
+  Its [README](editors/vscode/README.md) is its Marketplace page, and its
+  version ortho's, which a test checks. It is plain JavaScript with no build
+  step: `src/extension.js` holds the commands, the preview and the Problems;
+  `media/` the preview's page, `media/markdown.js` reading the table of
+  requirements and `media/levels.js` sorting the views into tabs. Its
+  grammar, `ai/`, `examples/`, LICENSE and icon are copies made by `cargo
+  xtask vscode-grammar`, since `vsce` packs only its folder; its CHANGELOG is
+  written by hand. The preview runs ortho on a copy of the model's files, as
+  the editors hold them, laid out as in the workspace, so it names each file
+  and writes the table as `ortho render -o diagrams` would. Press F5 for a second
+  window with the extension loaded and set **Ortho: Path** to
+  `target/debug/ortho`. `npm test`, with `ORTHO_BIN` set, tests what needs no
+  VS Code, including how `ortho render`'s `Wrote` lines and `file line n:
+  message` problems are read, so keep those stable. The README's screenshot is
+  linked at the commit that added it, so a new one needs the URL moved.
 - **`ortho lsp`** (`src/lsp/`) is a language server over stdio, its JSON-RPC
-  written by hand on `serde_json`. A folder's `.sysml` files are one model:
-  every change checks it, with the open files as typed, and reports every
-  file. It offers go to definition and nothing else. `tests/lsp.rs` drives it
-  as an editor and a browser would.
-- **The live preview** (`src/lsp/preview.rs`, its page `preview.html`) is a
-  page `ortho lsp` serves on `127.0.0.1`, as Typst's Tinymist does, since Zed
-  gives an extension no panel. The views stay in memory until *Save all*
-  is pressed; the table of requirements is written as for the folder that
-  writes to, so its links work there. The model shown is drawn again once
-  typing pauses for half a second: the editor's messages are read on a thread
-  of their own, so the server can wait for the pause. The page waits on
-  `state` for each newer render and posts `open` when a box, a requirement or
-  a link in the table is clicked, which the server passes to the editor as
-  `window/showDocument`. It reads the table with a copy of the VS Code
-  extension's `media/markdown.js`, which `cargo xtask zed-grammar` keeps in
-  `src/lsp/`. The page opens in the browser when a model file is
-  opened and none is open; the port comes from the project's path, so a page
-  left open finds the server again. It follows the model last opened, edited
-  or saved, and closes with the last model file where the editor says so;
-  Zed says so only when another file opens, so there it stays. Only this
-  machine's browser is served: another host name, or a post from another
-  page, is refused.
+  written by hand. A folder's `.sysml` files are one model, checked on every
+  change with the open files as typed; it offers go to definition.
+  `tests/lsp.rs` drives it as an editor and a browser would.
+- **The live preview** (`src/lsp/preview.rs`, `preview.html`) is a page `ortho
+  lsp` serves on `127.0.0.1`, as Tinymist does, since Zed gives an extension
+  no panel. It draws once typing pauses for half a second, keeps the views in
+  memory until *Save all*, and posts `open` when a box or a link is clicked,
+  which the server passes on as `window/showDocument`. It uses copies of
+  `markdown.js` and `levels.js`, kept in `src/lsp/` by `cargo xtask
+  zed-grammar`. It opens when a model file is opened and none is open, on a
+  port from the project's path, and follows the model last opened, edited or
+  saved. Another host name, or a post from another page, is refused.
 - **`ortho init`** (`src/init/`) writes the AI instructions, and with
-  `--example` an example model, so a project needs no editor to start. It
-  puts the instructions together as the VS Code extension does, from the same
-  files, which `cargo xtask zed-grammar` copies into `src/init/assets/`,
-  since crates.io gets only `src/`. Instructions changed by hand are kept
-  unless `--force`; AGENTS.md is written only where there is none.
+  `--example` an example, from the same files as the VS Code extension, which
+  `cargo xtask zed-grammar` copies into `src/init/assets/`, since crates.io
+  gets only `src/`. Instructions changed by hand are kept unless `--force`;
+  AGENTS.md is written only where there is no agent file.
 - **The Zed extension** (`editors/zed/`, its own Cargo workspace) is a Rust
-  crate Zed builds to WebAssembly, which starts `ortho lsp` (`src/ortho.rs`),
-  and the Tree-sitter queries in `languages/sysml/`. It parses with
-  Nomograph's tree-sitter-sysml (MIT), pinned in `extension.toml`;
+  crate built to WebAssembly that starts `ortho lsp`, and Tree-sitter queries
+  for Nomograph's tree-sitter-sysml (MIT), pinned in `extension.toml`;
   `highlights.scm` is written by `cargo xtask zed-grammar` from the VS Code
-  grammar's keyword groups, so both editors colour alike. The language is
-  named *SysML v2*, as Spec42 names it, so both run on the same files. To try
-  it, run *zed: install dev extension* and pick `editors/zed` (Zed on Windows
-  builds on Windows, so copy the folder there from WSL), and set
-  `lsp.ortho.binary.path` to `target/debug/ortho`.
-- **The AI instructions**, a Claude Code skill, GitHub Copilot instructions
-  and an `AGENTS.md`, are written once, in LANGUAGE.md, VIEWS.md and `ai/`:
-  `WORKFLOW.md` how to build, check and review a model, `MISTAKES.md` the
-  mistakes agents make with what ortho prints for each, `AGENTS.md` the short
-  file. Only putting them together belongs to each way in.
-  `tests/agent_files.rs` checks that each mistake draws the message shown and
-  that its fix loads cleanly.
+  grammar, so both colour alike. The language is named *SysML v2*, as Spec42
+  names it. To try it, run *zed: install dev extension* on `editors/zed` (on
+  Windows, from a copy outside WSL) and set `lsp.ortho.binary.path`.
+- **The AI instructions,** a Claude Code skill, GitHub Copilot instructions
+  and an `AGENTS.md`, are written once, in LANGUAGE.md, VIEWS.md and `ai/`
+  (`WORKFLOW.md`, `MISTAKES.md`, `AGENTS.md`); only putting them together
+  belongs to each way in. `tests/agent_files.rs` checks that each mistake
+  draws the message shown and its fix loads cleanly.
 - **The examples** cover three domains, so a change that suits only one
-  shows. Render them and look at them in a browser whenever rendering
-  changes. `tests/views/` holds views written by hand that draw what no
-  example does; their diagrams are committed and checked too.
-- **OMG's models**, EPL-2.0, are fetched, not committed. `tests/omg_models.rs`
-  counts how many load, now all 252, so the count changes only on purpose.
-  **The standard library's names**, generated from them into
-  `src/model/library.rs`, let `validator.rs` tell a library name from a typo.
+  shows: look at them in a browser whenever rendering changes. `tests/views/`
+  holds views that draw what no example does, committed and checked too.
+- **OMG's models**, EPL-2.0, are fetched, not committed; `tests/omg_models.rs`
+  counts how many load, now all 252. The standard library's names, generated
+  from them into `src/model/library.rs`, let `validator.rs` tell a library
+  name from a typo.
 - **The deck** inlines the committed diagrams, so render before `cargo xtask
-  deck`; the table comparing the examples' sizes is typed by hand.
-- **ELK** is pinned to an exact version in `Cargo.toml`, since a new one may
-  move boxes; after an update, `cargo xtask render-examples` shows what moved.
-  `tests/elk.rs` checks two small graphs against what elkjs, the JavaScript
-  ELK, makes of them.
+  deck`; its table of the examples' sizes is typed by hand.
+- **ELK** is pinned to an exact version; after an update, `cargo xtask
+  render-examples` shows what moved. `tests/elk.rs` checks two small graphs
+  against what elkjs makes of them.
 
 **Repeating the OMG pilot implementation check** from
 [LANGUAGE.md](LANGUAGE.md#how-this-is-checked), without conda or Jupyter:
-
-- Download `jupyter-sysml-kernel` from conda-forge. The `.conda` file is a zip
-  holding a `.tar.zst`, which holds
-  `share/jupyter/kernels/sysml/jupyter-sysml-kernel-<version>-all.jar` and the
-  standard library in `sysml.library/`. It needs Java 21.
-- Load the library with `SysMLInteractive.loadLibrary`. On Windows that fails,
-  because the library's folder names contain spaces that reach the file system
-  still URL-encoded: copy the library with the spaces replaced, and read its
-  three folders from `jshell` with
-  `SysMLInteractive.readAll(folder, true, ".kerml")` for the kernel libraries
-  and `".sysml"` for the other two.
-- Give one `SysMLInteractive.process(text)` session each example's files in
-  dependency order (use case, logical, requirements, implementation, physical,
-  deployment, process) and print `getIssues()` after each. Give each block of LANGUAGE.md
-  and each test fixture `process(text, false)`, which leaves it out of the
-  index, so none leans on another's names. Give it a broken model too: a check
-  that cannot fail proves nothing.
+download `jupyter-sysml-kernel` from conda-forge (a zip holding a `.tar.zst`
+with `share/jupyter/kernels/sysml/jupyter-sysml-kernel-<version>-all.jar` and
+the library in `sysml.library/`; it needs Java 21) and load the library with
+`SysMLInteractive.loadLibrary`. On Windows the library's folder names reach
+the file system still URL-encoded, so copy it with the spaces replaced and
+read its folders from `jshell` with `SysMLInteractive.readAll(folder, true,
+".kerml")`, and `".sysml"` for the other two. Give one
+`SysMLInteractive.process(text)` session each example's files in dependency
+order (use case, logical, requirements, implementation, physical, deployment,
+process), printing `getIssues()` after each, and each block of LANGUAGE.md
+and each test fixture `process(text, false)`, so none leans on another's
+names. Give it a broken model too: a check that cannot fail proves nothing.
 
 ## Releasing
 
@@ -345,47 +324,41 @@ runs each on the examples where the runner can, and packs it with the README
 and licence. For a tag `v` plus the version in `Cargo.toml`, it publishes
 them as a GitHub release with their SHA-256 sums. Set the version in
 `Cargo.toml` and `editors/vscode/package.json` by a pull request, then tag
-the merged commit:
+the merged commit, or run the Release workflow on `main` with *publish*
+ticked, which tags it itself:
 
 ```sh
-git tag v0.5.0
-git push origin v0.5.0
+git tag v0.7.0
+git push origin v0.7.0
 ```
 
-Or run the Release workflow on `main` from the Actions tab with *publish*
-ticked, which tags the commit itself. Each archive is named after its target
-alone, such as `ortho-x86_64-unknown-linux-musl.tar.gz`, so
-`releases/latest/download/<archive>` always finds the newest. A pull request
-that changes the build builds everything without publishing.
-
-The same workflow packs the VS Code extension once for each system VS Code
-names, each package carrying that system's ortho, and tests the Linux
-package and, on Mac runners, both Mac ones, after the extension's own
-`makeExecutable`. Nothing is published unless they pass. Then, after the
-GitHub release:
+Each archive is named after its target alone, such as
+`ortho-x86_64-unknown-linux-musl.tar.gz`, so
+`releases/latest/download/<archive>` finds the newest. A pull request that
+changes the build builds everything without publishing. The same workflow
+packs the VS Code extension for each system VS Code names, each carrying that
+system's ortho, and tests the Linux package and, on Mac runners, both Mac
+ones. Nothing is published unless they pass. Then, after the GitHub release:
 
 - **crates.io**, second, since `cargo binstall ortho` fetches the release's
-  archive. A version there can be yanked but never replaced. Every run also
-  packs the crate as crates.io would get it and builds it with the Rust that
-  `rust-version` names.
+  archive. A version can be yanked but never replaced; every run packs the
+  crate and builds it with the Rust that `rust-version` names.
 - **The VS Code Marketplace and Open VSX**, where a version can never be
-  published again; `--skip-duplicate` lets a failed run be run again. Both
-  answer *Published* before a package can be installed, and for 0.3.0 the
-  Marketplace dropped packages uploaded while it checked the first, so each
-  job waits (`.github/scripts/await-extension.sh`) until its store serves
-  every package, and fails after 30 minutes.
+  published again; `--skip-duplicate` lets a failed run be run again. Each job
+  waits (`.github/scripts/await-extension.sh`) until its store serves every
+  package, since for 0.3.0 the Marketplace dropped packages uploaded while it
+  checked the first, and fails after 30 minutes.
 
-All three take GitHub's short-lived token by *trusted publishing*, so the
+All three use GitHub's short-lived token by *trusted publishing*, so the
 repository holds no publishing secret: crates.io in the crate's settings, the
 Marketplace in a policy on the publisher `ola-coding`, and Open VSX as a
-trusted publisher on `ola-coding.ortho`. Open VSX registers one only for an
-extension that exists, so a new extension's first version needs a namespace
+trusted publisher on `ola-coding.ortho`, which it registers only for an
+extension that exists: a new extension's first version needs a namespace
 token in the secret `OVSX_PAT`, deleted afterwards.
 
 **The Zed extension** is published by a pull request to
 [zed-industries/extensions](https://github.com/zed-industries/extensions),
-which carries this repository as a Git submodule and names the folder and
-version in its `extensions.toml`:
+which carries this repository as a Git submodule:
 
 ```toml
 [ortho]
@@ -395,109 +368,64 @@ version = "0.1.0"
 ```
 
 A new version moves the submodule to the commit that sets it in
-`editors/zed/extension.toml` and `Cargo.toml`. The version is the
-extension's own, since it carries no ortho: it downloads ortho's latest
-release, so a release of ortho reaches Zed users without one. A change to
-`ortho lsp` the extension relies on is released first. Try the extension at
-the commit submitted, with no `ortho` on the PATH, so it downloads ortho as a
-user's would. The branch is made in `ola-coding/extensions`, with
-`extensions.toml` and `.gitmodules` kept sorted. Zed's
+`editors/zed/extension.toml` and `Cargo.toml`. The version is the extension's
+own: it downloads ortho's latest release, so a release of ortho reaches Zed
+users without one, and a change to `ortho lsp` it relies on is released
+first. Try it at the commit submitted, with no `ortho` on the PATH. The
+branch is made in `ola-coding/extensions`, with `extensions.toml` and
+`.gitmodules` kept sorted. Zed's
 [AI policy](https://github.com/zed-industries/extensions/blob/main/AI_POLICY.md)
-lets no agent contribute: an agent may prepare the branch, but a person, who
-has signed Zed's CLA, opens the pull request and writes its description and
+lets no agent contribute: an agent may prepare the branch, but a person who
+has signed Zed's CLA opens the pull request and writes its description and
 every reply. A pull request left unanswered for three weeks is closed.
 
 ## Backlog
 
 Done:
 
-- [x] **One Rust binary**, released from 0.1.0 to 0.6.0 on GitHub, crates.io,
+- [x] **One Rust binary**, released from 0.1.0 to 0.7.0 on GitHub, crates.io,
   the VS Code Marketplace and Open VSX.
 - [x] **SysML v2 as the spec writes it:** a grammar from the spec, all 252 of
   OMG's models, the spec's view definitions and graphical notation, imports,
-  and *did you mean* in chains. Metadata in a relationship's body and a body
-  as an expression came from an outside report (#38).
+  and *did you mean* in chains (#38 came from an outside report).
 - [x] **Six views**, each to an SVG named after it, readable on landscape A4,
-  with text that fits on Windows, Linux and Typst, a flat blue tint, and a
-  dark theme for slides.
-- [x] **Checks between views**, as warnings: see *Errors and warnings*.
-- [x] **Compartments** for realization, APIs and allocation.
-- [x] **Item flows on the physical view** (§8.2.3.16). Their ends and payload
-  resolve; `of` names any definition, as §7.16.1 lets a payload be anything.
-  A segment after an action, such as a send action's `receiver` in OMG's
-  models, stays unchecked, since it comes from the standard library.
-- [x] **Requirements as a specification ortho writes,** from standard SysML
-  v2, not a seventh diagram: a `GridView` as Markdown beside the SVGs, with a
-  box for each requirement (ID, name, text, rationale, status), the open ones
-  listed at the top, and a traceability table of what each is satisfied by,
-  verified by and derived from, in a section per package. `satisfy`, `verify`
-  and the ends of a `#derivation connection` resolve, with *did you mean*, and
-  are checked as the library defines them. In all three examples, the docs and
-  the AI instructions, and as a tab in the VS Code and browser previews.
+  with checks between them as warnings, compartments for realization, APIs
+  and allocation, item flows on the physical view, and a dark theme.
+- [x] **Requirements as a specification,** a `GridView` written as Markdown:
+  a box for each requirement, the open ones at the top, and what each is
+  satisfied by, verified by and derived from.
 - [x] **Ways in:** `--watch`, the VS Code extension, `ortho lsp` with a live
-  preview in the browser, `ortho init`, and the Zed extension, tried on
-  Windows with the project in WSL and on Windows itself.
-- [x] **Security:** `main` protected, Dependabot, and private vulnerability
-  reporting.
-- [x] **Found by SysML v2 users:** ortho is listed in mycr0ft/awesome-sysml
-  and daltskin/SysML-v2-Resources. jgsystemsconsulting/awesome-sysml-v2#5 and
-  jgsystemsconsulting/awesome-mbse#30 wait for review and need nothing from us.
-- [x] **Paths through a link:** a model reached through a link, as macOS's
-  temporary folder `/var/folders/…` is to `/private/var/folders/…`, is named
-  from the working folder in the diagrams' `data-file` and in the table's links,
-  not as `../../var/folders/…`. Where the named path leaves the folder,
-  `relative_path` compares the folders' real paths, and keeps whichever climbs
-  less; a linked folder inside the working folder keeps the name it is reached by.
+  preview in the browser, `ortho init`, and the Zed extension.
+- [x] **Security:** `main` protected, Dependabot, private vulnerability
+  reporting. **Listed** in mycr0ft/awesome-sysml and
+  daltskin/SysML-v2-Resources; jgsystemsconsulting/awesome-sysml-v2#5 and
+  jgsystemsconsulting/awesome-mbse#30 wait for review.
+- [x] **Paths through a link,** as macOS's `/var` is to `/private/var`, are
+  named from the working folder (`relative_path`).
+- [x] **[Levels](#levels):** a box with a view of its own drawn closed and
+  linked to it, layers drawn as a stack, and the three examples split into
+  levels that fit landscape A4.
 
 Open, in priority order:
 
-- [ ] **Drill-down views:** click a box to open the view one level down, and
-  draw a box that has a view of its own closed in the view above, so a big
-  model is read level by level and every level fits landscape A4. SysML v2
-  defines no navigation, but a diagram and each compartment of a box are views
-  that nest (§7.26.5), and a part may list its parts as text, so nothing is
-  invented: the model's own views say where the levels are. Nothing is merged
-  or dropped; each element is drawn in full one level down. The analysis,
-  what other tools do and the mock-up are in
-  [docs/drill-down-views.md](docs/drill-down-views.md). Links come first,
-  since they help on their own and change no drawing.
-  - [ ] **Which view opens a box:** for each element, the other views that
-    expose it: a part usage an `InterconnectionView` exposes,
-    `expose system::drone;` (a feature chain, `system.drone`, is not a
-    qualified name and does not parse), a branch of a function tree, a
-    package. Where two views expose the same element, the one declared first.
-  - [ ] **Links:** such a box gets a small mark in its bottom-right corner, as
-    Cameo and Enterprise Architect mark one, and in the SVG an `<a href>` to
-    the other view's file, so the link works in a browser too. In the VS Code
-    preview and the browser preview of `ortho lsp`, clicking the mark opens
-    that view's tab, and the lower view offers a way back up to the view that
-    links to it. A click anywhere else on a box still opens its line.
-  - [ ] **Settle three questions** before folding, with Ola, on a mock-up:
-    how a connection into a folded part ends on its border (`radio.rf`, the
-    path from the folded part, or the inner port's name alone); whether the
-    printed page needs more than the mark, such as the view's name in the
-    folded box; and whether `expose X::**;`, read as the spec reads it, draws
-    every level anyway.
-  - [ ] **Fold on the physical view:** a part another view exposes is drawn
-    closed, with its parts in a `parts` textual compartment, as §7.11 lists
-    them, the ports that connections from outside reach on its border, and
-    those connections and flows kept. The survey drone splits into the system,
-    the drone and the ground station.
-  - [ ] **Fold on the logical view:** a branch with a view of its own,
-    `expose MakeBeverage::prepareWater;`, is one box with the mark, without
-    its sub-tree.
-  - [ ] **Fold on the implementation and deployment views:** a package with a
-    view of its own is a closed package box listing its modules, its imports
-    kept; a device with one lists what it holds.
-  - [ ] **Docs and checks:** VIEWS.md, LANGUAGE.md's *Keeping a view on one
-    page* and the AI instructions in `ai/` say to add a view per level; the
-    A4 warning suggests it; the examples split their largest views by level.
+- [ ] **From every symbol to its line,** as a box opens the line that
+  declares it (decided with Ola on 2026-11-28: a click opens the source and a
+  hover traces).
+  - [ ] **Clicking lines, flows and ports:** a line opens the `connect`,
+    `interface` or `connection` that draws it, a flow its `flow`, a port its
+    `port` declaration (on a closed part's border, the inner port's), and an
+    «include», «import» or `#refinement` arrow its declaration. Each line gets
+    an invisible wider stroke to catch the click, and `data-file` and
+    `data-line` as boxes have; the committed diagrams with lines change.
+  - [ ] **Highlighting on hover:** a port, line or flow highlights the whole
+    connection and the ports at both ends, so a cable can be followed through
+    a crowded diagram; the SVG records the ports each line joins. Later,
+    perhaps, the `connect` under the editor's cursor highlighted in the
+    preview.
 - [ ] **Publish the Zed extension:** zed-industries/extensions#8349, opened on
   2026-11-15, waits for review. Try it on macOS and on a Linux desktop. When
-  Nomograph fixes `dependency A::b to C;`, which their grammar reads only with
-  `from` (nomograph/tree-sitter-sysml#4, reported on 2026-11-17), and a
-  feature chain after `satisfy`, `satisfy a.b;`, which it does not read at all
-  (nomograph/tree-sitter-sysml#5, reported on 2026-11-21), move the pin and
-  drop CI's allowance for both. Last, once Zed publishes the extension, a
-  post in the SysML Forum. Always say SysML v2, never plain SysML, which reads
-  as v1.
+  Nomograph's grammar reads `dependency A::b to C;` without `from`
+  (nomograph/tree-sitter-sysml#4) and `satisfy a.b;`
+  (nomograph/tree-sitter-sysml#5), move the pin and drop CI's allowance for
+  both. Last, once Zed publishes the extension, a post in the SysML Forum.
+  Always say SysML v2, never plain SysML, which reads as v1.

@@ -1,10 +1,10 @@
 //! The web shop example: software only, so four views, each drawing what the model says.
 use ortho::diagrams::implementation::extract_implementation_graph;
 use ortho::diagrams::logical::extract_logical_graph;
-use ortho::diagrams::sequence::extract_sequence_model;
+use ortho::diagrams::sequence::{SequenceModel, extract_sequence_model};
 use ortho::diagrams::use_case::extract_use_case_graph;
 use ortho::model::graph::{DiagramGraph, EdgeKind, NodeShape, is_use_case_node};
-use ortho::model::views::{DiagramKind, diagram_kind, view_heading};
+use ortho::model::views::{DiagramKind, diagram_kind, exposed_elements, view_heading};
 use ortho::parser::ast::Prop;
 use ortho::parser::workspace::{Severity, Workspace};
 use ortho::pipeline::render_views;
@@ -14,9 +14,16 @@ use std::collections::HashSet;
 mod common;
 use common::{all_nodes, exposed_by_view, lines_of, names, sorted_names};
 
-/// One file per view. No hardware, so no physical or deployment file.
-const ALL: &[&str] =
-    &["use-case.sysml", "logical.sysml", "implementation.sysml", "process.sysml", "requirements.sysml"];
+/// One file per view, and the verification cases. No hardware, so no physical or
+/// deployment file.
+const ALL: &[&str] = &[
+    "use-case.sysml",
+    "logical.sysml",
+    "implementation.sysml",
+    "process.sysml",
+    "requirements.sysml",
+    "verification.sysml",
+];
 
 fn parse_set(files: &[&str]) -> Workspace {
     common::example("web-shop", files)
@@ -33,7 +40,7 @@ fn implementation() -> DiagramGraph {
 }
 
 #[test]
-fn parses_and_links_all_five_files_as_one_workspace_with_no_warning() {
+fn parses_and_links_all_six_files_as_one_workspace_with_no_warning() {
     let workspace = parse_set(ALL);
     let packages: Vec<_> =
         workspace.packages().into_iter().map(|p| workspace.ast.text(p, Prop::Name).unwrap()).collect();
@@ -42,14 +49,13 @@ fn parses_and_links_all_five_files_as_one_workspace_with_no_warning() {
         [
             "SystemUseCases",
             "Functions",
-            "Aws",
             "Apis",
-            "Storefront",
-            "Catalogue",
-            "Ordering",
-            "Fulfilment",
-            "PlaceOrderScenario",
-            "SystemRequirements"
+            "Applications",
+            "Platform",
+            "Infrastructure",
+            "OrderScenarios",
+            "SystemRequirements",
+            "SystemVerification"
         ]
     );
     // With no deployment view, nothing has to run on a host; every function is
@@ -118,10 +124,23 @@ fn logical_view_one_tree_naming_no_service_and_no_use_case() {
 }
 
 #[test]
-fn implementation_view_four_parts_of_the_shop_all_built_on_aws() {
+fn implementation_view_three_layers_the_storefront_straight_on_the_infrastructure() {
     let graph = implementation();
+    assert_eq!(names(&graph.nodes), ["Applications", "Platform", "Infrastructure"]);
+    // The back end runs on the platform, which stands on the infrastructure; the
+    // storefront is files served from S3 through CloudFront, so it skips the platform.
     let imports: Vec<String> = graph.edges.iter().map(|e| format!("{} -> {}", e.source_id, e.target_id)).collect();
-    assert_eq!(imports, ["Storefront -> Aws", "Catalogue -> Aws", "Ordering -> Aws", "Fulfilment -> Aws"]);
+    assert_eq!(
+        imports,
+        [
+            "Applications::Storefront -> Platform",
+            "Applications::Storefront -> Infrastructure",
+            "Applications::Catalogue -> Platform",
+            "Applications::Ordering -> Platform",
+            "Applications::Fulfilment -> Platform",
+            "Platform -> Infrastructure"
+        ]
+    );
 
     let all = all_nodes(&graph.nodes);
     let headings = names(all.iter().copied());
@@ -138,28 +157,53 @@ fn implementation_view_four_parts_of_the_shop_all_built_on_aws() {
 }
 
 #[test]
-fn process_view_an_order_paid_for_with_the_provider() {
+fn process_view_an_order_paid_for_with_the_provider_then_fulfilled() {
     let workspace =
         parse_set(&["process.sysml", "implementation.sysml", "logical.sysml", "use-case.sysml", "requirements.sysml"]);
-    let sequence = extract_sequence_model(&workspace.ast, &exposed_by_view(&workspace));
-    let lifelines: Vec<&str> = sequence.lifelines.iter().map(|l| l.label.as_str()).collect();
+    let ast = &workspace.ast;
+    let scenarios = common::views(&workspace);
+    assert_eq!(scenarios.len(), 2);
+    let model = |i: usize| extract_sequence_model(ast, &exposed_elements(ast, scenarios[i]));
+    let lifelines =
+        |sequence: &SequenceModel| -> Vec<String> { sequence.lifelines.iter().map(|l| l.label.clone()).collect() };
+
+    // While the customer waits: the order, paid for with the provider.
+    let placed = model(0);
     assert_eq!(
-        lifelines,
+        lifelines(&placed),
         [
             "customer : Customer",
             "storefront : StorefrontApp",
             "orders : OrderFunction",
             "payments : PaymentFunction",
             "provider : PaymentProvider",
-            "fulfilment : FulfilmentFunction",
         ]
     );
-    assert_eq!(sequence.messages[0].label, "checkout");
-    assert_eq!(sequence.messages.last().unwrap().label, "reserveStock");
+    assert_eq!(placed.messages[0].label, "checkout");
+    assert_eq!(placed.messages.last().unwrap().label, "showConfirmation");
+
+    // After: fulfilment and the notifier hear of it on EventBridge, the clerk gets a
+    // pick list, the carrier a booking, and the customer a mail at each step.
+    let fulfilled = model(1);
+    assert_eq!(
+        lifelines(&fulfilled),
+        [
+            "orders : OrderFunction",
+            "fulfilment : FulfilmentFunction",
+            "notifier : NotifyFunction",
+            "customer : Customer",
+            "clerk : Clerk",
+            "carrier : Carrier",
+        ]
+    );
+    let labels: Vec<&str> = fulfilled.messages.iter().map(|m| m.label.as_str()).collect();
+    for message in ["orderPlaced of OrderPlaced", "pickList", "bookShipment", "mailShipment"] {
+        assert!(labels.contains(&message), "{message}");
+    }
 }
 
 #[test]
-fn renders_all_five_views_each_to_a_file_named_after_it() {
+fn renders_all_eleven_views_each_to_a_file_named_after_it() {
     let workspace = parse_set(ALL);
     let ast = &workspace.ast;
     let rendering = render_views(&workspace, &LIGHT, "diagrams").unwrap();
@@ -172,7 +216,13 @@ fn renders_all_five_views_each_to_a_file_named_after_it() {
             (DiagramKind::UseCase, "use-case-view-web-shop.svg"),
             (DiagramKind::Logical, "logical-view-web-shop.svg"),
             (DiagramKind::Implementation, "implementation-view-web-shop.svg"),
-            (DiagramKind::Process, "process-view-web-shop.svg"),
+            (DiagramKind::Implementation, "implementation-view-applications.svg"),
+            (DiagramKind::Implementation, "implementation-view-storefront.svg"),
+            (DiagramKind::Implementation, "implementation-view-catalogue.svg"),
+            (DiagramKind::Implementation, "implementation-view-ordering.svg"),
+            (DiagramKind::Implementation, "implementation-view-fulfilment.svg"),
+            (DiagramKind::Process, "process-view-place-order.svg"),
+            (DiagramKind::Process, "process-view-fulfil-order.svg"),
             (DiagramKind::Requirements, "requirements-web-shop.md"),
         ]
     );
@@ -181,4 +231,28 @@ fn renders_all_five_views_each_to_a_file_named_after_it() {
         assert!(rendered.result.content.contains(heading), "{heading}");
         assert!(rendered.warning.is_none(), "{heading}");
     }
+
+    // The shop's view is a stack of its three layers, each a band of its members in
+    // a row. The applications open a view of their own one level down, so their
+    // band names their parts; the platform and the infrastructure draw their
+    // services, which have nothing more to show, in full. The applications' view
+    // draws the four parts closed, each listing its modules and opening a view of
+    // its own one level further, which opens nothing.
+    let svg = |file: &str| &rendering.rendered.iter().find(|r| r.file == file).unwrap().result.content;
+    let top = svg("implementation-view-web-shop.svg");
+    assert!(top.contains("<a href=\"implementation-view-applications.svg\">"));
+    assert_eq!(top.matches("<a href=").count(), 1);
+    for member in ["Storefront", "Fulfilment", "ApiGateway", "SES", "CloudFront", "S3"] {
+        assert!(top.contains(&format!(">{member}</text>")), "{member}");
+    }
+    assert_eq!(top.matches("&#171;import&#187;*").count(), 3);
+    let applications = svg("implementation-view-applications.svg");
+    for part in ["storefront", "catalogue", "ordering", "fulfilment"] {
+        assert!(applications.contains(&format!("<a href=\"implementation-view-{part}.svg\">")), "{part}");
+        assert!(!svg(&format!("implementation-view-{part}.svg")).contains("<a href="), "{part}");
+    }
+    assert_eq!(applications.matches("<a href=").count(), 4);
+    assert_eq!(applications.matches(">members</text>").count(), 4);
+    // Every requirement is met by something, and shown to be.
+    assert!(svg("requirements-web-shop.md").contains("14 requirements, all satisfied, all verified."));
 }

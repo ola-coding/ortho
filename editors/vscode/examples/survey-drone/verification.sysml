@@ -9,51 +9,45 @@ package SystemVerification {
     private import Hardware::SurveyDroneSystem;
 
     verification def 'Planning demonstration' {
-        doc /* Plan a survey by marking an area on the map, approve it, and watch
+        doc /* Plan a mission by marking an area on the map and setting its
+             * altitude, ground resolution and a keep-out zone, start it, and watch
              * its progress on the ground station. */
         @VerificationMethod { kind = VerificationMethodKind::demo; }
         subject system : SurveyDroneSystem;
         objective {
-            verify 'Survey planning';
+            verify 'Mission planning';
+            verify 'Mission planning'.'Mission constraints';
             verify 'Progress display';
         }
     }
 
-    verification def 'Leg coverage analysis' {
-        doc /* Work out the camera footprints of planned legs over areas of several
-             * shapes, and the overlap between neighbouring legs. */
+    verification def 'Image overlap analysis' {
+        doc /* Work out the camera footprints of planned flight lines over areas of
+             * several shapes, and the overlap between neighbouring lines. */
         @VerificationMethod { kind = VerificationMethodKind::analyze; }
         subject system : SurveyDroneSystem;
         objective {
-            verify 'Survey planning'.'Leg coverage';
+            verify 'Mission planning'.'Image overlap';
         }
     }
 
-    verification def 'Video latency test' {
-        doc /* Film a running clock and compare it with the clock shown on the
-             * ground station. */
+    verification def 'Mapping flight test' {
+        doc /* Fly a full mission on one battery, in winds up to 10 m/s, with a
+             * keep-out zone across the area, and compare the logged track with the
+             * planned one. */
         @VerificationMethod { kind = VerificationMethodKind::test; }
         subject system : SurveyDroneSystem;
         objective {
-            verify 'Live video';
-        }
-    }
-
-    verification def 'Survey flight test' {
-        doc /* Fly a full survey on one battery, in winds up to 10 m/s, and compare
-             * the logged track with the planned one. */
-        @VerificationMethod { kind = VerificationMethodKind::test; }
-        subject system : SurveyDroneSystem;
-        objective {
-            verify 'Automatic survey';
-            verify 'Automatic survey'.'Track accuracy';
+            verify 'Autonomous flight';
+            verify 'Autonomous flight'.'Track accuracy';
+            verify 'Autonomous flight'.'Keep-out zones';
             verify 'Endurance';
         }
     }
 
     verification def 'Failsafe test' {
-        doc /* Fly towards a mast, switch off the ground radio, and fly on until the
-             * battery reaches its return charge. */
+        doc /* Fly a mission past a mast, switch off the ground radio, and fly on
+             * until the battery reaches its return charge. */
         @VerificationMethod { kind = VerificationMethodKind::test; }
         subject system : SurveyDroneSystem;
         objective {
@@ -64,9 +58,30 @@ package SystemVerification {
         }
     }
 
+    verification def 'Map accuracy test' {
+        doc /* Map a site with surveyed check points, and compare their positions in
+             * the map with their surveyed ones, layer by layer. */
+        @VerificationMethod { kind = VerificationMethodKind::test; }
+        subject system : SurveyDroneSystem;
+        objective {
+            verify 'Layered 3D map';
+            verify 'Layered 3D map'.'Map accuracy';
+        }
+    }
+
+    verification def 'Object recognition test' {
+        doc /* Map a reference site whose trees, water, roads and buildings have
+             * been labelled by hand, and count what the map gets right. */
+        @VerificationMethod { kind = VerificationMethodKind::test; }
+        subject system : SurveyDroneSystem;
+        objective {
+            verify 'Layered 3D map'.'Object recognition';
+        }
+    }
+
     verification def 'Link range test' {
         doc /* Fly the drone 2 km from the ground station, in line of sight, and log
-             * the video and the telemetry received. */
+             * the telemetry received. */
         @VerificationMethod { kind = VerificationMethodKind::test; }
         subject system : SurveyDroneSystem;
         objective {

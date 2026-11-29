@@ -273,14 +273,18 @@ fn draws_the_use_cases_a_use_case_includes_below_it_in_the_order_it_includes_the
             (centre(n.x, n.width), n.y, n.height)
         }
     };
-    // Surveying includes planning and following: both below it, side by side.
+    // Mapping an area includes planning, flying and producing the map: all three
+    // below it, side by side, in the order it includes them. Producing the map has
+    // its own actor beside it, the analyst, and stands centred on them.
     let survey = at("survey-drone");
-    let (area_x, area_y, area_height) = survey("surveyArea");
-    let (plan_x, plan_y, _) = survey("planSurvey");
-    let (follow_x, follow_y, _) = survey("followProgress");
-    assert!(plan_y > area_y + area_height);
-    assert_eq!(plan_y, follow_y);
-    assert!(plan_x < area_x && area_x < follow_x);
+    let (area_x, area_y, area_height) = survey("mapArea");
+    let (plan_x, plan_y, _) = survey("planMission");
+    let (fly_x, fly_y, _) = survey("flyMission");
+    let (produce_x, produce_y, _) = survey("produceMap");
+    assert!(plan_y > area_y + area_height && produce_y > area_y + area_height);
+    assert_eq!(plan_y, fly_y);
+    assert!(plan_x < fly_x && fly_x < produce_x);
+    assert!(plan_x < area_x && area_x < produce_x);
 
     // A cappuccino includes an espresso, straight below it.
     let coffee = at("coffee-machine");

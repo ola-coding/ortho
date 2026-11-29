@@ -341,3 +341,51 @@ fn renders_both_diagrams_end_to_end() {
     assert!(deployment_svg.contains(">allocated flightStack::attitudeControl</text>"));
     assert!(!deployment_svg.contains("marker-end"));
 }
+
+#[test]
+fn keeps_the_arrows_of_a_stack_of_layers_short() {
+    // Four packages, each importing the one below. ELK sets each «import» label in
+    // a layer of its own, so each arrow crosses two gaps between layers.
+    let workspace = parse_ok(
+        "package Services { private import Middleware; part def App; }
+         package Middleware { private import Platform; part def Bus; }
+         package Platform { private import Os; part def Hal; }
+         package Os { part def Kernel; }",
+    );
+    let graph = implementation(&workspace);
+    let gap = |options: LayoutOptions| {
+        let laid = layout_graph(&graph, options).unwrap();
+        let (services, middleware) = (node(&laid, "Services"), node(&laid, "Middleware"));
+        middleware.y - (services.y + services.height)
+    };
+    let usual = gap(LayoutOptions { grid_leaves: true, ..LayoutOptions::default() });
+    let short = gap(LayoutOptions { grid_leaves: true, labelled_lines: true, ..LayoutOptions::default() });
+    assert!(usual > 140.0, "{usual}");
+    assert!(short < 80.0, "{short}");
+}
+
+#[test]
+fn keeps_an_arrow_that_turns_between_layers_clear_of_the_package_it_reaches() {
+    // A and B, side by side, both import C below them: an arrow turns on its way,
+    // after its label, close above C.
+    let workspace = parse_ok(
+        "package A { private import C; part def A1; part def A2; part def A3; }
+         package B { private import C; part def B1; part def B2; part def B3; }
+         package C { part def C1; }",
+    );
+    let laid = layout_graph(
+        &implementation(&workspace),
+        LayoutOptions { grid_leaves: true, labelled_lines: true, ..LayoutOptions::default() },
+    )
+    .unwrap();
+    let mut turned = 0;
+    for edge in &laid.edges {
+        let target = laid.nodes.iter().find(|n| edge.target_id == n.id).unwrap();
+        // The last stretch running sideways, before the line drops onto the package.
+        for pair in edge.points.windows(2).filter(|pair| pair[0].y == pair[1].y && pair[0].x != pair[1].x) {
+            assert!(target.y - pair[0].y >= 20.0 - 1e-9, "{} px above {}", target.y - pair[0].y, target.name);
+            turned += 1;
+        }
+    }
+    assert!(turned > 0);
+}
