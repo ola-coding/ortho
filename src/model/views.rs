@@ -256,11 +256,22 @@ impl Levels {
             .map(|(other, _, exposes)| (*other, exposes.as_slice()))
     }
 
-    /// What the other views of the kind `view` is expose. A diagram of `view` draws
-    /// such an element closed where it draws it inside another box, since its own
-    /// view draws it one level down, and a box drawn closed opens that view.
-    pub fn exposed_elsewhere(&self, view: NodeId) -> HashSet<NodeId> {
-        self.alongside(view).flat_map(|(_, exposes)| exposes.iter().copied()).collect()
+    /// What a diagram of `view` draws closed: each element that opens another view of
+    /// its kind one level below, since that view draws what it holds. An element the
+    /// diagram draws inside another opens any such view that exposes it, as a part or
+    /// a branch of functions does; one at its top, which `view` exposes itself, opens
+    /// one that exposes only some of what `view` exposes, as a package of software
+    /// does a view of its layer alone. A box drawn closed opens that view.
+    pub fn closed(&self, view: NodeId) -> HashSet<NodeId> {
+        let exposes = self.views.iter().find(|(this, _, _)| *this == view).map_or(&[][..], |(_, _, e)| e.as_slice());
+        let fewer = |other: &[NodeId]| {
+            other.iter().all(|element| exposes.contains(element))
+                && exposes.iter().any(|element| !other.contains(element))
+        };
+        self.alongside(view)
+            .flat_map(|(_, other)| other.iter().filter(move |element| !exposes.contains(element) || fewer(other)))
+            .copied()
+            .collect()
     }
 
     /// The view each box of `graph`, the diagram `view` draws, opens, by the box's

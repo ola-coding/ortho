@@ -171,14 +171,17 @@ thing, read better than one crowded one:
   than seven side by side under one parent, rarely fits.
 - **Use case view:** one view for each actor, or each kind of use case,
   exposing a package of its own.
-- **Implementation view:** expose fewer packages, `expose Onboard;`, in a view
-  for each layer or stack, rather than the whole software at once.
+- **Implementation view:** a view for each layer or stack, `expose Onboard;`,
+  beside the view of all of them, which then draws each such layer closed, its
+  modules listed, linked to the layer's view.
 - **Physical view:** a view for each subsystem, `expose system::drone;`,
   beside the product's. The product's view then draws the subsystem closed,
   its parts listed, linked to the subsystem's view.
 - **Process view:** one scenario per view; a scenario with more than about
   eight lifelines is two scenarios.
-- **Deployment view:** one view for each host, or each kind of host.
+- **Deployment view:** one view for each host, or each kind of host, side by
+  side, each exposing a package of its allocations; the deployment view has no
+  levels.
 
 ## Use case view
 
@@ -341,6 +344,7 @@ package Functions {
 | `part def Name;` in a package | a module, a «part def» box, inside its package |
 | `part def Name :> Base;` | the same, headed `Name :> Base` |
 | `private import Pkg::*;` (or `Pkg::Element`, `Pkg::**`) | a dashed arrow to `Pkg`: «import»* (or «import», «import»**) |
+| a narrower implementation view exposing a package this one exposes too, `expose Onboard;` | that package closed: its modules listed by name in a *members* compartment, its imports kept, and a mark naming that view, linked to it |
 | `part sw { part x : Module; ... }`, in the deployment's package | nothing here. The deployment view allocates from it. |
 | `perform Functions::use.branch.leaf;` in a module | a line in its *perform actions* compartment |
 | `port api : SomeApi;` in a module | a line in its *ports* compartment: an API it offers |

@@ -27,7 +27,7 @@ fn function_node(ast: &Ast, function: NodeId) -> GraphNode {
 
 struct Extraction<'a> {
     ast: &'a Ast,
-    /// The functions drawn closed wherever they are under another.
+    /// The functions drawn closed.
     folded: &'a HashSet<NodeId>,
     /// Those drawn closed here.
     closed: HashSet<NodeId>,
@@ -54,25 +54,25 @@ impl Extraction<'_> {
         }
     }
 
-    /// A function and, nested in it in declaration order, its children. One under
-    /// another with a view of its own is drawn closed: its box alone, as other tools
+    /// A function and, nested in it in declaration order, its children. One with a
+    /// view of its own one level down is drawn closed: its box alone, as other tools
     /// draw a function whose decomposition is elsewhere, Cameo with the rake, Capella
     /// in italics, an FFBD with its number. Its mark says where.
-    fn visit(&mut self, function: NodeId, top: bool) {
+    fn visit(&mut self, function: NodeId) {
         let id = qualified_name(self.ast, function);
         if !self.seen.insert(id.clone()) {
             return;
         }
         let ast = self.ast;
         self.nodes.push(function_node(ast, function));
-        if !top && self.folded.contains(&function) {
+        if self.folded.contains(&function) {
             self.closed.insert(function);
             return;
         }
         let children = ast.children(function, Prop::Members).filter(|member| ast[*member].ty == Type::ActionUsage);
         for child in children.collect::<Vec<_>>() {
             let child_id = qualified_name(ast, child);
-            self.visit(child, false);
+            self.visit(child);
             self.edge(EdgeKind::Decomposition, id.clone(), child_id);
         }
     }
@@ -113,8 +113,8 @@ pub fn extract_logical_graph(ast: &Ast, exposed: &[NodeId], packages: &[NodeId])
     extract_folded_logical_graph(ast, exposed, packages, &HashSet::new())
 }
 
-/// The logical view with the functions in `folded` drawn closed wherever they are
-/// under another, as a view per level splits a tree: each is drawn without its
+/// The logical view with the functions in `folded` drawn closed, as a view per level
+/// splits a tree: each is drawn without its
 /// branch, which its own view draws one level down. A dependency from inside a
 /// closed branch starts at the closed function.
 pub fn extract_folded_logical_graph(
@@ -127,8 +127,8 @@ pub fn extract_folded_logical_graph(
         Extraction { ast, folded, closed: HashSet::new(), nodes: Vec::new(), edges: Vec::new(), seen: HashSet::new() };
     for member in exposed_members(ast, exposed) {
         match ast[member].ty {
-            Type::ActionDef => extraction.visit(member, true),
-            Type::ActionUsage if ast.text(member, Prop::Type).is_none() => extraction.visit(member, true),
+            Type::ActionDef => extraction.visit(member),
+            Type::ActionUsage if ast.text(member, Prop::Type).is_none() => extraction.visit(member),
             Type::UseCaseDef | Type::UseCaseUsage => extraction.use_case(member),
             _ => {}
         }

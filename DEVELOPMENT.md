@@ -179,7 +179,10 @@ parsed but not yet read.
   `radio.rf`, and the view's name beside the mark (`name_seen_from`), the box
   widened for it (`mark_width`). On the logical view, such a branch is its box
   alone (`extract_folded_logical_graph`), a `#refinement` from inside it moved
-  to it. A view exposing with `::**` draws
+  to it. On the implementation view, a package a narrower view exposes lists
+  its modules (`extract_folded_implementation_graph`). A box is drawn closed
+  wherever it opens a level below, at the top of its view too
+  (`Levels::closed`). A view exposing with `::**` draws
   every level.
 - **Drawn for landscape A4** (`src/render/page.rs`): `ortho render` warns of a
   view whose 12 px names would print below 6 pt on A4 inside 10 mm margins,
@@ -552,12 +555,25 @@ Open, in priority order:
     480. A view named as the lead-in
     itself shares it too: seen from `Logical view`, `Logical view — Prepare
     water` is `Prepare water`.
-  - [ ] **Fold on the implementation and deployment views:** a package with a
-    view of its own is a closed package box listing its modules, its imports
-    kept; a device with one lists what it holds. Since the levels stay within
-    one kind of view, a device needs a deployment view of its own, and how to
-    write one is open: a deployment view exposes packages of allocations, not
-    the devices it draws.
+  - [x] **Fold on the implementation view**
+    (`extract_folded_implementation_graph`): a package a narrower
+    implementation view exposes, such as the view of one layer beside the view
+    of all of them, is a closed package box, its modules listed by name in a
+    *members* compartment (§8.2.3.5), its imports kept, an import from a
+    package inside it drawn at it. Unlike a closed function, it keeps its list,
+    which replaces module boxes with their ports, as a closed part's replaces
+    nested parts. One rule now closes a box on every view: it opens a view of
+    its kind one level below (`Levels::closed`), nested or, as these packages
+    are, at the top of its view. With a view per layer, the survey drone's
+    implementation view is an overview of five layers and three imports, 571 ×
+    492 px instead of 1351 × 816.
+  - [x] **No levels on the deployment view** (decided with Ola on
+    2026-11-29). A deployment view exposes packages of allocations, not the
+    devices it draws, so nothing in the model says that one is another's level
+    below. A large deployment is split into views side by side, such as one for
+    the air and one for the ground, which the Deployment tab offers a choice
+    of. Inferring levels from the hosts a view draws waits for a model that
+    needs it.
   - [ ] **Docs and checks:** VIEWS.md, LANGUAGE.md's *Keeping a view on one
     page* and the AI instructions in `ai/` say to add a view per level; the
     A4 warning suggests it; the examples split their largest views by level.

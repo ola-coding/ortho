@@ -136,7 +136,7 @@ fn part_box(ast: &Ast, id: String, part: NodeId, ty: Option<NodeId>) -> GraphNod
 
 struct Extraction<'a> {
     ast: &'a Ast,
-    /// The parts drawn closed wherever they are nested.
+    /// The parts drawn closed.
     folded: &'a HashSet<NodeId>,
     instances: Vec<Instance>,
     pending: Vec<Pending>,
@@ -146,7 +146,7 @@ struct Extraction<'a> {
 
 impl Extraction<'_> {
     fn add(&mut self, node: GraphNode, usage: NodeId, parent: Option<usize>) -> usize {
-        let folded = parent.is_some() && self.folded.contains(&usage);
+        let folded = self.folded.contains(&usage);
         self.instances.push(Instance { node, usage, parent, folded, children: HashMap::new(), nested: Vec::new() });
         self.instances.len() - 1
     }
@@ -312,8 +312,8 @@ pub fn extract_physical_graph(ast: &Ast, exposed: &[NodeId]) -> DiagramGraph {
     extract_folded_physical_graph(ast, exposed, &HashSet::new())
 }
 
-/// The physical view with the parts in `folded` drawn closed wherever they are
-/// nested, as a view per level splits the product: each lists its parts instead of
+/// The physical view with the parts in `folded` drawn closed, as a view per level
+/// splits the product: each lists its parts instead of
 /// drawing them, and keeps its ports and the connections and flows that reach in
 /// from outside it, on its border. What is inside it is drawn one level down.
 pub fn extract_folded_physical_graph(ast: &Ast, exposed: &[NodeId], folded: &HashSet<NodeId>) -> DiagramGraph {

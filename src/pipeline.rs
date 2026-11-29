@@ -1,6 +1,6 @@
 //! A view, from what it exposes to its SVG, or for a table of requirements its Markdown.
 use crate::diagrams::deployment::extract_deployment_graph;
-use crate::diagrams::implementation::extract_implementation_graph;
+use crate::diagrams::implementation::extract_folded_implementation_graph;
 use crate::diagrams::logical::extract_folded_logical_graph;
 use crate::diagrams::physical::extract_folded_physical_graph;
 use crate::diagrams::requirements::{documentation, extract_requirements, has_derivation, has_verification_case};
@@ -51,11 +51,10 @@ fn render_diagram(
     let ast = &workspace.ast;
     let exposed = &exposed_elements(ast, view);
     let levels = Levels::new(ast, &model_views(workspace));
-    // A part or a branch of functions with a view of its own is drawn closed on the
-    // physical or the logical view, unless the view asks for every level.
-    let folding = matches!(kind, DiagramKind::Physical | DiagramKind::Logical);
-    let folded =
-        if folding && !exposes_every_level(ast, view) { levels.exposed_elsewhere(view) } else { HashSet::new() };
+    // A part, a branch of functions or a package of software with a view of its own
+    // one level down is drawn closed, unless the view asks for every level.
+    let folding = matches!(kind, DiagramKind::Physical | DiagramKind::Logical | DiagramKind::Implementation);
+    let folded = if folding && !exposes_every_level(ast, view) { levels.closed(view) } else { HashSet::new() };
     let (mut graph, layout) = match kind {
         DiagramKind::Requirements => return Err("A table of requirements is no diagram.".to_string()),
         DiagramKind::Process => {
@@ -73,7 +72,7 @@ fn render_diagram(
             (extract_folded_logical_graph(ast, exposed, &workspace.packages(), &folded), Layout::Tree)
         }
         DiagramKind::Implementation => (
-            extract_implementation_graph(ast, exposed),
+            extract_folded_implementation_graph(ast, exposed, &folded),
             Layout::Elk(LayoutOptions { grid_leaves: true, ..LayoutOptions::default() }),
         ),
         DiagramKind::Physical => {
@@ -84,15 +83,13 @@ fn render_diagram(
             Layout::Elk(LayoutOptions { algorithm: Algorithm::RectPacking, ..LayoutOptions::default() }),
         ),
     };
-    // A box drawn closed is one nested in another that has a view of its own.
-    let top = graph.top_elements();
+    // A box drawn closed names the view that draws what it holds.
     let links: HashMap<NodeId, ViewLink> = levels
         .opened(view, &graph)
         .into_iter()
         .map(|(element, below)| {
             let heading = view_heading(ast, below);
-            let closed = folded.contains(&element) && !top.contains(&element);
-            let name = closed.then(|| name_seen_from(view_heading(ast, view), heading));
+            let name = folded.contains(&element).then(|| name_seen_from(view_heading(ast, view), heading));
             (element, ViewLink { file: view_file_name(ast, below), heading: heading.to_string(), name })
         })
         .collect();

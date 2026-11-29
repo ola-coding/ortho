@@ -11,6 +11,8 @@ use crate::model::graph::{
 };
 
 pub const PAD_X: f64 = 24.0;
+/// The tab of a package that holds others, or lists its members, with its name in it.
+pub const PACKAGE_TAB_HEIGHT: f64 = 18.0;
 pub const PAD_TOP: f64 = 48.0;
 /// Room below the drawing, clear of the frame's corner compartment.
 const PAD_BOTTOM: f64 = 30.0;
@@ -188,15 +190,23 @@ fn render_actor_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
 }
 
 /// A package (§8.2.3.5): a tabbed box. One holding others carries its name in its tab,
-/// above what it holds; one holding nothing drawn carries it inside, under an empty tab.
+/// above what it holds, and so does one drawn closed, listing its members below it;
+/// one holding nothing drawn carries its name inside, under an empty tab.
 fn render_package_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
     let x = n.x + PAD_X;
     let y = n.y + PAD_TOP;
     let name_width = measure_text(&n.name, 11.0, Weight::Bold);
-    let (tab_width, tab_height) =
-        if n.has_children { (name_width + 16.0, 18.0) } else { ((name_width + 20.0).clamp(46.0, 90.0), 12.0) };
+    let named_in_tab = n.has_children || !n.compartments.is_empty();
+    let (tab_width, tab_height) = if named_in_tab {
+        (name_width + 16.0, PACKAGE_TAB_HEIGHT)
+    } else {
+        ((name_width + 20.0).clamp(46.0, 90.0), 12.0)
+    };
     let tint = t.name_fill.unwrap_or(t.fill);
-    let name = if n.has_children {
+    let mut members = Vec::new();
+    render_compartments(n, x, y + tab_height, false, &mut members, t);
+    let members = members.iter().map(|part| format!("\n      {part}")).collect::<String>();
+    let name = if named_in_tab {
         format!(
             r#"<text x="{x}" y="{y}" font-size="11" font-weight="600" fill="{text}">{name}</text>"#,
             x = Js(x + 8.0),
@@ -220,7 +230,7 @@ fn render_package_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
           fill="{tint}" stroke="{stroke}" stroke-width="1.25" />
       <rect x="{x}" y="{body_y}" width="{width}" height="{body_height}"
           fill="{body}" stroke="{stroke}" stroke-width="1.25" />{gloss}
-      {name}{mark}</g>"#,
+      {name}{members}{mark}</g>"#,
         mark = opens_mark(n, x + n.width, y + n.height, t),
         x = Js(x),
         y = Js(y),
@@ -230,9 +240,66 @@ fn render_package_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
         body_y = Js(y + tab_height),
         width = Js(n.width),
         body_height = Js(n.height - tab_height),
-        body = if n.has_children { t.fill } else { tint },
+        body = if named_in_tab { t.fill } else { tint },
         gloss = t.gloss_over(x, y + tab_height, n.width, n.height - tab_height, 0.0),
     )
+}
+
+/// A line across a box at `at`, between its compartments.
+fn divider(n: &LaidOutNode, x: f64, at: f64, t: &Theme) -> String {
+    format!(
+        r#"<line x1="{x1}" y1="{at}" x2="{x2}" y2="{at}"
+          stroke="{stroke}" stroke-width="1" />"#,
+        x1 = Js(x),
+        x2 = Js(x + n.width),
+        at = Js(at),
+        stroke = t.box_stroke,
+    )
+}
+
+/// A box's compartments from `top` down, each its title, small and centred, over
+/// its lines, and a divider above each, the first one too when `first_divided`.
+/// Returns where the last one ends.
+fn render_compartments(
+    n: &LaidOutNode,
+    x: f64,
+    top: f64,
+    first_divided: bool,
+    parts: &mut Vec<String>,
+    t: &Theme,
+) -> f64 {
+    let mut compartment_top = top;
+    for (index, compartment) in n.compartments.iter().enumerate() {
+        if index > 0 || first_divided {
+            parts.push(divider(n, x, compartment_top, t));
+        }
+        let mut lines_top = compartment_top;
+        if let Some(title) = &compartment.title {
+            parts.push(format!(
+                r#"<text x="{center}" y="{y}" text-anchor="middle"
+          font-size="9" font-style="italic" fill="{keyword}">{title}</text>"#,
+                center = Js(x + n.width / 2.0),
+                y = Js(compartment_top + 11.0),
+                keyword = t.keyword,
+                title = escape_xml(title),
+            ));
+            lines_top += COMPARTMENT_TITLE_HEIGHT;
+        }
+        for (i, line) in compartment.lines.iter().enumerate() {
+            parts.push(format!(
+                r#"<text x="{x}" y="{y}"
+          font-size="11" fill="{text}">{line}</text>"#,
+                x = Js(x + 8.0),
+                y = Js(lines_top + 12.0 + i as f64 * LINE_HEIGHT),
+                text = t.text,
+                line = escape_xml(line),
+            ));
+        }
+        compartment_top += COMPARTMENT_PADDING
+            + if compartment.title.is_some() { COMPARTMENT_TITLE_HEIGHT } else { 0.0 }
+            + compartment.lines.len() as f64 * LINE_HEIGHT;
+    }
+    compartment_top
 }
 
 /// A name compartment's tint, up to the box's outline.
@@ -319,46 +386,9 @@ fn render_box_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
         ));
     }
 
-    let divider = |at: f64| {
-        format!(
-            r#"<line x1="{x1}" y1="{at}" x2="{x2}" y2="{at}"
-          stroke="{stroke}" stroke-width="1" />"#,
-            x1 = Js(x),
-            x2 = Js(x + n.width),
-            at = Js(at),
-            stroke = t.box_stroke,
-        )
-    };
-    let mut compartment_top = y + HEADER_HEIGHT;
-    for compartment in &n.compartments {
-        parts.push(divider(compartment_top));
-        let mut lines_top = compartment_top;
-        if let Some(title) = &compartment.title {
-            parts.push(format!(
-                r#"<text x="{center}" y="{y}" text-anchor="middle"
-          font-size="9" font-style="italic" fill="{keyword}">{title}</text>"#,
-                y = Js(compartment_top + 11.0),
-                keyword = t.keyword,
-                title = escape_xml(title),
-            ));
-            lines_top += COMPARTMENT_TITLE_HEIGHT;
-        }
-        for (i, line) in compartment.lines.iter().enumerate() {
-            parts.push(format!(
-                r#"<text x="{x}" y="{y}"
-          font-size="11" fill="{text}">{line}</text>"#,
-                x = Js(x + 8.0),
-                y = Js(lines_top + 12.0 + i as f64 * LINE_HEIGHT),
-                text = t.text,
-                line = escape_xml(line),
-            ));
-        }
-        compartment_top += COMPARTMENT_PADDING
-            + if compartment.title.is_some() { COMPARTMENT_TITLE_HEIGHT } else { 0.0 }
-            + compartment.lines.len() as f64 * LINE_HEIGHT;
-    }
+    let compartment_top = render_compartments(n, x, y + HEADER_HEIGHT, true, &mut parts, t);
     if n.has_children {
-        parts.push(divider(compartment_top));
+        parts.push(divider(n, x, compartment_top, t));
     }
 
     for port in &n.ports {

@@ -1,5 +1,5 @@
-<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="720.652" height="577"
-     viewBox="0 0 720.652 577" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="500.316" height="526"
+     viewBox="0 0 500.316 526" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Software (generated from tests/views/views.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,70 +11,57 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="720.652" height="577" fill="white" />
-  <rect x="8" y="8" width="704.652" height="561" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="500.316" height="526" fill="white" />
+  <rect x="8" y="8" width="484.316" height="510" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L128.615,8 L128.615,22 A8,8 0 0 1 120.61500000000001,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Software</tspan></text>
-  <path d="M588.9490000000001,569 L588.9490000000001,560 A6,6 0 0 1 594.9490000000001,554 L712.652,554 L712.652,559 A10,10 0 0 1 702.652,569 Z"
+  <path d="M368.61299999999994,518 L368.61299999999994,509 A6,6 0 0 1 374.61299999999994,503 L492.316,503 L492.316,508 A10,10 0 0 1 482.316,518 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="704.652" y="565" text-anchor="end" font-size="9" fill="#1a1a1a">tests/views/views.sysml</text>
+  <text x="484.316" y="514" text-anchor="end" font-size="9" fill="#1a1a1a">tests/views/views.sysml</text>
   
-    <g data-file="tests/views/views.sysml" data-line="123"><rect x="146.16800000000006" y="382" width="36.163" height="18"
+    <g data-file="tests/views/views.sysml" data-line="123"><rect x="36" y="331" width="36.163" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="146.16800000000006" y="400" width="428.316" height="135"
+      <rect x="36" y="349" width="428.316" height="135"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="154.16800000000006" y="395" font-size="11" font-weight="600" fill="#1a1a1a">Api</text></g>
-    <g data-file="tests/views/views.sysml" data-line="125"><rect x="171.16800000000006" y="427" width="378.316" height="83"
+      <text x="44" y="344" font-size="11" font-weight="600" fill="#1a1a1a">Api</text></g>
+    <g data-file="tests/views/views.sysml" data-line="125"><rect x="61" y="376" width="378.316" height="83"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M171.66800000000006,459 L171.66800000000006,427.5 L548.984,427.5 L548.984,459 Z" fill="#ccdce5" />
-      <text x="360.326" y="440" text-anchor="middle"
+      <path d="M61.5,408 L61.5,376.5 L438.816,376.5 L438.816,408 Z" fill="#ccdce5" />
+      <text x="250.158" y="389" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="360.326" y="453" text-anchor="middle"
+      <text x="250.158" y="402" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">A module whose name is far wider than its package</text>
-      <line x1="171.16800000000006" y1="459" x2="549.484" y2="459"
+      <line x1="61" y1="408" x2="439.316" y2="408"
           stroke="#40657e" stroke-width="1" />
-      <text x="360.326" y="470" text-anchor="middle"
+      <text x="250.158" y="419" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="179.16800000000006" y="484"
+      <text x="69" y="433"
           font-size="11" fill="#1a1a1a">needs : ~Orders</text>
-      <text x="179.16800000000006" y="499"
+      <text x="69" y="448"
           font-size="11" fill="#1a1a1a">untyped</text></g>
-    <g data-file="tests/views/views.sysml" data-line="130"><rect x="36" y="60" width="49.616" height="18"
+    <g data-file="tests/views/views.sysml" data-line="130"><rect x="74.24849999999998" y="60" width="49.616" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="36" y="78" width="648.652" height="152"
+      <rect x="74.24849999999998" y="78" width="351.819" height="101"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Store</text><a href="store.svg"><title>Open Store</title>
-        <rect x="650.652" y="206" width="34" height="24" fill="#000" fill-opacity="0" />
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="655.652" y="215.5" width="8" height="7" rx="2" />
-          <rect x="671.652" y="215.5" width="8" height="7" rx="2" />
-          <line x1="663.652" y1="219" x2="671.652" y2="219" /></g></a></g>
-    <g data-file="tests/views/views.sysml" data-line="135"><rect x="61" y="105" width="438.652" height="40"
-          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="280.326" y="122" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="280.326" y="135" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">Table :&gt; A module whose name is far wider than its package</text></g>
-    <g data-file="tests/views/views.sysml" data-line="136"><rect x="539.652" y="105" width="120" height="40"
-          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="599.652" y="122" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="599.652" y="135" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">Index</text></g>
-    <g data-file="tests/views/views.sysml" data-line="137"><rect x="220.326" y="165" width="120" height="40"
-          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="280.326" y="182" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="280.326" y="195" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">Log</text></g>
-    <g data-file="tests/views/views.sysml" data-line="138"><rect x="539.652" y="165" width="120" height="40"
-          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="599.652" y="182" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
-      <text x="599.652" y="195" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">Cache</text></g>
+      <text x="82.24849999999998" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Store</text>
+      <text x="250.158" y="89" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">members</text>
+      <text x="82.24849999999998" y="103"
+          font-size="11" fill="#1a1a1a">Table :&gt; A module whose name is far wider than its package</text>
+      <text x="82.24849999999998" y="118"
+          font-size="11" fill="#1a1a1a">Index</text>
+      <text x="82.24849999999998" y="133"
+          font-size="11" fill="#1a1a1a">Log</text>
+      <text x="82.24849999999998" y="148"
+          font-size="11" fill="#1a1a1a">Cache</text><a href="store.svg"><title>Open Store</title>
+        <rect x="359.79449999999997" y="155" width="66.273" height="24" fill="#000" fill-opacity="0" />
+        <text x="392.0675" y="171" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Store</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="397.0675" y="164.5" width="8" height="7" rx="2" />
+          <rect x="413.0675" y="164.5" width="8" height="7" rx="2" />
+          <line x1="405.0675" y1="168" x2="413.0675" y2="168" /></g></a></g>
   
-    <polyline points="360.326,230 360.326,382" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
-    <text x="331.45900000000006" y="309" text-anchor="middle" font-size="9"
+    <polyline points="250.158,179 250.158,331" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    <text x="221.29099999999997" y="258" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;**</text>
 </svg>

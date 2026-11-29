@@ -112,6 +112,12 @@ call, a line would claim a coupling that does not exist. Packages stand in the
 order the model declares them; those no import joins stand in rows, not in one
 long row.
 
+A package that a narrower implementation view draws, one level down, such as a
+view of one layer beside the view of all of them, is drawn closed: its modules
+listed by name in a *members* compartment instead of drawn, its imports kept,
+and the view that draws it named beside the mark. A view of every layer, each
+with a view of its own, becomes an overview of the layers and what they import.
+
 ## Physical view
 
 The product as topology: what connects, mounts and wires to what.
@@ -145,6 +151,11 @@ Each computer is a «part» box listing what is allocated to it, such as
 `allocated sw::recipeEngine`, in its *relationships* compartment, inside the
 device it is fitted in. Nothing is drawn inside a computer: a box drawn inside
 another is its member, and software is not a computer's.
+
+The deployment view has no levels. A view exposes the allocations, not the
+devices it draws, so nothing says that one is another's level below. A large
+deployment is split into views side by side instead, such as one for what runs
+in the air and one for the ground, each exposing a package of its allocations.
 
 ## Process view
 

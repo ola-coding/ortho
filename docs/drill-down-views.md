@@ -176,6 +176,14 @@ Settled with Ola on 2026-11-28, trying each step in the VS Code preview:
   such a function with the rake, Capella sets it in italics, and an FFBD gives
   it a number; none lists its children. A refinement from inside it starts at
   the box.
+- **A closed package of software** lists its modules in a *members*
+  compartment, its imports kept, since the list replaces module boxes with
+  their ports. It closes at the top of its view, where a narrower view, such
+  as one of its layer alone, draws what it holds: a box is drawn closed
+  wherever it opens a level below.
+- **The deployment view has no levels** (decided on 2026-11-29). It exposes
+  allocations, not the devices it draws, so nothing says that one view is
+  another's level below; a large deployment is split into views side by side.
 - **One tab for each kind of view** in the previews, not one for each view. A
   tab starts at the top of its kind and shows the level below in its place,
   with a path above the diagram back up, and a choice of views where a kind

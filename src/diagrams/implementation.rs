@@ -1,10 +1,11 @@
 //! The implementation view: packages of software modules, and what they import.
 use super::connector_ends::{box_size, perform_compartments, type_name};
 use crate::model::graph::{
-    Compartment, DiagramGraph, EdgeKind, GraphEdge, GraphNode, NodeShape, box_of, qualified_name,
+    Compartment, DiagramGraph, EdgeKind, GraphEdge, GraphNode, NodeShape, box_of, compartments_height, qualified_name,
 };
 use crate::model::packages::collect_packages;
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
+use crate::render::svg::PACKAGE_TAB_HEIGHT;
 use crate::render::text_metrics::{Weight, measure_text};
 use std::collections::HashSet;
 
@@ -81,12 +82,15 @@ fn holds_parts(ast: &Ast, package: NodeId) -> bool {
 /// A package box, with its sub-packages and the modules it declares drawn inside it.
 /// A module is a part def. A package-level part usage is an instance, the tree of
 /// deployable parts the deployment view allocates from, not a module, so it is left
-/// off this view.
-fn package_node(ast: &Ast, package: NodeId) -> GraphNode {
+/// off this view. A package in `folded` is drawn closed.
+fn package_node(ast: &Ast, package: NodeId, folded: &HashSet<NodeId>) -> GraphNode {
+    if folded.contains(&package) {
+        return closed_package_node(ast, package);
+    }
     let mut children = Vec::new();
     for member in ast.children(package, Prop::Members) {
         match ast[member].ty {
-            Type::PackageDecl if holds_parts(ast, member) => children.push(package_node(ast, member)),
+            Type::PackageDecl if holds_parts(ast, member) => children.push(package_node(ast, member, folded)),
             Type::PartDef => children.push(module_node(ast, member)),
             _ => {}
         }
@@ -103,6 +107,45 @@ fn package_node(ast: &Ast, package: NodeId) -> GraphNode {
         children: if children.is_empty() { None } else { Some(children) },
         width: 130f64.max(measure_text(name, 12.0, Weight::Bold) + 50.0),
         height: 60.0,
+    }
+}
+
+/// A package drawn closed, since a view of its own draws what it holds one level
+/// down: its name in its tab, and its modules, and any packages of them, listed by
+/// name in a *members* compartment (§8.2.3.5) instead of drawn, as a closed part
+/// lists its parts.
+fn closed_package_node(ast: &Ast, package: NodeId) -> GraphNode {
+    let lines: Vec<String> = ast
+        .children(package, Prop::Members)
+        .filter_map(|member| match ast[member].ty {
+            Type::PartDef => Some(module_heading(ast, member)),
+            Type::PackageDecl if holds_parts(ast, member) => {
+                Some(format!("package {}", ast.text(member, Prop::Name).unwrap_or("")))
+            }
+            _ => None,
+        })
+        .collect();
+    let compartments =
+        if lines.is_empty() { Vec::new() } else { vec![Compartment { title: Some("members".to_string()), lines }] };
+    let name = ast.text(package, Prop::Name).unwrap_or("");
+    let mut width = 130f64.max(measure_text(name, 12.0, Weight::Bold) + 50.0);
+    for compartment in &compartments {
+        for line in &compartment.lines {
+            width = width.max(measure_text(line, 11.0, Weight::Regular) + 16.0);
+        }
+    }
+    let height = if compartments.is_empty() { 60.0 } else { PACKAGE_TAB_HEIGHT + compartments_height(&compartments) };
+    GraphNode {
+        element: Some(package),
+        id: qualified_name(ast, package),
+        shape: NodeShape::Package,
+        keyword: String::new(),
+        name: name.to_string(),
+        compartments,
+        ports: Vec::new(),
+        children: None,
+        width,
+        height,
     }
 }
 
@@ -134,12 +177,20 @@ fn imported_package(ast: &Ast, import: NodeId) -> Option<NodeId> {
 /// its sub-packages and modules inside, and an «import» arrow wherever one of them
 /// imports from another on the view.
 pub fn extract_implementation_graph(ast: &Ast, exposed: &[NodeId]) -> DiagramGraph {
+    extract_folded_implementation_graph(ast, exposed, &HashSet::new())
+}
+
+/// The implementation view with the packages in `folded` drawn closed, as a view per
+/// layer splits the software: each lists its modules instead of drawing them, which
+/// its own view draws one level down. An import from or to a package inside a closed
+/// one is drawn at the closed one.
+pub fn extract_folded_implementation_graph(ast: &Ast, exposed: &[NodeId], folded: &HashSet<NodeId>) -> DiagramGraph {
     let drawn: Vec<NodeId> = exposed
         .iter()
         .copied()
         .filter(|element| ast[*element].ty == Type::PackageDecl && holds_parts(ast, *element))
         .collect();
-    let nodes = drawn.iter().map(|package| package_node(ast, *package)).collect();
+    let nodes = drawn.iter().map(|package| package_node(ast, *package, folded)).collect();
 
     // Imports are drawn between the packages on this view; one reaching outside it,
     // such as a module's import of the function tree, or a package of requirements,
@@ -147,15 +198,27 @@ pub fn extract_implementation_graph(ast: &Ast, exposed: &[NodeId]) -> DiagramGra
     let all_packages: Vec<NodeId> =
         collect_packages(ast, &drawn).into_iter().filter(|package| holds_parts(ast, *package)).collect();
     let package_ids: HashSet<String> = all_packages.iter().map(|package| qualified_name(ast, *package)).collect();
+    // The box a package is drawn as: its own, or the outermost closed one it is in.
+    let shown = |package: NodeId| {
+        let mut outermost = package;
+        let mut above = ast[package].parent;
+        while let Some(at) = above {
+            if folded.contains(&at) && all_packages.contains(&at) {
+                outermost = at;
+            }
+            above = ast[at].parent;
+        }
+        qualified_name(ast, outermost)
+    };
 
     let mut edges: Vec<GraphEdge> = Vec::new();
     let mut seen = HashSet::new();
     for package in &all_packages {
-        let source_id = qualified_name(ast, *package);
+        let source_id = shown(*package);
         for import in ast.children(*package, Prop::Imports) {
             let target_id = imported_package(ast, import)
-                .map(|target| qualified_name(ast, target))
-                .filter(|target_id| package_ids.contains(target_id));
+                .filter(|target| package_ids.contains(&qualified_name(ast, *target)))
+                .map(shown);
             let Some(target_id) = target_id else {
                 continue;
             };

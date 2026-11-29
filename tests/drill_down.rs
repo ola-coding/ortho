@@ -1,7 +1,7 @@
 //! Drill-down views: a model split into a view per level, each box opening the view
 //! one level down that shows what it holds.
 use ortho::diagrams::deployment::extract_deployment_graph;
-use ortho::diagrams::implementation::extract_implementation_graph;
+use ortho::diagrams::implementation::{extract_folded_implementation_graph, extract_implementation_graph};
 use ortho::diagrams::logical::{extract_folded_logical_graph, extract_logical_graph};
 use ortho::diagrams::physical::{extract_folded_physical_graph, extract_physical_graph};
 use ortho::diagrams::use_case::extract_use_case_graph;
@@ -237,7 +237,7 @@ fn draws_a_part_with_a_view_of_its_own_closed_with_its_parts_listed() {
     let ast = &workspace.ast;
     let levels = Levels::new(ast, &all_views(&workspace));
     let view = view(&workspace, "Physical view — Survey Drone");
-    let graph = extract_folded_physical_graph(ast, &exposed_elements(ast, view), &levels.exposed_elsewhere(view));
+    let graph = extract_folded_physical_graph(ast, &exposed_elements(ast, view), &levels.closed(view));
     let nodes = all_nodes(&graph.nodes);
     assert_eq!(
         names(nodes.iter().copied()),
@@ -331,7 +331,7 @@ fn draws_a_branch_with_a_view_of_its_own_closed_with_its_functions_listed() {
     let levels = Levels::new(ast, &all_views(&workspace));
     let upper = view(&workspace, "Logical view");
     let exposed = exposed_elements(ast, upper);
-    let graph = extract_folded_logical_graph(ast, &exposed, &workspace.packages(), &levels.exposed_elsewhere(upper));
+    let graph = extract_folded_logical_graph(ast, &exposed, &workspace.packages(), &levels.closed(upper));
     assert_eq!(names(graph.nodes.iter()), ["MakeBeverage", "prepareWater", "brew", "Brew"]);
     // Closed, the branch is its box alone, as other tools draw a function whose
     // decomposition is elsewhere: the functions under it are not listed.
@@ -359,4 +359,43 @@ fn draws_a_branch_with_a_view_of_its_own_closed_with_its_functions_listed() {
     let all = &views.iter().find(|(written, _)| written == "logical-view.svg").unwrap().1;
     assert_eq!(all.matches("<g data-file=").count(), 6, "every function, and the use case");
     assert!(all.contains("<a href=\"logical-view-prepare-water.svg\">"));
+}
+
+#[test]
+fn draws_a_package_with_a_view_of_its_layer_closed_with_its_modules_listed() {
+    // Each layer is a package exposed by the view of all of them, and one has a view
+    // of its own. A package inside it imports from the other layer.
+    let workspace = parse_ok(
+        "package Application {
+            part def RecipeEngine;
+            package Recipes {
+                private import Control::*;
+                part def Recipe;
+            }
+        }
+        package Control {
+            private import Application::*;
+            part def BrewController;
+        }
+        view 'Implementation view' : GeneralView { expose Application; expose Control; }
+        view 'Implementation view — Application' : GeneralView { expose Application; }",
+    );
+    let ast = &workspace.ast;
+    let levels = Levels::new(ast, &all_views(&workspace));
+    let upper = view(&workspace, "Implementation view");
+    let graph = extract_folded_implementation_graph(ast, &exposed_elements(ast, upper), &levels.closed(upper));
+    let [application, control] = &graph.nodes[..] else { panic!("{:?}", names(graph.nodes.iter())) };
+    // The layer with a view of its own lists its modules, and its package of them; the
+    // other is drawn open, its module inside it.
+    assert!(application.children.is_none());
+    assert_eq!(lines_of(application, "members"), ["RecipeEngine", "package Recipes"]);
+    assert_eq!(names(control.children.iter().flatten()), ["BrewController"]);
+    // The import from inside the closed layer is drawn from it.
+    let imports: Vec<(&str, &str)> = graph.edges.iter().map(|e| (e.source_id.as_str(), e.target_id.as_str())).collect();
+    assert_eq!(imports, [("Application", "Control"), ("Control", "Application")]);
+    // The view of the layer draws it open, and the closed package names it.
+    let views = rendered(&workspace);
+    let svg = |file: &str| &views.iter().find(|(written, _)| written == file).unwrap().1;
+    assert!(svg("implementation-view.svg").contains(">Application</text>\n        <g"));
+    assert!(svg("implementation-view-application.svg").contains(">RecipeEngine</text>"));
 }
