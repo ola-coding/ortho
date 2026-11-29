@@ -116,8 +116,11 @@ modules and packages by name alone, in a row, without their compartments, which
 the view below draws. Its imports are kept, and the view that draws it is named
 beside the mark. The bands of one view stand equally wide, so a view of every
 layer, each with a view of its own, is a stack of them with the imports between,
-shaped for a landscape page. Bands are drawn only where the packages at the top
-of the view stack: ordered by their imports, each on a level of its own. Where
+shaped for a landscape page. The bands stand in one column; an import from one
+layer to the next runs straight down between them, and one that skips a layer
+runs down beside the stack, on its right, or on its left where it leads back
+up. Bands are drawn only where the packages at the top of the view stack:
+ordered by their imports, each on a level of its own. Where
 they stand side by side, because nothing is imported between them or two import
 from the same one, and inside a package the view draws open, such a package is
 drawn closed instead: its modules listed by name in a *members* compartment.

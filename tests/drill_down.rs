@@ -440,6 +440,58 @@ fn draws_bands_only_where_the_layers_stack() {
 }
 
 #[test]
+fn lines_up_a_stack_and_runs_an_import_that_skips_a_layer_down_its_side() {
+    // A above B above C, each with a view of its own. A also imports C, past B, and
+    // C imports A back.
+    let workspace = parse_ok(
+        "package A { private import B; private import C; part def A1; part def A2; }
+         package B { private import C; part def B1; }
+         package C { private import A; part def C1; part def C2; part def C3; }
+         view 'Implementation view' : GeneralView { expose A; expose B; expose C; }
+         view 'A' : GeneralView { expose A; }
+         view 'B' : GeneralView { expose B; }
+         view 'C' : GeneralView { expose C; }",
+    );
+    let views = rendered(&workspace);
+    let svg = &views.iter().find(|(file, _)| file == "implementation-view.svg").unwrap().1;
+    let number = |text: &str, attribute: &str| -> f64 {
+        text.split_once(&format!("{attribute}=\"")).unwrap().1.split_once('"').unwrap().0.parse().unwrap()
+    };
+    // Each band's outline below its tab: its left edge and its width.
+    let band = |name: &str| -> (f64, f64) {
+        let group = svg.split("<g data-file=").find(|group| group.contains(&format!("\">{name}</text>"))).unwrap();
+        let body = group.split("<rect ").nth(2).unwrap();
+        (number(body, "x"), number(body, "width"))
+    };
+    let (a, b, c) = (band("A"), band("B"), band("C"));
+    // In one column, equally wide.
+    assert!(a == b && b == c, "{a:?} {b:?} {c:?}");
+    let (left, right) = (a.0, a.0 + a.1);
+    let lines: Vec<Vec<(f64, f64)>> = svg
+        .split("<polyline points=\"")
+        .skip(1)
+        .map(|rest| {
+            let points = rest.split_once('"').unwrap().0;
+            points
+                .split(' ')
+                .map(|point| {
+                    let (x, y) = point.split_once(',').unwrap();
+                    (x.parse().unwrap(), y.parse().unwrap())
+                })
+                .collect()
+        })
+        .collect();
+    assert_eq!(lines.len(), 4);
+    // Two straight down the middle, from one layer to the next; one down the right,
+    // past B; one back up the left.
+    let middle = (left + right) / 2.0;
+    let straight = lines.iter().filter(|line| line.len() == 2 && line.iter().all(|p| (p.0 - middle).abs() < 0.01));
+    assert_eq!(straight.count(), 2);
+    assert!(lines.iter().any(|line| line.len() == 4 && line[1].0 > right && line[3].1 > line[0].1));
+    assert!(lines.iter().any(|line| line.len() == 4 && line[1].0 < left && line[3].1 < line[0].1));
+}
+
+#[test]
 fn lists_the_members_of_a_package_with_a_view_of_its_own_inside_another() {
     // Inside a package the view draws open, a closed package is one member among
     // others: it lists its modules rather than stand as a band.

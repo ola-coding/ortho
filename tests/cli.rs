@@ -54,7 +54,7 @@ fn says_its_version() {
 #[test]
 fn renders_the_examples_as_their_committed_diagrams() {
     // The web shop has no hardware, so no physical or deployment view.
-    for (example, views) in [("coffee-machine", 7), ("survey-drone", 21), ("web-shop", 5)] {
+    for (example, views) in [("coffee-machine", 15), ("survey-drone", 21), ("web-shop", 5)] {
         let out = scratch(example);
         let output = ortho(&["render", &format!("examples/{example}"), "-o", path(&out)]);
         assert!(output.status.success(), "{}", stderr(&output));
@@ -111,7 +111,7 @@ fn reads_a_file_named_twice_or_inside_a_folder_named_too_once() {
         path(&out),
     ]);
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(files_in(&out).len(), 7);
+    assert_eq!(files_in(&out).len(), 15);
 }
 
 #[test]

@@ -7,6 +7,7 @@ use crate::diagrams::requirements::{documentation, extract_requirements, has_der
 use crate::diagrams::sequence::extract_sequence_model;
 use crate::diagrams::use_case::extract_use_case_graph;
 use crate::layout::elk::{Algorithm, LayoutOptions, grid_width, layout_graph};
+use crate::layout::stack::line_up_stack;
 use crate::layout::tree::layout_closed_tree;
 use crate::layout::use_case::layout_use_cases;
 use crate::layout::{SourceMark, ViewLink};
@@ -118,6 +119,9 @@ fn render_diagram(
         }
         Layout::Elk(options) => layout_graph(&graph, options)?,
     };
+    if kind == DiagramKind::Implementation {
+        line_up_stack(&mut laid_out);
+    }
     for node in &mut laid_out.nodes {
         node.source = source_mark(workspace, node.element);
         node.opens = node.element.and_then(|element| links.get(&element)).cloned();

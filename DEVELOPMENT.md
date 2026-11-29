@@ -621,8 +621,25 @@ Open, in priority order:
       though a straight one is 36 px long (`edgeNodeBetweenLayers`). The
       drone's stack is 920 × 660 px, full size on landscape A4, where its
       column of lists was 266 × 839.
-    - [ ] The coffee machine and the web shop split their largest views by
-      level.
+    - [x] **The coffee machine in levels** (with Ola, 2026-11-29): its
+      physical view, the largest, is the machine in four subsystems, water,
+      coffee, milk and electronics, each a view of its own one level down;
+      the machine's view, 709 × 720 px, prints at 99 % where all eleven parts
+      printed at 86 %. Its logical tree, two software layers, use cases and
+      deployment fit their pages, so they keep one view each. Its scenario's
+      lifelines are named for their role, `temperature : TemperatureController`,
+      which brings it from 71 % to 83 %. Its software is a stack of four
+      layers, a view each: application, control, a platform of UI toolkit,
+      device drivers and serial link, and the operating systems, Zephyr for
+      the board and embedded Linux for the touch panel, whose interface runs on
+      a processor of its own. The panel's application reaches the platform
+      past the control, so a stack's bands are now lined up by ortho after
+      ELK (`line_up_stack`), an import past a layer running down beside them.
+      A review for loose ends added the scenario's heating to steam and the
+      milk controller's reply, and tests that every module runs somewhere,
+      named after itself, and that every message travels on an API between
+      its two ends. 15 views.
+    - [ ] The web shop splits its largest views by level.
     - [ ] VIEWS.md, LANGUAGE.md and `ai/` say to add a view per level for
       every view (the physical, logical and implementation views already do),
       and the A4 warning suggests it.

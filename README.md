@@ -214,7 +214,9 @@ Three complete models, each with its views and requirements in its
 `diagrams/` folder:
 
 - [coffee-machine](examples/coffee-machine/): a bean-to-cup coffee machine,
-  the best place to start reading.
+  the best place to start reading, in two levels: the machine, then each of
+  its four subsystems, and the software's stack, then each of its four
+  layers.
 - [survey-drone](examples/survey-drone/): an autonomous drone that maps a
   ground area, from planning the mission to a layered 3D map, its large views
   split by level: a stack of software from the operating systems up, and

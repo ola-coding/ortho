@@ -1,0 +1,74 @@
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="565.756" height="255"
+     viewBox="0 0 565.756 255" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>Implementation view — Platform (generated from examples/coffee-machine/implementation.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="565.756" height="255" fill="white" />
+  <rect x="8" y="8" width="549.756" height="239" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L273.298,8 L273.298,22 A8,8 0 0 1 265.298,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Platform</tspan></text>
+  <path d="M322.15599999999995,247 L322.15599999999995,238 A6,6 0 0 1 328.15599999999995,232 L557.756,232 L557.756,237 A10,10 0 0 1 547.756,247 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="549.756" y="243" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/implementation.sysml</text>
+  
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="136"><rect x="36" y="60" width="69.74600000000001" height="18"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <rect x="36" y="78" width="493.756" height="135"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Platform</text></g>
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="141"><rect x="61" y="105" width="120" height="83"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M61.5,137 L61.5,105.5 L180.5,105.5 L180.5,137 Z" fill="#ccdce5" />
+      <text x="121" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="121" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">UiToolkit</text>
+      <line x1="61" y1="137" x2="181" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="121" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="69" y="162"
+          font-size="11" fill="#1a1a1a">screen : ScreenApi</text>
+      <text x="69" y="177"
+          font-size="11" fill="#1a1a1a">posix : ~PosixApi</text></g>
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="147"><rect x="221" y="105" width="123.756" height="83"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M221.5,137 L221.5,105.5 L344.256,105.5 L344.256,137 Z" fill="#ccdce5" />
+      <text x="282.878" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="282.878" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">DeviceDrivers</text>
+      <line x1="221" y1="137" x2="344.756" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="282.878" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="229" y="162"
+          font-size="11" fill="#1a1a1a">devices : DeviceApi</text>
+      <text x="229" y="177"
+          font-size="11" fill="#1a1a1a">posix : ~PosixApi</text></g>
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="154"><rect x="384.756" y="105" width="120" height="83"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M385.256,137 L385.256,105.5 L504.256,105.5 L504.256,137 Z" fill="#ccdce5" />
+      <text x="444.756" y="118" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
+      <text x="444.756" y="131" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">SerialLink</text>
+      <line x1="384.756" y1="137" x2="504.756" y2="137"
+          stroke="#40657e" stroke-width="1" />
+      <text x="444.756" y="148" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">ports</text>
+      <text x="392.756" y="162"
+          font-size="11" fill="#1a1a1a">link : LinkApi</text>
+      <text x="392.756" y="177"
+          font-size="11" fill="#1a1a1a">posix : ~PosixApi</text></g>
+  
+</svg>

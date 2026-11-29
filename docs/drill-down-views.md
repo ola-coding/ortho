@@ -184,7 +184,10 @@ Settled with Ola on 2026-11-28, trying each step in the VS Code preview:
   level of its own. Packages side by side, four domains importing nothing from
   each other or two layers on one level, would set their bands in one row
   (1662 px for the four), so they list their modules in a *members*
-  compartment, as a closed package inside one drawn open does. Either way its
+  compartment, as a closed package inside one drawn open does. The bands
+  stand in one column, an import past a layer running down beside the stack
+  (`line_up_stack`): ELK would make room for its line beside the layer it
+  passes and move that layer aside, as it did the coffee machine's control. Either way its
   imports are kept, and the view below draws its modules with their ports: a
   box is drawn closed wherever it opens a level below.
 - **The deployment view has no levels** (decided on 2026-11-29). It exposes

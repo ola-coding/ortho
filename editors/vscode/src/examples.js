@@ -11,7 +11,7 @@ const EXAMPLES = [
   {
     name: 'coffee-machine',
     label: 'Coffee machine',
-    detail: 'All six views, from what users ask for to the board that runs each program.',
+    detail: 'All six views, from what users ask for to the processor that runs each program.',
   },
   {
     name: 'survey-drone',

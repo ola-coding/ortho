@@ -141,6 +141,8 @@ package Hardware {
 
     // --- electronics -------------------------------------------------------
     part def ControlBoard {
+        doc /* A board with a dual-core microcontroller: drives the devices over
+             * their looms, and talks to the touch panel over its own. */
         attribute mcuCores : Integer = 2;
         port powerIn : ~PowerPort;
         port uiLink : ControlPort;
@@ -150,6 +152,7 @@ package Hardware {
     }
 
     part def TouchDisplay {
+        doc /* A touch panel with a processor of its own, for the user interface. */
         perform beverage.controlMachine.selectBeverage;
         satisfy 'Choice of beverage';
 
@@ -164,6 +167,54 @@ package Hardware {
         port powerOut : PowerPort;
     }
 
+    // --- subsystems --------------------------------------------------------
+    // The machine in four: what makes hot water and steam, what grinds and brews,
+    // what froths milk, and what powers and runs the rest. Each is opened up one
+    // level down, in a view of its own.
+    part def WaterSystem {
+        part tank : WaterTank;
+        part pump : WaterPump;
+        part heater : Thermoblock;
+
+        connect tank.waterOut to pump.waterIn;
+        connect pump.waterOut to heater.waterIn;
+
+        flow of Water from tank.waterOut.water to pump.waterIn.water;
+        flow of Water from pump.waterOut.water to heater.waterIn.water;
+    }
+
+    part def CoffeeSystem {
+        part hopper : BeanHopper;
+        part grinder : Grinder;
+        part brewUnit : BrewUnit;
+
+        connect hopper.beansOut to grinder.beansIn;
+        connect grinder.groundsOut to brewUnit.groundsIn;
+
+        flow of CoffeeBeans from hopper.beansOut.beans to grinder.beansIn.beans;
+        flow of GroundCoffee from grinder.groundsOut.grounds to brewUnit.groundsIn.grounds;
+    }
+
+    part def MilkSystem {
+        part milkTube : MilkTube;
+        part wand : SteamWand;
+
+        connect milkTube.milkOut to wand.milkIn;
+
+        flow of Milk from milkTube.milkOut.milk to wand.milkIn.milk;
+    }
+
+    part def Electronics {
+        part psu : MainsSupply;
+        part controller : ControlBoard;
+        part display : TouchDisplay;
+
+        connect psu.powerOut to controller.powerIn;
+        interface : ControlLink connect controller.uiLink to display.ctrlIn;
+
+        flow of ElectricPower from psu.powerOut.power to controller.powerIn.power;
+    }
+
     // --- the machine -------------------------------------------------------
     // The machine as built: the subject of every use case, opened up.
     part def CoffeeMachine :> SystemUseCases::CoffeeMachine {
@@ -174,56 +225,45 @@ package Hardware {
 
         attribute width : LengthValue = 280 [mm];
 
-        part tank : WaterTank;
-        part pump : WaterPump;
-        part heater : Thermoblock;
-        part hopper : BeanHopper;
-        part grinder : Grinder;
-        part brewUnit : BrewUnit;
-        part milkTube : MilkTube;
-        part wand : SteamWand;
-        part controller : ControlBoard;
-        part display : TouchDisplay;
-        part psu : MainsSupply;
+        part water : WaterSystem;
+        part coffee : CoffeeSystem;
+        part milk : MilkSystem;
+        part electronics : Electronics;
 
-        // Water and steam
-        connect tank.waterOut to pump.waterIn;
-        connect pump.waterOut to heater.waterIn;
-        connect heater.hotWaterOut to brewUnit.waterIn;
-        connect heater.steamOut to wand.steamIn;
-        connect milkTube.milkOut to wand.milkIn;
+        // Hot water to the brew unit, and steam to the wand
+        connect water.heater.hotWaterOut to coffee.brewUnit.waterIn;
+        connect water.heater.steamOut to milk.wand.steamIn;
 
-        // Beans and grounds
-        connect hopper.beansOut to grinder.beansIn;
-        connect grinder.groundsOut to brewUnit.groundsIn;
+        flow of HotWater from water.heater.hotWaterOut.hotWater to coffee.brewUnit.waterIn.hotWater;
+        flow of Steam from water.heater.steamOut.steam to milk.wand.steamIn.steam;
 
-        // Mains
-        connect psu.powerOut to controller.powerIn;
-
-        // What passes through those connections, and which way
-        flow of Water from tank.waterOut.water to pump.waterIn.water;
-        flow of Water from pump.waterOut.water to heater.waterIn.water;
-        flow of HotWater from heater.hotWaterOut.hotWater to brewUnit.waterIn.hotWater;
-        flow of Steam from heater.steamOut.steam to wand.steamIn.steam;
-        flow of Milk from milkTube.milkOut.milk to wand.milkIn.milk;
-        flow of CoffeeBeans from hopper.beansOut.beans to grinder.beansIn.beans;
-        flow of GroundCoffee from grinder.groundsOut.grounds to brewUnit.groundsIn.grounds;
-        flow of ElectricPower from psu.powerOut.power to controller.powerIn.power;
-
-        // Control looms, each carrying the same contract
-        interface : ControlLink connect controller.waterCtrl to pump.ctrlIn;
-        interface : ControlLink connect controller.waterCtrl to heater.ctrlIn;
-        interface : ControlLink connect controller.coffeeCtrl to grinder.ctrlIn;
-        interface : ControlLink connect controller.coffeeCtrl to brewUnit.ctrlIn;
-        interface : ControlLink connect controller.milkCtrl to wand.ctrlIn;
-        interface : ControlLink connect controller.uiLink to display.ctrlIn;
+        // Control looms from the board, each carrying the same contract
+        interface : ControlLink connect electronics.controller.waterCtrl to water.pump.ctrlIn;
+        interface : ControlLink connect electronics.controller.waterCtrl to water.heater.ctrlIn;
+        interface : ControlLink connect electronics.controller.coffeeCtrl to coffee.grinder.ctrlIn;
+        interface : ControlLink connect electronics.controller.coffeeCtrl to coffee.brewUnit.ctrlIn;
+        interface : ControlLink connect electronics.controller.milkCtrl to milk.wand.ctrlIn;
     }
 
     // The machine itself, named once so deployment.sysml can allocate to the
     // boards inside it: a reference into a definition has to start at a usage.
     part machine : CoffeeMachine;
 
+    // The machine, the top level; each subsystem is detailed one level down in a
+    // view of its own.
     view 'Physical view — Coffee Machine' : InterconnectionView {
         expose machine;
+    }
+    view 'Physical view — Water system' : InterconnectionView {
+        expose machine::water;
+    }
+    view 'Physical view — Coffee system' : InterconnectionView {
+        expose machine::coffee;
+    }
+    view 'Physical view — Milk system' : InterconnectionView {
+        expose machine::milk;
+    }
+    view 'Physical view — Electronics' : InterconnectionView {
+        expose machine::electronics;
     }
 }

@@ -16,7 +16,7 @@ use std::collections::HashSet;
 mod common;
 use common::{all_nodes, exposed_by_view, lines_of, names, sorted_names};
 
-/// One file per view.
+/// One file per view, and the verification cases.
 const ALL: &[&str] = &[
     "use-case.sysml",
     "logical.sysml",
@@ -25,6 +25,7 @@ const ALL: &[&str] = &[
     "deployment.sysml",
     "process.sysml",
     "requirements.sysml",
+    "verification.sysml",
 ];
 
 /// The view whose file declares everything it draws, and names no other.
@@ -51,7 +52,7 @@ fn physical() -> DiagramGraph {
 }
 
 #[test]
-fn parses_and_links_all_seven_files_as_one_workspace() {
+fn parses_and_links_all_eight_files_as_one_workspace() {
     let workspace = parse_set(ALL);
     let packages: Vec<_> =
         workspace.packages().into_iter().map(|p| workspace.ast.text(p, Prop::Name).unwrap()).collect();
@@ -63,10 +64,13 @@ fn parses_and_links_all_seven_files_as_one_workspace() {
             "Apis",
             "Application",
             "Control",
+            "Platform",
+            "OperatingSystems",
             "Hardware",
             "Deployment",
             "MakeCappuccinoScenario",
-            "SystemRequirements"
+            "SystemRequirements",
+            "SystemVerification"
         ]
     );
 }
@@ -153,10 +157,19 @@ fn logical_view_each_tree_refines_the_use_cases_it_details_and_none_goes_unrefin
 }
 
 #[test]
-fn implementation_view_the_application_layer_depends_on_control_never_the_reverse() {
+fn implementation_view_a_stack_each_layer_depending_on_those_below_never_the_reverse() {
     let graph = implementation();
+    assert_eq!(names(&graph.nodes), ["Application", "Control", "Platform", "OperatingSystems"]);
     let imports: Vec<String> = graph.edges.iter().map(|e| format!("{} -> {}", e.source_id, e.target_id)).collect();
-    assert_eq!(imports, ["Application -> Control"]);
+    // The panel's application has no control below it: it reaches the platform
+    // itself, for its screens and the line to the board.
+    assert_eq!(
+        imports,
+        ["Application -> Control", "Application -> Platform", "Control -> Platform", "Platform -> OperatingSystems"]
+    );
+    // An operating system for the board, and one for the touch panel's interface.
+    let os = graph.nodes.iter().find(|n| n.name == "OperatingSystems").unwrap();
+    assert_eq!(names(os.children.iter().flatten()), ["RealTimeOs", "EmbeddedLinux"]);
 
     // `sw`, the tree of deployable parts, is an instance, not a module.
     let all = names(all_nodes(&graph.nodes));
@@ -165,7 +178,7 @@ fn implementation_view_the_application_layer_depends_on_control_never_the_revers
 }
 
 #[test]
-fn implementation_view_the_recipe_engine_offers_one_api_and_needs_three() {
+fn implementation_view_the_recipe_engine_offers_one_api_and_needs_three_and_the_link() {
     let graph = implementation();
     let all = all_nodes(&graph.nodes);
     let ports = |name: &str| lines_of(all.iter().find(|n| n.name == name).unwrap(), "ports");
@@ -174,18 +187,30 @@ fn implementation_view_the_recipe_engine_offers_one_api_and_needs_three() {
     // calling those.
     assert_eq!(
         ports("RecipeEngine"),
-        ["recipe : RecipeApi", "temperature : ~TemperatureApi", "brew : ~BrewApi", "milk : ~MilkApi"]
+        [
+            "recipe : RecipeApi",
+            "temperature : ~TemperatureApi",
+            "brew : ~BrewApi",
+            "milk : ~MilkApi",
+            "link : ~LinkApi"
+        ]
     );
-    // The panel asks the engine; the engine drives the controllers.
-    assert_eq!(ports("UiApp"), ["recipe : ~RecipeApi"]);
-    assert_eq!(ports("BrewController"), ["brew : BrewApi"]);
+    // The panel asks the engine, over the serial link; the engine drives the
+    // controllers, and each controller its device through its driver.
+    assert_eq!(ports("UiApp"), ["recipe : ~RecipeApi", "screen : ~ScreenApi", "link : ~LinkApi"]);
+    assert_eq!(ports("BrewController"), ["brew : BrewApi", "devices : ~DeviceApi"]);
 }
 
 #[test]
-fn physical_view_the_machine_as_nested_parts_looms_named_by_their_interface() {
+fn physical_view_the_machine_in_four_subsystems_looms_named_by_their_interface() {
     let graph = physical();
     assert_eq!(names(&graph.nodes), ["machine : CoffeeMachine"]);
-    let parts = names(graph.nodes[0].children.as_deref().unwrap());
+    let subsystems = graph.nodes[0].children.as_deref().unwrap();
+    assert_eq!(
+        names(subsystems),
+        ["water : WaterSystem", "coffee : CoffeeSystem", "milk : MilkSystem", "electronics : Electronics"]
+    );
+    let parts: Vec<&str> = subsystems.iter().flat_map(|s| names(s.children.as_deref().unwrap())).collect();
     assert_eq!(parts.len(), 11);
     for part in ["heater : Thermoblock", "controller : ControlBoard", "milkTube : MilkTube"] {
         assert!(parts.contains(&part), "{part}");
@@ -221,13 +246,14 @@ fn realization_every_function_is_performed_by_something_and_every_part_but_the_b
     assert_eq!(frothers, ["MilkController", "wand : SteamWand"]);
     // The other direction: every part inside the machine performs a function of its
     // own, except the board, whose functions are those of the software deployed on it.
-    let parts = hardware.nodes[0].children.as_deref().unwrap();
-    let idle = names(parts.iter().filter(|n| n.compartments.is_empty()));
+    let subsystems = hardware.nodes[0].children.as_deref().unwrap();
+    let parts = subsystems.iter().flat_map(|s| s.children.as_deref().unwrap());
+    let idle = names(parts.filter(|n| n.compartments.is_empty()));
     assert_eq!(idle, ["controller : ControlBoard"]);
 }
 
 #[test]
-fn deployment_view_five_programs_on_two_hosts_inside_the_machine() {
+fn deployment_view_each_processor_runs_its_own_operating_system() {
     let workspace = parse_set(&[
         "deployment.sysml",
         "implementation.sysml",
@@ -238,16 +264,102 @@ fn deployment_view_five_programs_on_two_hosts_inside_the_machine() {
     ]);
     let graph = extract_deployment_graph(&workspace.ast, &exposed_by_view(&workspace), &workspace.packages());
     assert!(graph.edges.is_empty());
-    // Both hosts are fitted in the machine, so they share its frame.
+    // Both hosts are fitted in the machine's electronics, so they share its frame,
+    // inside the machine's.
     assert_eq!(names(&graph.nodes), ["machine : CoffeeMachine"]);
-    let hosts = graph.nodes[0].children.as_deref().unwrap();
+    let electronics = graph.nodes[0].children.as_deref().unwrap();
+    assert_eq!(names(electronics), ["electronics : Electronics"]);
+    let hosts = electronics[0].children.as_deref().unwrap();
     let mut ids: Vec<&str> = hosts.iter().map(|n| n.id.as_str()).collect();
     ids.sort();
-    assert_eq!(ids, ["Hardware::CoffeeMachine::controller", "Hardware::CoffeeMachine::display"]);
+    assert_eq!(ids, ["Hardware::Electronics::controller", "Hardware::Electronics::display"]);
     assert!(hosts.iter().all(|h| h.keyword == "part"));
+    let runs = |host: &str| -> Vec<&str> {
+        let host = hosts.iter().find(|h| h.id.ends_with(host)).unwrap();
+        host.compartments[0].lines.iter().map(String::as_str).collect()
+    };
+    // The panel runs its interface on embedded Linux; the board the recipe and the
+    // control, on a real-time OS. Each reaches the other over the serial link.
+    assert_eq!(
+        runs("display"),
+        [
+            "allocated sw::display::embeddedLinux",
+            "allocated sw::display::uiToolkit",
+            "allocated sw::display::serialLink",
+            "allocated sw::display::uiApp",
+        ]
+    );
+    assert_eq!(runs("controller")[0], "allocated sw::controller::realTimeOs");
+    assert!(runs("controller").contains(&"allocated sw::controller::serialLink"));
     let placed: Vec<&String> = hosts.iter().flat_map(|n| n.compartments.iter().flat_map(|c| &c.lines)).collect();
-    assert_eq!(placed.len(), 5);
-    assert_eq!(placed.iter().collect::<HashSet<_>>().len(), 5);
+    assert_eq!(placed.len(), 11);
+    assert_eq!(placed.iter().collect::<HashSet<_>>().len(), 11);
+}
+
+#[test]
+fn deployment_view_every_module_runs_somewhere_named_after_itself() {
+    // Every module of implementation.sysml is deployed, each usage named after its
+    // definition, so a reader finds `UiApp` of the implementation view on the
+    // deployment view as `uiApp`.
+    let text = |file: &str| std::fs::read_to_string(common::repository().join("examples/coffee-machine").join(file));
+    let (implementation, deployment) = (text("implementation.sysml").unwrap(), text("deployment.sysml").unwrap());
+    let modules: HashSet<&str> = implementation
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("part def "))
+        .map(|rest| rest.trim_end_matches(" {").trim_end_matches(';'))
+        .collect();
+    let usages: Vec<(&str, &str)> = deployment
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("part ")?.strip_suffix(';')?.split_once(" : "))
+        .collect();
+    let deployed: HashSet<&str> = usages.iter().map(|(_, ty)| ty.rsplit("::").next().unwrap()).collect();
+    assert_eq!(deployed, modules);
+    for (name, ty) in usages {
+        let module = ty.rsplit("::").next().unwrap();
+        assert_eq!(format!("{}{}", module[..1].to_lowercase(), &module[1..]), name, "{ty}");
+    }
+}
+
+#[test]
+fn process_view_each_message_carries_an_item_an_api_between_its_ends_carries() {
+    let workspace =
+        parse_set(&["process.sysml", "implementation.sysml", "logical.sysml", "use-case.sysml", "requirements.sysml"]);
+    let sequence = extract_sequence_model(&workspace.ast, &exposed_by_view(&workspace));
+    let graph = implementation();
+    let modules = all_nodes(&graph.nodes);
+    // The items each port def carries, from implementation.sysml's text.
+    let text =
+        std::fs::read_to_string(common::repository().join("examples/coffee-machine/implementation.sysml")).unwrap();
+    let mut carries: Vec<(String, Vec<String>)> = Vec::new();
+    for line in text.lines().map(str::trim) {
+        if let Some(def) = line.strip_prefix("port def ").and_then(|rest| rest.strip_suffix(" {")) {
+            carries.push((def.to_string(), Vec::new()));
+        } else if let Some((_, item)) = line.strip_suffix(';').and_then(|line| line.split_once(" : "))
+            && (line.starts_with("in ") || line.starts_with("out ") || line.starts_with("inout "))
+        {
+            carries.last_mut().unwrap().1.push(item.to_string());
+        }
+    }
+    let apis_of = |module: &str| -> Vec<String> {
+        let Some(node) = modules.iter().find(|n| n.name == module) else { return Vec::new() };
+        lines_of(node, "ports").iter().map(|port| port.rsplit(['~', ' ']).next().unwrap().to_string()).collect()
+    };
+    let module_of = |id: &str| {
+        let lifeline = sequence.lifelines.iter().find(|l| l.id == id).unwrap();
+        lifeline.label.rsplit(" : ").next().unwrap().to_string()
+    };
+    let mut checked = 0;
+    for message in sequence.messages.iter().filter(|m| m.source_id != m.target_id) {
+        let Some((_, item)) = message.label.split_once(" of ") else { continue };
+        let (from, to) = (module_of(&message.source_id), module_of(&message.target_id));
+        let shared = apis_of(&from)
+            .into_iter()
+            .filter(|api| apis_of(&to).contains(api))
+            .any(|api| carries.iter().any(|(def, items)| *def == api && items.iter().any(|carried| carried == item)));
+        assert!(shared, "{} from {from} to {to}: no API between them carries {item}", message.label);
+        checked += 1;
+    }
+    assert_eq!(checked, 5);
 }
 
 #[test]
@@ -260,11 +372,11 @@ fn process_view_one_press_produces_a_cappuccino() {
         lifelines,
         [
             "user : User",
-            "uiApp : UiApp",
-            "recipeEngine : RecipeEngine",
-            "temperatureController : TemperatureController",
-            "brewController : BrewController",
-            "milkController : MilkController",
+            "ui : UiApp",
+            "recipe : RecipeEngine",
+            "temperature : TemperatureController",
+            "brew : BrewController",
+            "milk : MilkController",
         ]
     );
     assert_eq!(sequence.messages[0].label, "selectCappuccino");
@@ -272,7 +384,7 @@ fn process_view_one_press_produces_a_cappuccino() {
 }
 
 #[test]
-fn renders_all_seven_views_each_to_a_file_named_after_it() {
+fn renders_all_fifteen_views_each_to_a_file_named_after_it() {
     let workspace = parse_set(ALL);
     let ast = &workspace.ast;
     let rendering = render_views(&workspace, &LIGHT, "diagrams").unwrap();
@@ -285,7 +397,15 @@ fn renders_all_seven_views_each_to_a_file_named_after_it() {
             (DiagramKind::UseCase, "use-case-view-coffee-machine.svg"),
             (DiagramKind::Logical, "logical-view-coffee-machine.svg"),
             (DiagramKind::Implementation, "implementation-view-coffee-machine.svg"),
+            (DiagramKind::Implementation, "implementation-view-application.svg"),
+            (DiagramKind::Implementation, "implementation-view-control.svg"),
+            (DiagramKind::Implementation, "implementation-view-platform.svg"),
+            (DiagramKind::Implementation, "implementation-view-operating-systems.svg"),
             (DiagramKind::Physical, "physical-view-coffee-machine.svg"),
+            (DiagramKind::Physical, "physical-view-water-system.svg"),
+            (DiagramKind::Physical, "physical-view-coffee-system.svg"),
+            (DiagramKind::Physical, "physical-view-milk-system.svg"),
+            (DiagramKind::Physical, "physical-view-electronics.svg"),
             (DiagramKind::Deployment, "deployment-view-coffee-machine.svg"),
             (DiagramKind::Process, "process-view-coffee-machine.svg"),
             (DiagramKind::Requirements, "requirements-coffee-machine.md"),
@@ -301,4 +421,26 @@ fn renders_all_seven_views_each_to_a_file_named_after_it() {
     // Each diagram names the file that declares its view.
     let physical = rendering.rendered.iter().find(|r| diagram_kind(ast, r.view) == DiagramKind::Physical).unwrap();
     assert!(physical.result.content.contains("examples/coffee-machine/physical.sysml"));
+
+    // Every view reads on landscape A4. The machine's physical view draws its four
+    // subsystems closed, each opening its own view one level down, which opens
+    // nothing further.
+    assert!(rendering.rendered.iter().all(|r| r.warning.is_none()));
+    let svg = |file: &str| &rendering.rendered.iter().find(|r| r.file == file).unwrap().result.content;
+    // Every requirement is met by something, and shown to be.
+    let table = svg("requirements-coffee-machine.md");
+    assert!(table.contains("18 requirements, all satisfied, all verified."));
+    let top = svg("physical-view-coffee-machine.svg");
+    for subsystem in ["water-system", "coffee-system", "milk-system", "electronics"] {
+        assert!(top.contains(&format!("<a href=\"physical-view-{subsystem}.svg\">")), "{subsystem}");
+        assert!(!svg(&format!("physical-view-{subsystem}.svg")).contains("<a href="), "{subsystem}");
+    }
+    assert_eq!(top.matches("<a href=").count(), 4);
+
+    // The software too: the stack, each layer a band opening its own view.
+    let stack = svg("implementation-view-coffee-machine.svg");
+    for layer in ["application", "control", "platform", "operating-systems"] {
+        assert!(stack.contains(&format!("<a href=\"implementation-view-{layer}.svg\">")), "{layer}");
+    }
+    assert_eq!(stack.matches("<a href=").count(), 4);
 }

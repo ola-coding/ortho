@@ -1,5 +1,6 @@
 pub mod elk;
 pub mod flow_labels;
+pub mod stack;
 pub mod tree;
 pub mod use_case;
 
