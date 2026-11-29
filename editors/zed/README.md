@@ -26,12 +26,11 @@ It is made for models that AI agents write and people review.
   requirement or a part that satisfies it, and Zed opens the line that
   declares it. On a view's declaration, the code action *Show
   in the preview* (Ctrl-., or Cmd-. on a Mac) turns the page to that view.
-- **Level by level.** A box that a view of its own shows one level down, such
-  as a drone in a physical view of its own, carries a small mark of two linked
-  boxes in its bottom-right corner. On the physical, logical and
-  implementation views it is drawn closed, naming its view beside the mark; a
-  closed part lists its parts, and a closed package its modules. Double-click the box and
-  the same tab shows that level; the path above the diagram leads back up.
+- **Level by level.** A subsystem, a branch of functions or a layer of
+  software that has a view of its own is drawn closed, with a small mark of
+  two linked boxes and the name of its view; layers that stack are drawn as a
+  stack. Double-click the box and the same tab shows that level; the path
+  above the diagram leads back up.
 - **Problems as you type,** in every file of the model, not only the one
   open: a name that does not resolve, a syntax error, or two views that
   disagree, such as a function nothing performs. Zed's project diagnostics

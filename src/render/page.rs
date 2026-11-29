@@ -30,7 +30,7 @@ pub fn page_warning(heading: &str, width: f64, height: f64) -> Option<String> {
     let too = if PAGE_WIDTH / width < PAGE_HEIGHT / height { "wide" } else { "tall" };
     Some(format!(
         "'{heading}' is too {too} for landscape A4 ({} × {} px): its names would print at {points:.1} pt. \
-         Split the view into smaller ones.",
+         Split it into a view per level or concern: a subsystem, a layer, a branch of functions or a scenario.",
         width.round(),
         height.round()
     ))

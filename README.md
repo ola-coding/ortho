@@ -33,6 +33,9 @@ one model.
 - **One program, nothing else.** No modelling tool, no licence server, no
   Java and no network calls. The same model gives the same SVG on a laptop
   and in CI.
+- **Big models, level by level.** Give a subsystem, a branch of functions or
+  a layer of software a view of its own, and the view above draws it closed,
+  linked to it; software that stacks in layers is drawn as a stack.
 - **Made for paper and slides.** Diagrams are sized for landscape A4, with a
   dark theme for slides.
 
@@ -77,11 +80,13 @@ view is for, and [LANGUAGE.md](LANGUAGE.md) what to write for it.
 ## Requirements
 
 A `GridView` of requirements is written rather than drawn: a specification in
-Markdown, which GitHub shows as it is. Each requirement gets a heading and a
-box with its ID, statement, rationale and status; a traceability table at the
-end links each to the parts and modules that satisfy it, and to the
-verification cases that verify it. This requirement of the
-[coffee machine](examples/coffee-machine/diagrams/requirements-coffee-machine.md)
+Markdown, which GitHub shows as it is, with a box for each requirement's ID,
+statement, rationale and status, and a traceability table linking each to the
+parts and modules that satisfy it and the verification cases that verify it.
+This requirement, with `satisfy 'Water capacity';` in the water tank's part
+def, is written as the
+[coffee machine's](examples/coffee-machine/diagrams/requirements-coffee-machine.md)
+REQ-5:
 
 ```sysml
 requirement <'REQ-5'> 'Water capacity' {
@@ -89,23 +94,6 @@ requirement <'REQ-5'> 'Water capacity' {
     @Rationale { text = "About a day's coffee for a household of four, so the tank needs filling once a day at most."; }
 }
 ```
-
-with `satisfy 'Water capacity';` in the water tank's part def, is written as
-
-| ID | Statement | Rationale | Status |
-|:---|:---|:---|:---|
-| REQ-5 | The machine shall hold at least 1.5 L of water. | About a day's coffee for a household of four, so the tank needs filling once a day at most. | — |
-
-and listed in the traceability table as satisfied by `WaterTank`, and verified
-by the *Capacity inspection*, each linked to the line that declares it. A
-figure that is still assumed is marked `@StatusInfo { status = StatusKind::tbr; }`,
-shown as TBR in its box and listed at the top as to be resolved.
-
-What a requirement is, and how it is numbered, follows SysML v2 and OMG's own
-examples: REQ-1.2 is the second in REQ-1. Each statement takes one of the
-patterns of EARS, the Easy Approach to Requirements Syntax, always with
-*shall*: when an order is placed, the shop shall reserve its stock
-([VIEWS.md](VIEWS.md#requirements)).
 
 ## Install
 
@@ -182,9 +170,8 @@ ortho lsp
   writes an SVG for each view, named after it: `view 'Logical view'` writes
   `logical-view.svg`, and `view <logical> 'Logical view'` writes
   `logical.svg`. A `GridView` of requirements is written as `.md` instead.
-  `--watch` renders again on every save. A view too big to
-  read on its page is still drawn, with a warning;
-  [split it](LANGUAGE.md#keeping-a-view-on-one-page).
+  `--watch` renders again on every save. A view too big to read on its page
+  is still drawn, with a warning: [split it into levels](VIEWS.md#levels-and-layers).
 - **`init`** writes AI instructions into the folder: a skill for Claude Code,
   instructions for GitHub Copilot and an `AGENTS.md` for other agents.
   `--example` also copies an example model.
@@ -211,20 +198,16 @@ To stay on one version, use `releases/download/v0.6.0/` in place of
 ## Examples
 
 Three complete models, each with its views and requirements in its
-`diagrams/` folder:
+`diagrams/` folder, its large views split into levels and its software a
+stack of layers:
 
-- [coffee-machine](examples/coffee-machine/): a bean-to-cup coffee machine,
-  the best place to start reading, in two levels: the machine, then each of
-  its four subsystems, and the software's stack, then each of its four
-  layers.
+- [coffee-machine](examples/coffee-machine/): a bean-to-cup coffee machine in
+  four subsystems, the best place to start reading.
 - [survey-drone](examples/survey-drone/): an autonomous drone that maps a
-  ground area, from planning the mission to a layered 3D map, its large views
-  split by level: a stack of software from the operating systems up, and
-  hardware from a microcontroller to the cloud.
+  ground area, from planning the mission to a layered 3D map, with hardware
+  from a flight controller to the cloud.
 - [web-shop](examples/web-shop/): an online shop on AWS, software only, so
-  four of the six views; its software a stack of applications, platform and
-  infrastructure, the applications a level further in each of their parts,
-  and two scenarios.
+  four of the six views.
 
 The [pitch deck](https://ola-coding.github.io/ortho/) shows every view of
 the first two beside the model source.
