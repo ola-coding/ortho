@@ -81,8 +81,9 @@ view is for, and [LANGUAGE.md](LANGUAGE.md) what to write for it.
 
 A `GridView` of requirements is written rather than drawn: a specification in
 Markdown, which GitHub shows as it is, with a box for each requirement's ID,
-statement, rationale and status, and a traceability table linking each to the
-parts and modules that satisfy it and the verification cases that verify it.
+statement, rationale, status and formal part, and a traceability table
+linking each to the parts and modules that satisfy it and the verification
+cases that verify it.
 This requirement, with `satisfy 'Water capacity';` in the water tank's part
 def, is written as the
 [coffee machine's](examples/coffee-machine/diagrams/requirements-coffee-machine.md)
@@ -92,6 +93,9 @@ REQ-5:
 requirement <'REQ-5'> 'Water capacity' {
     doc /* The machine shall hold at least 1.5 L of water. */
     @Rationale { text = "About a day's coffee for a household of four, so the tank needs filling once a day at most."; }
+    subject machine : CoffeeMachine;
+    attribute capacity : VolumeValue;
+    require constraint { capacity >= 1.5 [L] }
 }
 ```
 

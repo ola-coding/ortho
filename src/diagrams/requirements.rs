@@ -1,6 +1,7 @@
 //! The table of requirements: each requirement a GridView exposes, with its ID, its
-//! text and rationale, and what satisfies it.
-use crate::model::graph::effective_name;
+//! text and rationale, its formal part, and what satisfies it.
+use crate::model::expression::{expression_text, name_as_written};
+use crate::model::graph::{effective_name, qualified_name};
 use crate::model::packages::exposed_members;
 use crate::model::views::is_requirement;
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
@@ -35,6 +36,38 @@ pub struct Row {
     pub derived_from: Vec<(NodeId, String)>,
     /// The package it is declared in, which is its section once the table has more than one.
     pub section: Section,
+    /// What it says formally, besides its text.
+    pub formal: Formal,
+}
+
+/// What a requirement says formally, in the compartments SysML's requirement
+/// notation has: the requirement defs it is defined by, its subject, its
+/// attributes, and its assume and require constraints. What a def gives it comes
+/// with what it adds, so that its box holds its whole criterion: an attribute it
+/// redefines keeps the def's type and takes its own value.
+#[derive(Default)]
+pub struct Formal {
+    /// The requirement defs it is defined by, each as written, and the def the
+    /// model declares by that name, when it does.
+    pub defined_by: Vec<(String, Option<NodeId>)>,
+    /// Its subject: `machine : CoffeeMachine`.
+    pub subject: Option<String>,
+    /// Its attributes: `limit : DurationValue = 30 [s]`.
+    pub attributes: Vec<String>,
+    /// Its assume constraints, each its expression: `start == 20 ['°C']`.
+    pub assumed: Vec<String>,
+    /// Its require constraints: `actual <= limit`.
+    pub required: Vec<String>,
+}
+
+impl Formal {
+    pub fn is_empty(&self) -> bool {
+        self.defined_by.is_empty()
+            && self.subject.is_none()
+            && self.attributes.is_empty()
+            && self.assumed.is_empty()
+            && self.required.is_empty()
+    }
 }
 
 /// A package a table's requirements are declared in, with its name and its own `doc`.
@@ -91,6 +124,7 @@ pub fn extract_requirements(ast: &Ast, roots: &[NodeId], exposed: &[NodeId]) -> 
     let satisfied = satisfactions(ast, roots);
     let verified = verifications(ast, roots);
     let derived = derivations(ast, roots);
+    let definitions = requirement_definitions(ast, roots);
     tabled_requirements(ast, exposed)
         .into_iter()
         .map(|(element, depth)| {
@@ -117,9 +151,166 @@ pub fn extract_requirements(ast: &Ast, roots: &[NodeId], exposed: &[NodeId]) -> 
                     })
                     .collect(),
                 section: section(ast, element),
+                formal: formal(ast, &definitions, element),
             }
         })
         .collect()
+}
+
+/// The requirement defs of the model.
+fn requirement_definitions(ast: &Ast, roots: &[NodeId]) -> Vec<NodeId> {
+    let all = roots.iter().flat_map(|root| ast.with_all_contents(*root));
+    all.filter(|node| ast[*node].ty == Type::OtherDefinition && ast.text(*node, Prop::Kind) == Some("requirement"))
+        .collect()
+}
+
+/// The requirement def of `definitions` that a name, as written, names: the one
+/// whose qualified name ends in it. ortho keeps a requirement's type as written.
+fn named_definition(ast: &Ast, definitions: &[NodeId], written: &str) -> Option<NodeId> {
+    definitions.iter().copied().find(|definition| {
+        let qualified = qualified_name(ast, *definition);
+        qualified == written || qualified.ends_with(&format!("::{written}"))
+    })
+}
+
+/// A requirement's formal part: what each def it is defined by gives it, the most
+/// general first, then what it says itself, each redefining what came before by name.
+fn formal(ast: &Ast, definitions: &[NodeId], requirement: NodeId) -> Formal {
+    fn general_first(
+        ast: &Ast,
+        definitions: &[NodeId],
+        definition: NodeId,
+        seen: &mut HashSet<NodeId>,
+        layers: &mut Vec<NodeId>,
+    ) {
+        if !seen.insert(definition) {
+            return;
+        }
+        for supertype in ast.texts(definition, Prop::Supertypes) {
+            if let Some(supertype) = named_definition(ast, definitions, supertype) {
+                general_first(ast, definitions, supertype, seen, layers);
+            }
+        }
+        layers.push(definition);
+    }
+    let written: Vec<&str> = ast.texts(requirement, Prop::Type).chain(ast.texts(requirement, Prop::Types)).collect();
+    let defined_by: Vec<(String, Option<NodeId>)> =
+        written.iter().map(|name| (name.to_string(), named_definition(ast, definitions, name))).collect();
+    let mut layers = Vec::new();
+    let mut seen = HashSet::new();
+    for definition in defined_by.iter().filter_map(|(_, definition)| *definition) {
+        general_first(ast, definitions, definition, &mut seen, &mut layers);
+    }
+    layers.push(requirement);
+
+    let mut subject = None;
+    let mut attributes: Vec<Declared> = Vec::new();
+    let mut assumed: Vec<(Option<String>, String)> = Vec::new();
+    let mut required: Vec<(Option<String>, String)> = Vec::new();
+    for layer in layers {
+        for member in ast.children(layer, Prop::Members) {
+            match ast[member].ty {
+                Type::SubjectUsage => subject = Some(Declared::of(ast, member).to_string()),
+                Type::AttributeUsage => {
+                    let declared = Declared::of(ast, member);
+                    match attributes.iter_mut().find(|known| known.name.is_some() && known.name == declared.name) {
+                        Some(known) => known.redefine(declared),
+                        None => attributes.push(declared),
+                    }
+                }
+                Type::OtherUsage => {
+                    let constraints = match ast.text(member, Prop::Kind) {
+                        Some("assume") => &mut assumed,
+                        Some("require") => &mut required,
+                        _ => continue,
+                    };
+                    let name = effective_name(ast, member).map(String::from);
+                    let text = constraint_text(ast, member);
+                    match constraints.iter_mut().find(|(known, _)| known.is_some() && *known == name) {
+                        Some(known) => known.1 = text,
+                        None => constraints.push((name, text)),
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    Formal {
+        defined_by,
+        subject,
+        attributes: attributes.iter().map(Declared::to_string).collect(),
+        assumed: assumed.into_iter().map(|(_, text)| text).collect(),
+        required: required.into_iter().map(|(_, text)| text).collect(),
+    }
+}
+
+/// A subject or an attribute as a compartment lists it: `limit : DurationValue = 30 [s]`.
+struct Declared {
+    name: Option<String>,
+    types: Vec<String>,
+    /// Its value with what gives it, `= 30 [s]`.
+    value: Option<String>,
+}
+
+impl Declared {
+    fn of(ast: &Ast, usage: NodeId) -> Declared {
+        let types = ast.texts(usage, Prop::Type).chain(ast.texts(usage, Prop::Types)).map(name_as_written);
+        let value = ast.child(usage, Prop::Value).map(|value| {
+            let given = if ast.flag(usage, Prop::IsDefault) {
+                if ast.flag(usage, Prop::IsInitial) { "default :=" } else { "default =" }
+            } else if ast.flag(usage, Prop::IsInitial) {
+                ":="
+            } else {
+                "="
+            };
+            format!("{given} {}", expression_text(ast, value))
+        });
+        Declared { name: effective_name(ast, usage).map(String::from), types: types.collect(), value }
+    }
+
+    /// What a redefinition says replaces what was said before; what it leaves out stays.
+    fn redefine(&mut self, by: Declared) {
+        if !by.types.is_empty() {
+            self.types = by.types;
+        }
+        if by.value.is_some() {
+            self.value = by.value;
+        }
+    }
+}
+
+impl std::fmt::Display for Declared {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        let mut parts: Vec<String> = Vec::new();
+        if let Some(name) = &self.name {
+            parts.push(name_as_written(name));
+        }
+        if !self.types.is_empty() {
+            parts.push(format!(": {}", self.types.join(", ")));
+        }
+        if let Some(value) = &self.value {
+            parts.push(value.clone());
+        }
+        write!(f, "{}", parts.join(" "))
+    }
+}
+
+/// A constraint as a compartment lists it: its expression, `actual <= limit`, after
+/// its name when it has one, `fast { actual <= limit }`; or, without a body, what it
+/// is declared as, `ok : MassOK`.
+fn constraint_text(ast: &Ast, constraint: NodeId) -> String {
+    let name = ast.text(constraint, Prop::Name).map(name_as_written);
+    if let Some(result) = ast.child(constraint, Prop::Result) {
+        let expression = expression_text(ast, result);
+        return match name {
+            Some(name) => format!("{name} {{ {expression} }}"),
+            None => expression,
+        };
+    }
+    if let Some(reference) = ast.text(constraint, Prop::Reference) {
+        return reference.to_string();
+    }
+    Declared::of(ast, constraint).to_string()
 }
 
 /// What each requirement of the model is satisfied by, for every `satisfy` that

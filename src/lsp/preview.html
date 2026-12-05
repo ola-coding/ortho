@@ -131,6 +131,7 @@ main.stale .doc { opacity: 0.45; }
 /* An ID such as REQ-1.2 is never broken at its hyphen. */
 .doc td:first-child { white-space: nowrap; }
 .doc th { font-weight: 600; background: var(--bar); }
+.doc code { padding: 0.15em 0.35em; border-radius: 4px; background: var(--bar); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
 .doc a { color: var(--accent); text-decoration: none; cursor: pointer; }
 .doc a:hover { text-decoration: underline; }
 /* A requirement opens the line that declares it. */
@@ -405,8 +406,11 @@ main.stale .doc { opacity: 0.45; }
       const block = blocks[i];
       const next = blocks[i + 1];
       if (block.type === 'heading' && next?.type === 'table' && reader.plainText(next.head[1] ?? []) === 'Statement') {
-        page.append(requirementBox(reader, block, next));
-        i++;
+        // The formal part, a table right under the box, is the lower half of the box.
+        const after = blocks[i + 2];
+        const formal = after?.type === 'table' && reader.plainText(after.head[0] ?? []) !== 'ID' ? after : undefined;
+        page.append(requirementBox(reader, block, next, formal));
+        i += formal ? 2 : 1;
       } else {
         page.append(blockNode(block));
       }
@@ -414,10 +418,11 @@ main.stale .doc { opacity: 0.45; }
     return page;
   }
 
-  /** A requirement's heading and box, which open the line that declares it. */
-  function requirementBox(reader, heading, table) {
+  /** A requirement's heading and box, with its formal part, which open the line that declares it. */
+  function requirementBox(reader, heading, table, formal) {
     const box = element('section', { class: 'requirement' });
     box.append(blockNode(heading), blockNode(table));
+    if (formal) box.append(blockNode(formal));
     const id = reader.plainText(table.rows[0]?.[0] ?? []);
     const at = requirements.byId[id] ?? requirements.byName[reader.plainText(heading.children)];
     if (!at) return box;
@@ -469,6 +474,11 @@ main.stale .doc { opacity: 0.45; }
     return children.map((child) => {
       if (child.type === 'text') return document.createTextNode(child.text);
       if (child.type === 'br') return element('br');
+      if (child.type === 'code') {
+        const code = element('code');
+        code.textContent = child.text;
+        return code;
+      }
       if (child.type === 'sub') {
         const sub = element('sub');
         sub.append(...inlineNodes(child.children));

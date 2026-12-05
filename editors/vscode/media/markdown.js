@@ -1,7 +1,7 @@
 // @ts-check
 // Reads the Markdown ortho writes for a table of requirements: headings, paragraphs,
-// tables, links, line breaks, a <sub> line and character references, each written the
-// way ortho writes it. It is not a general Markdown reader. The preview page builds its
+// tables, links, code spans, line breaks, a <sub> line and character references, each
+// written the way ortho writes it. It is not a general Markdown reader. The preview page builds its
 // tab from what this returns, and the tests read the examples' tables with it.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -11,7 +11,7 @@
   'use strict';
 
   /**
-   * @typedef {{ type: 'text', text: string } | { type: 'br' } | { type: 'link', href: string, children: Inline[] } | { type: 'sub', children: Inline[] }} Inline
+   * @typedef {{ type: 'text', text: string } | { type: 'code', text: string } | { type: 'br' } | { type: 'link', href: string, children: Inline[] } | { type: 'sub', children: Inline[] }} Inline
    * @typedef {{ type: 'heading', level: number, id: string, children: Inline[] } | { type: 'paragraph', children: Inline[] } | { type: 'table', head: Inline[][], rows: Inline[][][] }} Block
    */
 
@@ -19,7 +19,8 @@
   const NAMED = { emsp: ' ', nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"' };
 
   /**
-   * A line of Markdown as text, links, line breaks and <sub>: `\x` is `x` as written.
+   * A line of Markdown as text, links, code spans, line breaks and <sub>: `\x` is `x`
+   * as written.
    * @param {string} source
    * @returns {Inline[]}
    */
@@ -41,6 +42,15 @@
         text += rest[1];
         i += 2;
         continue;
+      }
+      if (rest[0] === '`') {
+        const code = codeAt(rest);
+        if (code) {
+          flush();
+          here().push({ type: 'code', text: code.text });
+          i += code.length;
+          continue;
+        }
       }
       if (rest[0] === '[') {
         const link = linkAt(rest);
@@ -106,6 +116,32 @@
   }
 
   /**
+   * The code span at the start of `source`, if one is there: between two runs of as
+   * many backticks, as written but for the `\|` a table needs, and the one space that
+   * pads a span starting or ending with a backtick.
+   * @param {string} source
+   */
+  function codeAt(source) {
+    const fence = (/^`+/.exec(source) ?? [''])[0];
+    let i = fence.length;
+    while (i < source.length) {
+      if (source[i] !== '`') {
+        i++;
+        continue;
+      }
+      let end = i;
+      while (source[end] === '`') end++;
+      if (end - i === fence.length) {
+        let text = source.slice(fence.length, i).replace(/\\\|/g, '|');
+        if (text.length > 2 && text.startsWith(' ') && text.endsWith(' ') && text.trim()) text = text.slice(1, -1);
+        return { text, length: end };
+      }
+      i = end;
+    }
+    return undefined;
+  }
+
+  /**
    * The cells of a table row, split at each `|` not escaped.
    * @param {string} line
    */
@@ -136,7 +172,13 @@
    */
   function plainText(children) {
     return children
-      .map((child) => (child.type === 'text' ? child.text : child.type === 'br' ? ' ' : plainText(child.children)))
+      .map((child) =>
+        child.type === 'text' || child.type === 'code'
+          ? child.text
+          : child.type === 'br'
+            ? ' '
+            : plainText(child.children),
+      )
       .join('');
   }
 

@@ -67,6 +67,18 @@ for (const example of ['coffee-machine', 'survey-drone', 'web-shop']) {
   });
 }
 
+test('reads a code span as written, but for the bar a table escapes', () => {
+  assert.deepEqual(inline('`a <= b \\| c` and ``d`e`` and `` `f` ``'), [
+    { type: 'code', text: 'a <= b | c' },
+    { type: 'text', text: ' and ' },
+    { type: 'code', text: 'd`e' },
+    { type: 'text', text: ' and ' },
+    { type: 'code', text: '`f`' },
+  ]);
+  // A backtick with nothing to close it is text.
+  assert.deepEqual(inline('a ` b'), [{ type: 'text', text: 'a ` b' }]);
+});
+
 test('reads what ortho escapes, breaks and refers to as written', () => {
   assert.deepEqual(inline('a \\*b\\* \\| c\\\\d \\[e\\]'), [{ type: 'text', text: 'a *b* | c\\d [e]' }]);
   assert.deepEqual(inline('one<br><br>two'), [

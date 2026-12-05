@@ -206,6 +206,7 @@ from another view**, except:
 
 ```text
 logical                   →  use case
+requirements              →  use case
 implementation            →  logical, requirements
 physical                  →  logical, use case, requirements
 deployment                →  implementation, physical
@@ -213,11 +214,11 @@ process                   →  implementation, use case
 ```
 
 Every dependency points back towards what users need: a function tree names
-the use case it refines, a component its functions and the requirements it
-satisfies, the product the use cases' subject, and a scenario's people their
-actors. The requirements, like the use cases, name nothing. These rules are
-the examples' only, and [any link can be left out](VIEWS.md): the web shop
-has no physical or deployment view. The example tests load each view with
+the use case it refines, a requirement the use cases' subject as its own, a
+component its functions and the requirements it satisfies, the product the
+use cases' subject, and a scenario's people their actors. The use cases name
+nothing. These rules are the examples' only, and [any link can be left
+out](VIEWS.md): the web shop has no physical or deployment view. The example tests load each view with
 only the files it depends on, so a name from any other fails. Both ends of an
 allocation are named once: one `part sw { ... }` tree beside the allocations,
 and one usage of the whole product, which also heads the physical view.
@@ -421,15 +422,13 @@ Done:
   message opens what declares it, and a level below is marked with a chevron.
   Highlighting a whole connection on hover was dropped (2026-12-05): a line
   already runs port to port, and lights up under the mouse.
+- [x] **The formal part of a requirement** in a second table under its box,
+  what its `requirement def` gives beside what it adds.
 
-Open, in priority order, the first four for 1.0 (decided with Ola on
+Open, in priority order, the first three for 1.0 (decided with Ola on
 2026-12-05, after comparing Syside, SysON, OpenSysML, Tom Sawyer's viewer and
 CATIA Magic):
 
-- [ ] **The formal part of a requirement:** its `subject`, its attributes
-  with their units, its `require constraint` and the `requirement def` it is
-  typed by, all dropped today, shown in its box; and a line at the top
-  counting how many requirements are satisfied and verified.
 - [ ] **Behaviour in the six views:** states and action flows, which every
   other text-first tool draws. REQ-1's *while the machine is in standby*
   names a state no example declares. To decide first: state machines on the
