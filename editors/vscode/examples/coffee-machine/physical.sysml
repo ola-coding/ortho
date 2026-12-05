@@ -224,6 +224,7 @@ package Hardware {
         satisfy 'Machine width';
 
         attribute width : LengthValue = 280 [mm];
+        exhibit state machineStates : MachineStates;
 
         part water : WaterSystem;
         part coffee : CoffeeSystem;

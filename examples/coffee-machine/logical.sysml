@@ -45,6 +45,55 @@ package Functions {
     // the parts that realize a function point into this one.
     action beverage : MakeBeverage;
 
+    // What the machine is doing, as its user sees it, and which functions run
+    // in each state. The machine as built exhibits it. Nothing here names a
+    // part either: a signal is what the machine notices, not who sends it.
+    attribute def BeverageChosen;
+    attribute def AtTemperature;
+    attribute def DoseGround;
+    attribute def ShotPoured;
+    attribute def MilkFrothed;
+    attribute def NoWaterFlow;
+    attribute def TankFilled;
+
+    state def MachineStates {
+        attribute withMilk : ScalarValues::Boolean;
+
+        entry; then standby;
+
+        state standby;
+        transition first standby accept BeverageChosen then heating;
+
+        state heating {
+            do beverage.prepareWater.heatWater;
+        }
+        transition first heating accept AtTemperature then brewing;
+        transition first heating accept NoWaterFlow then dryRun;
+
+        state brewing {
+            entry; then grinding;
+            state grinding {
+                do beverage.prepareCoffee.grindBeans;
+            }
+            transition first grinding accept DoseGround then extracting;
+            state extracting {
+                do beverage.prepareCoffee.extractShot;
+            }
+            transition first extracting accept ShotPoured then done;
+        }
+        // Once brewing is done, whatever the beverage.
+        transition first brewing if withMilk then frothing;
+        transition first brewing if not withMilk then standby;
+
+        state frothing {
+            do beverage.prepareMilk.frothMilk;
+        }
+        transition first frothing accept MilkFrothed then standby;
+
+        state dryRun;
+        transition first dryRun accept TankFilled then standby;
+    }
+
     // What the user asks for, in more detail.
     #refinement dependency MakeBeverage to SystemUseCases::makeCappuccino;
     #refinement dependency MakeBeverage to SystemUseCases::makeEspresso;
@@ -52,5 +101,13 @@ package Functions {
     view 'Logical view — Coffee Machine' : GeneralView {
         expose MakeBeverage;
         render asTreeDiagram;
+    }
+
+    view 'States — Coffee Machine' : StateTransitionView {
+        expose MachineStates;
+    }
+
+    view 'States — Brewing' : StateTransitionView {
+        expose MachineStates::brewing;
     }
 }

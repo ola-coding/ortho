@@ -10,7 +10,7 @@ A model answers its questions in this order, one view each:
 
 1. **Use case view:** what people ask the system for, and who asks.
 2. **Requirements:** what the system shall do, and how well, listed by a `GridView`, each with an ID that says where it sits, `<'REQ-1.2'>` inside `<'REQ-1'>`, a title in plain words, `'Heat-up time'`, and one statement in one of the EARS patterns VIEWS.md shows, always with *shall*: *The machine shall …*, *When …*, *While …*, *Where …* or *If … then …*. Like a use case, a requirement names no part or program.
-3. **Logical view:** what the system does, as trees of functions, each refining the use case it details. A function names what is done, never what does it.
+3. **Logical view:** what the system does, as trees of functions, each refining the use case it details. A function names what is done, never what does it. Where what the system does depends on its state, a `state def` beside the trees says which function runs in each state, and what signal moves it on.
 4. **Implementation view** and **physical view:** the software modules and the hardware parts, each naming the functions it realizes with `perform` and the requirements it meets with `satisfy`.
 5. **Deployment view:** which computer runs which software.
 6. **Process view:** one scenario at a time, who sends what to whom.

@@ -28,6 +28,11 @@ const FLOW_LABEL_HEIGHT: f64 = 14.0;
 /// Kept free beside a flow's label, so its arrowhead on the line touches no other.
 const FLOW_ARROW_ROOM: f64 = 8.0;
 
+/// Between the layers of a state machine: room for an arrowhead and a stretch of line
+/// before it, on a transition with no label too, such as the one from where the
+/// machine starts.
+const STATE_LAYER_GAP: &str = "28";
+
 /// Target width-to-height ratio when packing.
 const PACKING_ASPECT: &str = "1.6";
 
@@ -68,6 +73,8 @@ pub struct LayoutOptions {
     /// physical view, whose connections have no direction to keep: a chain of parts
     /// joined one to the next stood in a column a page's height.
     pub landscape: bool,
+    /// Lay out left to right, as a state machine reads, each line's label above it.
+    pub rightwards: bool,
 }
 
 /// Which way ELK sets its layers out.
@@ -111,6 +118,8 @@ const BUNDLE_GAP_Y: f64 = 40.0;
 
 struct Conversion<'a> {
     packing: bool,
+    /// Lines meeting one side of a box stand further apart, so their arrowheads do not touch.
+    spread: bool,
     direction: Direction,
     edges: &'a [GraphEdge],
     bundles: HashMap<String, Bundle<'a>>,
@@ -380,6 +389,13 @@ fn to_elk_node<'a>(n: &'a GraphNode, conversion: &mut Conversion<'a>) -> Value {
     let mut node = Map::new();
     node.insert("id".into(), json!(n.id));
     let mut layout_options = options(&[("elk.portConstraints", "FREE".into())]);
+    if conversion.spread && n.children.as_deref().unwrap_or(&[]).is_empty() {
+        layout_options.extend(options(&[
+            ("elk.spacing.portPort", "16".into()),
+            ("elk.nodeSize.constraints", "PORTS MINIMUM_SIZE".into()),
+            ("elk.nodeSize.minimum", format!("({}, {})", Js(n.width), Js(n.height))),
+        ]));
+    }
     let children = n.children.as_deref().unwrap_or(&[]);
     let gridded = conversion.grids.is_some() && !children.is_empty() && closed(n, &conversion.endpoints);
     if gridded {
@@ -413,6 +429,15 @@ fn to_elk_node<'a>(n: &'a GraphNode, conversion: &mut Conversion<'a>) -> Value {
             layout_options.extend(options(&[
                 ("org.eclipse.elk.alg.layered.considerModelOrder.strategy", "NODES_AND_EDGES".into()),
                 ("org.eclipse.elk.alg.layered.considerModelOrder.components", "MODEL_ORDER".into()),
+            ]));
+        }
+        if conversion.spread {
+            // ELK lays out what a box holds by the box's own options: a state holding
+            // states as the machine round it.
+            layout_options.extend(options(&[
+                ("elk.layered.spacing.nodeNodeBetweenLayers", STATE_LAYER_GAP.into()),
+                ("elk.layered.edgeLabels.sideSelection", "ALWAYS_UP".into()),
+                ("elk.layered.cycleBreaking.strategy", "MODEL_ORDER".into()),
             ]));
         }
         if packing {
@@ -472,6 +497,7 @@ fn to_elk_graph<'a>(
     let packing = layout_options.algorithm == Algorithm::RectPacking;
     let mut conversion = Conversion {
         packing,
+        spread: layout_options.rightwards,
         direction,
         edges: &graph.edges,
         bundles: HashMap::new(),
@@ -490,7 +516,13 @@ fn to_elk_graph<'a>(
             "elk.direction": if direction == Direction::Down { "DOWN" } else { "RIGHT" },
             "elk.hierarchyHandling": "INCLUDE_CHILDREN",
             "elk.spacing.nodeNode": "50",
-            "elk.layered.spacing.nodeNodeBetweenLayers": if layout_options.labelled_lines { "12" } else { "70" },
+            "elk.layered.spacing.nodeNodeBetweenLayers": if layout_options.rightwards {
+                STATE_LAYER_GAP
+            } else if layout_options.labelled_lines {
+                "12"
+            } else {
+                "70"
+            },
             // A line that turns between two layers keeps clear of the boxes it runs past,
             // though a straight one may be short.
             "elk.layered.spacing.edgeNodeBetweenLayers": if layout_options.labelled_lines { "20" } else { "10" },
@@ -499,6 +531,11 @@ fn to_elk_graph<'a>(
             "elk.edgeRouting": "ORTHOGONAL",
             "org.eclipse.elk.alg.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
             "org.eclipse.elk.alg.layered.considerModelOrder.components": "MODEL_ORDER",
+            // A transition's label stands above its line, as SysML draws one (§8.2.3.18).
+            "elk.layered.edgeLabels.sideSelection": if layout_options.rightwards { "ALWAYS_UP" } else { "SMART_DOWN" },
+            // States read in the order declared: a transition back to an earlier one
+            // runs back, not the one forward.
+            "elk.layered.cycleBreaking.strategy": if layout_options.rightwards { "MODEL_ORDER" } else { "GREEDY" },
         })
     };
     let children = elk_children(&graph.nodes, &mut conversion);
@@ -521,7 +558,7 @@ fn to_elk_graph<'a>(
             let mut labels: Vec<Value> = Vec::new();
             if let Some(label) = &e.label {
                 let (font, height) = match e.kind {
-                    EdgeKind::Flow => (FLOW_LABEL_FONT, FLOW_LABEL_HEIGHT),
+                    EdgeKind::Flow | EdgeKind::Transition => (FLOW_LABEL_FONT, FLOW_LABEL_HEIGHT),
                     _ => (EDGE_LABEL_FONT, EDGE_LABEL_HEIGHT),
                 };
                 labels.push(json!({
@@ -601,6 +638,9 @@ fn cell_node(cell: &Cell, x: f64, y: f64) -> LaidOutNode {
 /// name finds no such place is the graph laid out again, with ELK keeping room for
 /// every flow's name, which makes the drawing taller.
 pub fn layout_graph(graph: &DiagramGraph, layout_options: LayoutOptions) -> Result<LaidOutDiagram, String> {
+    if layout_options.rightwards {
+        return layout_towards(graph, layout_options, Direction::Right);
+    }
     let down = layout_towards(graph, layout_options, Direction::Down)?;
     if !layout_options.landscape {
         return Ok(down);

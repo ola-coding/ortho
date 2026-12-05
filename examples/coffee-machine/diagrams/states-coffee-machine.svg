@@ -1,0 +1,119 @@
+<svg data-kind="logical" xmlns="http://www.w3.org/2000/svg" width="970.2200317382813" height="355.66666666666663"
+     viewBox="0 0 970.2200317382813 355.66666666666663" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+  <title>States — Coffee Machine (generated from examples/coffee-machine/logical.sysml)</title>
+  <defs>
+    <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </marker>
+    <marker id="diamond" markerWidth="12" markerHeight="8" refX="0" refY="4"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="970.2200317382813" height="355.66666666666663" fill="white" />
+  <rect x="8" y="8" width="954.2200317382813" height="339.66666666666663" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L224.238,8 L224.238,22 A8,8 0 0 1 216.238,30 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> States — Coffee Machine</tspan></text>
+  <path d="M768.7400317382812,347.66666666666663 L768.7400317382812,338.66666666666663 A6,6 0 0 1 774.7400317382812,332.66666666666663 L962.2200317382813,332.66666666666663 L962.2200317382813,337.66666666666663 A10,10 0 0 1 952.2200317382813,347.66666666666663 Z"
+        fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+  <text x="954.2200317382813" y="343.66666666666663" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/logical.sysml</text>
+  
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="62"><circle cx="42" cy="93.66666666666666" r="6" fill="#1a1a1a" /></g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="64"><rect x="76" y="68.66666666666666" width="100" height="50" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="126" y="90.66666666666666" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;state&#187;</text>
+      <text x="126" y="103.66666666666666" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">standby</text></g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="67"><rect x="353.20001220703125" y="129.66666666666666" width="100" height="68" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M353.70001220703125,161.66666666666666 L353.70001220703125,139.66666666666666 A9.5,9.5 0 0 1 363.20001220703125,130.16666666666666 L443.20001220703125,130.16666666666666 A9.5,9.5 0 0 1 452.70001220703125,139.66666666666666 L452.70001220703125,161.66666666666666 Z" fill="#ccdce5" />
+      <text x="403.20001220703125" y="142.66666666666666" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;state&#187;</text>
+      <text x="403.20001220703125" y="155.66666666666666" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">heating</text>
+      <line x1="353.20001220703125" y1="161.66666666666666" x2="453.20001220703125" y2="161.66666666666666"
+          stroke="#40657e" stroke-width="1" />
+      <text x="403.20001220703125" y="172.66666666666666" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">state actions</text>
+      <text x="361.20001220703125" y="186.66666666666666"
+          font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">do</tspan> heatWater</text></g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="73"><rect x="613.2200317382813" y="60" width="100" height="56" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="663.2200317382813" y="77" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;state&#187;</text>
+      <text x="663.2200317382813" y="90" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">brewing</text>
+      <a href="states-brewing.svg"><title>Open States — Brewing</title>
+        <rect x="636.3735317382813" y="92" width="53.693" height="18" fill="#000" fill-opacity="0" />
+        <text x="640.3735317382813" y="104" font-size="9" font-style="italic" fill="#40657e">Brewing</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M681.5665317382812,97 L685.5665317382812,101 L681.5665317382812,105" /></g></a></g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="88"><rect x="834.2200317382813" y="65.33333333333334" width="100" height="68" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M834.7200317382813,97.33333333333334 L834.7200317382813,75.33333333333334 A9.5,9.5 0 0 1 844.2200317382813,65.83333333333334 L924.2200317382813,65.83333333333334 A9.5,9.5 0 0 1 933.7200317382813,75.33333333333334 L933.7200317382813,97.33333333333334 Z" fill="#ccdce5" />
+      <text x="884.2200317382813" y="78.33333333333334" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;state&#187;</text>
+      <text x="884.2200317382813" y="91.33333333333334" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">frothing</text>
+      <line x1="834.2200317382813" y1="97.33333333333334" x2="934.2200317382813" y2="97.33333333333334"
+          stroke="#40657e" stroke-width="1" />
+      <text x="884.2200317382813" y="108.33333333333334" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">state actions</text>
+      <text x="842.2200317382813" y="122.33333333333334"
+          font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">do</tspan> frothMilk</text></g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="93"><rect x="613.2200317382813" y="177" width="100" height="40" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="663.2200317382813" y="194" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;state&#187;</text>
+      <text x="663.2200317382813" y="207" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">dryRun</text></g>
+  
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="62">
+    <polyline class="hit" points="48,93.66666666666666 76,93.66666666666666" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="48,93.66666666666666 76,93.66666666666666" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
+    </g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="65">
+    <polyline class="hit" points="176,88.66666666666666 216,88.66666666666666 216,163.66666666666666 353.20001220703125,163.66666666666666" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="176,88.66666666666666 216,88.66666666666666 216,163.66666666666666 353.20001220703125,163.66666666666666" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
+    <text x="280.6" y="156.66666666666666" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">BeverageChosen</text>
+    </g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="70">
+    <polyline class="hit" points="453.20001220703125,152.33333333333331 593.2200317382813,152.33333333333331 593.2200317382813,97.33333333333333 613.2200317382813,97.33333333333333" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="453.20001220703125,152.33333333333331 593.2200317382813,152.33333333333331 593.2200317382813,97.33333333333333 613.2200317382813,97.33333333333333" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
+    <text x="533.2100122070312" y="145.33333333333331" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">AtTemperature</text>
+    </g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="71">
+    <polyline class="hit" points="453.20001220703125,175 473.20001220703125,175 473.20001220703125,190.33333333333331 613.2200317382813,190.33333333333331" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="453.20001220703125,175 473.20001220703125,175 473.20001220703125,190.33333333333331 613.2200317382813,190.33333333333331" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
+    <text x="533.2100122070312" y="183.33333333333331" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">NoWaterFlow</text>
+    </g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="85">
+    <polyline class="hit" points="713.2200317382813,88 834.2200317382813,88" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="713.2200317382813,88 834.2200317382813,88" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
+    <text x="767.7200317382813" y="81" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">[withMilk]</text>
+    </g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="86">
+    <polyline class="hit" points="613.2200317382813,78.66666666666666 176,78.66666666666666" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="613.2200317382813,78.66666666666666 176,78.66666666666666" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
+    <text x="403.20001220703125" y="71.66666666666666" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">[not withMilk]</text>
+    </g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="91">
+    <polyline class="hit" points="834.2200317382813,110.66666666666666 814.2200317382813,110.66666666666666 814.2200317382813,312.66666666666663 196,312.66666666666663 196,108.66666666666666 176,108.66666666666666" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="834.2200317382813,110.66666666666666 814.2200317382813,110.66666666666666 814.2200317382813,312.66666666666663 196,312.66666666666663 196,108.66666666666666 176,108.66666666666666" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
+    <text x="533.2100122070312" y="305.66666666666663" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">MilkFrothed</text>
+    </g>
+    <g data-file="examples/coffee-machine/logical.sysml" data-line="94">
+    <polyline class="hit" points="613.2200317382813,203.66666666666666 593.2200317382813,203.66666666666666 593.2200317382813,264.66666666666663 206,264.66666666666663 206,98.66666666666666 176,98.66666666666666" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="613.2200317382813,203.66666666666666 593.2200317382813,203.66666666666666 593.2200317382813,264.66666666666663 206,264.66666666666663 206,98.66666666666666 176,98.66666666666666" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
+    <text x="403.20001220703125" y="257.66666666666663" text-anchor="middle" font-size="10"
+          fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">TankFilled</text>
+    </g>
+</svg>

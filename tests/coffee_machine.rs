@@ -386,7 +386,7 @@ fn process_view_one_press_produces_a_cappuccino() {
 }
 
 #[test]
-fn renders_all_fifteen_views_each_to_a_file_named_after_it() {
+fn renders_all_seventeen_views_each_to_a_file_named_after_it() {
     let workspace = parse_set(ALL);
     let ast = &workspace.ast;
     let rendering = render_views(&workspace, &LIGHT, "diagrams").unwrap();
@@ -398,6 +398,8 @@ fn renders_all_fifteen_views_each_to_a_file_named_after_it() {
         [
             (DiagramKind::UseCase, "use-case-view-coffee-machine.svg"),
             (DiagramKind::Logical, "logical-view-coffee-machine.svg"),
+            (DiagramKind::Logical, "states-coffee-machine.svg"),
+            (DiagramKind::Logical, "states-brewing.svg"),
             (DiagramKind::Implementation, "implementation-view-coffee-machine.svg"),
             (DiagramKind::Implementation, "implementation-view-application.svg"),
             (DiagramKind::Implementation, "implementation-view-control.svg"),

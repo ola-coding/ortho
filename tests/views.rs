@@ -85,17 +85,23 @@ fn draws_a_sequence_view_of_an_occurrence_def_as_omg_writes_a_scenario() {
 }
 
 #[test]
-fn loads_any_view_and_says_why_it_cannot_draw_one_other_than_the_three_it_knows() {
+fn loads_any_view_and_says_why_it_cannot_draw_one_other_than_those_it_knows() {
     let why = |text: &str| {
         let workspace = parse_ok(text);
         views(&workspace).into_iter().map(|view| why_undrawable(&workspace.ast, view)).collect::<Vec<_>>()
     };
     assert_eq!(why(TWO_VIEWS), [None, None]);
     assert_eq!(
-        why("package M { action def A; view v : StateTransitionView { expose A; } }"),
+        why("package M { action def A; view v : ActionFlowView { expose A; } }"),
         [Some(
-            "ortho renders a GeneralView, an InterconnectionView, a SequenceView or a GridView, not 'StateTransitionView'.".into()
+            "ortho renders a GeneralView, an InterconnectionView, a SequenceView, a StateTransitionView or a GridView, \
+             not 'ActionFlowView'."
+                .into()
         )]
+    );
+    assert_eq!(
+        why("package M { action def A; view v : StateTransitionView { expose A; } }"),
+        [Some("A StateTransitionView exposes state definitions or states.".into())]
     );
     assert_eq!(
         why("package M { action def A; view v : InterconnectionView { expose A; } }"),
@@ -200,7 +206,7 @@ fn lists_leaves_beneath_their_parent_and_spreads_any_other_family_in_a_row() {
 fn renders_the_examples_as_their_committed_diagrams() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     // And the views written by hand, for what no example draws.
-    for (example, count) in [("examples/coffee-machine", 15), ("examples/survey-drone", 21), ("tests/views", 12)] {
+    for (example, count) in [("examples/coffee-machine", 17), ("examples/survey-drone", 21), ("tests/views", 12)] {
         let folder = root.join(example);
         let mut files: Vec<String> = std::fs::read_dir(&folder)
             .unwrap()
@@ -258,14 +264,22 @@ fn marks_every_box_with_the_line_that_declares_it() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     for (example, view) in example_views(&["examples/coffee-machine", "examples/survey-drone"]) {
         let groups = marked_groups(&view.result.content);
-        let boxes: Vec<_> = groups.into_iter().filter(|(marked, ..)| *marked == Marked::Box).collect();
+        let boxes: Vec<_> =
+            groups.into_iter().filter(|(marked, ..)| matches!(marked, Marked::Box | Marked::Point)).collect();
         // The summary counts the boxes first: `12 node(s), …` or `6 lifeline(s), …`.
         let drawn: usize = view.result.summary.split_once(' ').unwrap().0.parse().unwrap();
         assert_eq!(boxes.len(), drawn, "{example}: every box of {} is marked", view.file);
-        for (_, file, line, name) in boxes {
+        for (marked, file, line, name) in boxes {
             assert!(file.starts_with(&format!("{example}/")), "{file} is named from the working folder");
             let text = std::fs::read_to_string(root.join(&file)).unwrap();
             let declared = text.lines().nth(line - 1).unwrap();
+            // The dot where a state machine starts opens its `entry`, and the bullseye
+            // where it is done the transition to it.
+            if marked == Marked::Point {
+                let (entry, done) = (declared.trim().starts_with("entry"), declared.contains("then done;"));
+                assert!(entry || done, "{file} line {line}, `{declared}`, neither starts nor ends a machine");
+                continue;
+            }
             // `uiApp : UiApp` is declared as `part uiApp : UiApp;`, `brew [2]` as `part brew[2]`.
             let own = name.split([' ', ':', '[']).next().unwrap();
             assert!(declared.contains(own), "{file} line {line}, `{declared}`, does not declare '{name}'");
@@ -300,7 +314,7 @@ fn marks_every_line_port_flow_and_message_with_what_draws_it() {
             let text = std::fs::read_to_string(root.join(&file)).unwrap();
             let declared = text.lines().nth(line - 1).unwrap();
             let keywords: &[&str] = match marked {
-                Marked::Box => continue,
+                Marked::Box | Marked::Point => continue,
                 Marked::Line => &[
                     "connect",
                     "interface",
@@ -313,6 +327,8 @@ fn marks_every_line_port_flow_and_message_with_what_draws_it() {
                     "subject",
                     "message",
                     "action",
+                    "transition",
+                    "then",
                 ],
                 Marked::Port => &["port"],
                 Marked::Flow => &["flow"],
@@ -328,7 +344,7 @@ fn marks_every_line_port_flow_and_message_with_what_draws_it() {
     }
     // Each kind of line is in some example, but a refinement (drill_down.rs) and a
     // flow with no connection under it (physical.rs).
-    for keyword in ["connect", "include", "import", "actor", "subject", "message", "action"] {
+    for keyword in ["connect", "include", "import", "actor", "subject", "message", "action", "transition", "then"] {
         assert!(seen.contains(&(Marked::Line, keyword)), "no line opens a `{keyword}`");
     }
     assert!(seen.contains(&(Marked::Port, "port")) && seen.contains(&(Marked::Flow, "flow")));
@@ -354,7 +370,7 @@ fn renders_every_view_it_can_draw_passes_over_the_rest_and_refuses_two_views_for
         "package Every {
             action def A { action b; }
             view one : GeneralView { expose A; }
-            view states : StateTransitionView { expose A; }
+            view flows : ActionFlowView { expose A; }
             view two : GeneralView { expose A; }
         }",
     );
@@ -365,8 +381,9 @@ fn renders_every_view_it_can_draw_passes_over_the_rest_and_refuses_two_views_for
     assert_eq!(
         skipped,
         [(
-            "states",
-            "ortho renders a GeneralView, an InterconnectionView, a SequenceView or a GridView, not 'StateTransitionView'."
+            "flows",
+            "ortho renders a GeneralView, an InterconnectionView, a SequenceView, a StateTransitionView or a GridView, \
+             not 'ActionFlowView'."
         )]
     );
     let twice = parse_ok(

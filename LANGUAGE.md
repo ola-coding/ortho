@@ -119,6 +119,7 @@ package Functions {
 |---|---|---|
 | use case | `GeneralView` | the package of use cases |
 | logical | `GeneralView` | the `action def` of each function tree, and the use cases they refine |
+| logical | `StateTransitionView` | a `state def`, or a state in one |
 | implementation | `GeneralView` | the packages of software, one per layer |
 | physical | `InterconnectionView` | the product's `part` usage |
 | deployment | `GeneralView` | the package of allocations |
@@ -280,6 +281,50 @@ refinement is written; one of a use case definition refines every use case of
 that kind, and an included use case needs its own. A logical view that shows
 use cases also gets a warning for each tree on it that refines none; for a
 view of one branch, its tree has to refine one.
+
+**State machines** (§7.17, §8.2.3.18). The states the system can be in are a
+`state def` beside the trees, which a `StateTransitionView` draws left to
+right in the order declared; name its views `'States — <Name>'`. A state runs
+a function of a tree, and a transition names the signal the system notices,
+never who sends it.
+
+```sysml
+package Functions {
+    private import StandardViewDefinitions::*;
+
+    action def MakeBeverage {
+        action heatWater;
+    }
+    action beverage : MakeBeverage;
+    attribute def BeverageChosen;
+    attribute def AtTemperature;
+
+    state def MachineStates {
+        entry; then standby;
+        state standby;
+        transition first standby accept BeverageChosen then heating;
+        state heating {
+            do beverage.heatWater;
+        }
+        transition first heating accept AtTemperature then standby;
+    }
+
+    view 'States' : StateTransitionView {
+        expose MachineStates;
+    }
+}
+```
+
+| You write | The view draws |
+|---|---|
+| `state def Name { ... }` in a package | its states, at the top of the view |
+| `state name;` or `state name { ... }` | a «state» box; one holding states is drawn open around them |
+| `entry; then name;` | a filled dot, with an arrow to the state the machine starts in |
+| `entry X;`, `do X;` or `exit X;` in a state | `do X`, by `X`'s last name, in the state's *state actions* compartment |
+| `transition first a accept S if g do e then b;` | an arrow from `a` to `b` labelled `S[g] / e`, each part only if written; `accept after 5 [s]` is labelled `after 5 [s]` |
+| `accept S then b;` or `then b;` after a state | the same, from that state |
+| `then done;` | an arrow to a bullseye: the machine, or the state it is written in, is done |
+| `expose MachineStates::name;` in the view | that state alone, open, a level below the machine's view, which draws it closed |
 
 ## Implementation view
 
@@ -570,6 +615,9 @@ package Hardware {
 }
 ```
 
+A part or module names the state machine it runs the same way, `exhibit state
+machineStates : MachineStates;`, listed under *exhibit states*.
+
 Once a model declares a logical view and an implementation or physical view,
 ortho warns of each function at the bottom of a tree a logical view draws that
 no module or part those views draw performs, itself or through a function
@@ -755,8 +803,8 @@ package SystemRequirements {
 
 ## Parsed, not drawn
 
-Every other definition and usage, from states to calculations and metadata,
-parses, but no view draws it, and what it names is kept as written rather
+Every other definition and usage, from calculations to metadata, parses, but
+no view draws it, and what it names is kept as written rather
 than checked. So are values and expressions (KerML §8.2.5.8), `mass = 1500
 [kg]`, which no view evaluates; the table of requirements shows a
 requirement's as written.

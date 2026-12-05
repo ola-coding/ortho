@@ -1,6 +1,6 @@
 //! The physical view: the product's parts, nested, with their ports, what connects
 //! them and what flows between them.
-use super::connector_ends::{box_size, perform_compartments, usage_label};
+use super::connector_ends::{behaviour_compartments, box_size, usage_label};
 use crate::model::graph::qualified_name;
 use crate::model::graph::{
     Compartment, DiagramGraph, EdgeFlow, EdgeKind, GraphEdge, GraphNode, GraphPort, box_of, effective_name,
@@ -98,11 +98,12 @@ fn ports_of(ast: &Ast, ty: Option<NodeId>, body: &[NodeId]) -> Vec<NodeId> {
     unique_by_name(ast, ports)
 }
 
-/// What a part performs: what its body says, plus what its type contributes.
+/// What a part performs and exhibits: what its body says, plus what its type contributes.
 fn performs_of(ast: &Ast, ty: Option<NodeId>, body: &[NodeId]) -> Vec<Compartment> {
     let mut members = body.to_vec();
     members.extend(members_of(ast, ty, Type::PerformUsage));
-    perform_compartments(ast, &members)
+    members.extend(members_of(ast, ty, Type::OtherUsage));
+    behaviour_compartments(ast, &members)
 }
 
 /// A «part» box: `name : Type [n]`, its ports, and what it performs.

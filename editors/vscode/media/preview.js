@@ -213,8 +213,9 @@
 
   /**
    * Where the tab stands, above its diagram: the views from its top down to the one
-   * shown, each but the last a button back up to it, and a choice of the views at the
-   * top when there are several. Nothing for a tab of one view.
+   * shown, each but the last a button back up to it, and, standing at the top of a
+   * tab with several, a choice of them. Below the top, the top is a button too, since
+   * choosing the view already chosen would do nothing. Nothing for a tab of one view.
    * @param {{ key: string, views: { file: string, heading: string, svg: string, markdown: string }[] }} group
    */
   function pathBar(group) {
@@ -222,10 +223,10 @@
     const path = pathOf(group);
     const steps = path.map((file) => /** @type {any} */ (group.views.find((v) => v.file === file)));
     const nav = element('nav', { class: 'path', 'aria-label': 'Where you are' });
-    const tops = levels.tops(group);
-    if (tops.length > 1) {
+    const choosing = levels.tops(group).length > 1 && path.length === 1;
+    if (choosing) {
       const choice = /** @type {HTMLSelectElement} */ (element('select', { title: 'The views at the top' }));
-      for (const top of tops) {
+      for (const top of levels.tops(group)) {
         const option = /** @type {HTMLOptionElement} */ (element('option', { value: top.file }, nameOf(top)));
         option.selected = top.file === path[0];
         choice.append(option);
@@ -234,7 +235,7 @@
       nav.append(choice);
     }
     steps.forEach((step, i) => {
-      if (i === 0 && tops.length > 1) return;
+      if (choosing) return;
       const name = i === 0 ? nameOf(step) : levels.nameSeenFrom(nameOf(steps[i - 1]), nameOf(step));
       if (nav.childElementCount > 0) nav.append(element('span', { class: 'step', 'aria-hidden': 'true' }, '›'));
       if (i === steps.length - 1) {

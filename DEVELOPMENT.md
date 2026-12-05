@@ -26,10 +26,11 @@ written as Markdown, with no layout (`src/diagrams/requirements.rs`,
 - **The parser is ortho's own,** written from the OMG specification, not
   copied from the EPL-licensed pilot implementation: `sysml-v2-lsp` offers no
   parser API, and OpenSysML's does not expose what the views draw.
-- **ELK** lays out the implementation, physical and deployment views, whose
-  nested boxes and ports need it: [elk-rs](https://github.com/openedges/elk-rs),
-  ELK ported to Rust and compiled in, with no Java and no service. The other
-  three views have a fixed shape, so ortho lays them out itself.
+- **ELK** lays out the implementation, physical and deployment views and the
+  state machines, whose nested boxes, ports and labelled lines need it:
+  [elk-rs](https://github.com/openedges/elk-rs), ELK ported to Rust and
+  compiled in, with no Java and no service. The use cases, function trees and
+  scenarios have a fixed shape, so ortho lays them out itself.
 - **No renderer dependency.** SVG is written as text, so the output is
   deterministic and diffable.
 
@@ -110,6 +111,12 @@ Variability, `variation` and `variant` (§7.6), is parsed but not yet read.
   import to the next layer straight down, one past a layer in a lane on the
   right, one back up on the left: ELK moved a passed layer aside for the line.
 - **Deployment is packed, not layered** (`rectpacking`, one level at a time).
+- **A state machine reads left to right** (`LayoutOptions::rightwards`, a
+  `StateTransitionView`, `src/diagrams/states.rs`): its cycles broken in the
+  order the states are declared, so a transition back runs back, each label
+  above its line, and a box grown so the lines meeting one side stand 16 px
+  apart. `then b;` parses as a usage named `b` marked `then`; after `entry;`
+  it is where the machine starts, and `b` is looked up among the states alone.
 - **The logical view is laid out by ortho** (`src/layout/tree.rs`): a family
   of leaves listed down a spine, any other family in a row off a bus, a
   family holding a closed branch in a row (`layout_closed_tree`). ELK had put
@@ -130,10 +137,11 @@ Variability, `variation` and `variant` (§7.6), is parsed but not yet read.
 - **Each box, line, flow and port carries the file and line** that declare
   it, `data-file` and `data-line`, so a viewer can open the line when it is
   clicked: what draws a line, for a branch of the function tree the function
-  below, and for a port on a closed part's border the inner port. A line or
-  message is drawn over an unseen 8 px stroke (`class="hit"`) that catches the
-  click, and a port has an unseen square above every line, so it wins where a
-  line ends on it.
+  below, for a port on a closed part's border the inner port, for a state
+  machine's dot its `entry`, and for its bullseye the first transition there.
+  A line or message is drawn over an unseen 8 px stroke (`class="hit"`) that
+  catches the click, and a port has an unseen square above every line, so it
+  wins where a line ends on it.
 - **Drawn for landscape A4** (`src/render/page.rs`): `ortho render` warns of a
   view whose 12 px names would print below 6 pt on A4 inside 10 mm margins,
   about 1570 × 1077 px.
@@ -144,8 +152,9 @@ Variability, `variation` and `variant` (§7.6), is parsed but not yet read.
 
 A box with a view of its own one level down (`Levels`, `src/model/views.rs`)
 is drawn closed and carries a mark, an `<a href>` to that view's file. Which
-view opens a box: another of the same kind that exposes the box's element and
-stands a level below. A box drawn inside another, or below it in a tree,
+view opens a box: another of the same kind, and of the same kind of diagram,
+a state machine or not, that exposes the box's element and stands a level
+below. A box drawn inside another, or below it in a tree,
 opens any view that exposes it; one at the top of its diagram, a view that
 exposes only some of the boxes there; of two, the one declared first. A box
 is closed wherever it opens a level (`Levels::closed`), and what a closed box
@@ -153,7 +162,9 @@ shows opens nothing, one level at a time. `expose X::**;` draws every level.
 On the physical view a closed part lists its parts, an end inside it that a
 line from outside reaches moved to its border as `radio.rf`
 (`extract_folded_physical_graph`); on the logical view a closed branch is its
-box alone (`extract_folded_logical_graph`); on the implementation view a
+box alone (`extract_folded_logical_graph`), and so is a closed state, a
+transition into a state inside it ending on its border
+(`extract_folded_state_graph`); on the implementation view a
 closed package is a band or lists its members
 (`extract_folded_implementation_graph`). The view's name, without the
 lead-in both names share (`name_seen_from`), and a chevron stand on a line
@@ -424,16 +435,17 @@ Done:
   already runs port to port, and lights up under the mouse.
 - [x] **The formal part of a requirement** in a second table under its box,
   what its `requirement def` gives beside what it adds.
+- [x] **State machines on the logical view** (decided with Ola on 2026-12-05,
+  from SysML v2's Table 17, Kruchten's state charts and Capella's modes): a
+  `StateTransitionView` of a `state def` beside the trees, a level below for a
+  state holding states, and *exhibit states* on the part that runs it.
 
 Open, in priority order, the first three for 1.0 (decided with Ola on
 2026-12-05, after comparing Syside, SysON, OpenSysML, Tom Sawyer's viewer and
 CATIA Magic):
 
-- [ ] **Behaviour in the six views:** states and action flows, which every
-  other text-first tool draws. REQ-1's *while the machine is in standby*
-  names a state no example declares. To decide first: state machines on the
-  process view beside its sequences (proposed), and whether action flows on
-  the logical view belong in 1.0.
+- [ ] **Action flows,** which every other text-first tool draws: whether
+  they belong on the logical view, and in 1.0.
 - [ ] **The editor basics in `ortho lsp`:** completion, hover, an outline,
   find references and rename, after the behaviour so completion knows its
   syntax.

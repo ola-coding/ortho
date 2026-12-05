@@ -10,6 +10,10 @@ pub enum NodeShape {
     Package,
     /// A package drawn as a layer of a stack: its members by name alone, in a row.
     Band,
+    /// A filled dot, where a state machine starts (§8.2.3.18).
+    Start,
+    /// A bullseye, where a state machine is done.
+    Done,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -31,6 +35,8 @@ pub const COMPARTMENT_PADDING: f64 = 8.0;
 /// ports may line its border, and at the bottom of a package, whose bottom-right
 /// corner holds it.
 pub const MARK_ROOM: f64 = 16.0;
+/// The compartment of a state's `entry`, `do` and `exit` actions (§8.2.3.18).
+pub const STATE_ACTIONS: &str = "state actions";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum EdgeKind {
@@ -42,6 +48,8 @@ pub enum EdgeKind {
     Dependency,
     /// A flow with no connection under it: a line of its own (§8.2.3.16).
     Flow,
+    /// A transition from one state to another (§8.2.3.18).
+    Transition,
 }
 
 /// How much height a box's compartments take below its header.
@@ -174,6 +182,8 @@ impl NodeShape {
             NodeShape::Usage => "usage",
             NodeShape::Actor => "actor",
             NodeShape::Package | NodeShape::Band => "package",
+            NodeShape::Start => "start",
+            NodeShape::Done => "done",
         }
     }
 }
@@ -189,6 +199,7 @@ impl EdgeKind {
             EdgeKind::Decomposition => "decomposition",
             EdgeKind::Dependency => "dependency",
             EdgeKind::Flow => "flow",
+            EdgeKind::Transition => "transition",
         }
     }
 }

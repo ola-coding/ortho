@@ -1,5 +1,5 @@
 //! The implementation view: packages of software modules, and what they import.
-use super::connector_ends::{box_size, perform_compartments, type_name};
+use super::connector_ends::{behaviour_compartments, box_size, type_name};
 use crate::model::graph::{
     Compartment, DiagramGraph, EdgeKind, GraphEdge, GraphNode, NodeShape, box_of, compartments_height, qualified_name,
 };
@@ -48,7 +48,7 @@ fn module_heading(ast: &Ast, def: NodeId) -> String {
 
 fn module_node(ast: &Ast, def: NodeId) -> GraphNode {
     let members: Vec<NodeId> = ast.children(def, Prop::Members).collect();
-    let mut compartments = perform_compartments(ast, &members);
+    let mut compartments = behaviour_compartments(ast, &members);
     compartments.extend(ports_compartment(ast, def));
     let (shape, keyword) = box_of(ast, def);
     let name = module_heading(ast, def);

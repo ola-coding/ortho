@@ -12,6 +12,7 @@ pub enum StandardView {
     InterconnectionView,
     SequenceView,
     GridView,
+    StateTransitionView,
 }
 
 impl StandardView {
@@ -21,6 +22,7 @@ impl StandardView {
             StandardView::InterconnectionView => "InterconnectionView",
             StandardView::SequenceView => "SequenceView",
             StandardView::GridView => "GridView",
+            StandardView::StateTransitionView => "StateTransitionView",
         }
     }
 
@@ -39,6 +41,7 @@ impl StandardView {
                     || (ty == Type::OtherDefinition && ast.text(element, Prop::Kind) == Some("occurrence"))
             }
             StandardView::GridView => ty == Type::PackageDecl || is_requirement(ast, element),
+            StandardView::StateTransitionView => is_state(ast, element),
         }
     }
 
@@ -49,6 +52,7 @@ impl StandardView {
             StandardView::InterconnectionView => "parts",
             StandardView::SequenceView => "an occurrence definition",
             StandardView::GridView => "packages or requirements",
+            StandardView::StateTransitionView => "state definitions or states",
         }
     }
 }
@@ -64,6 +68,12 @@ pub fn is_sub_function(ast: &Ast, element: NodeId) -> bool {
 /// Whether `element` is a requirement, `requirement <'REQ-1'> 'Brew time';`, not its definition.
 pub fn is_requirement(ast: &Ast, element: NodeId) -> bool {
     ast[element].ty == Type::OtherUsage && ast.text(element, Prop::Kind) == Some("requirement")
+}
+
+/// Whether `element` is a state, `state heating;`, or a state machine, `state def MachineStates`.
+pub fn is_state(ast: &Ast, element: NodeId) -> bool {
+    matches!(ast[element].ty, Type::OtherUsage | Type::OtherDefinition)
+        && ast.text(element, Prop::Kind) == Some("state")
 }
 
 /// Which of ortho's views a view is, one of its six diagrams or its table of
@@ -107,6 +117,7 @@ fn standard_view_named(definition: &str) -> Option<StandardView> {
         "InterconnectionView" => Some(StandardView::InterconnectionView),
         "SequenceView" => Some(StandardView::SequenceView),
         "GridView" => Some(StandardView::GridView),
+        "StateTransitionView" => Some(StandardView::StateTransitionView),
         _ => None,
     }
 }
@@ -128,7 +139,7 @@ pub fn why_undrawable(ast: &Ast, view: NodeId) -> Option<String> {
     let Some(definition) = standard_view(ast, view) else {
         let written = ast.text(view, Prop::Definition).unwrap_or("");
         return Some(format!(
-            "ortho renders a GeneralView, an InterconnectionView, a SequenceView or a GridView, not '{written}'."
+            "ortho renders a GeneralView, an InterconnectionView, a SequenceView, a StateTransitionView or a GridView, not '{written}'."
         ));
     };
     let article = if definition == StandardView::InterconnectionView { "An" } else { "A" };
@@ -169,9 +180,9 @@ pub fn view_file_name(ast: &Ast, view: NodeId) -> String {
 }
 
 /// Which of ortho's views a view of `definition` exposing `exposed` is. A GridView
-/// is the table of requirements, an InterconnectionView the physical view and a
-/// SequenceView the process view. A
-/// GeneralView presents whatever it exposes, so its content decides: a function
+/// is the table of requirements, an InterconnectionView the physical view, a
+/// SequenceView the process view and a StateTransitionView, a state machine, the
+/// logical view, whose functions its states run. A GeneralView presents whatever it exposes, so its content decides: a function
 /// tree, with any use cases it refines, use cases, allocations, or else packages of
 /// software.
 pub fn diagram_kind_of(ast: &Ast, definition: Option<StandardView>, exposed: &[NodeId]) -> DiagramKind {
@@ -179,6 +190,7 @@ pub fn diagram_kind_of(ast: &Ast, definition: Option<StandardView>, exposed: &[N
         Some(StandardView::InterconnectionView) => return DiagramKind::Physical,
         Some(StandardView::SequenceView) => return DiagramKind::Process,
         Some(StandardView::GridView) => return DiagramKind::Requirements,
+        Some(StandardView::StateTransitionView) => return DiagramKind::Logical,
         _ => {}
     }
     if exposed.iter().any(|element| ast[*element].ty == Type::ActionDef || is_sub_function(ast, *element)) {
@@ -227,12 +239,17 @@ pub fn name_seen_from(here: &str, there: &str) -> String {
 /// view, each about one concern: hardware goes up and down on the physical view,
 /// software on the implementation view. A box that another kind of view also draws,
 /// as the deployment view draws the drone, is the same element seen for another
-/// concern, not a level below.
+/// concern, not a level below. They stay within one kind of diagram too: the logical
+/// view's state machines and its function trees each have levels of their own.
 pub struct Levels {
-    /// The views that draw a diagram, in the order declared, each with its kind and
-    /// what it exposes.
-    views: Vec<(NodeId, DiagramKind, Vec<NodeId>)>,
+    /// The views that draw a diagram, in the order declared, each with its kind of
+    /// diagram and what it exposes.
+    views: Vec<(NodeId, Diagram, Vec<NodeId>)>,
 }
+
+/// A kind of view, and whether it draws a state machine, which the logical view does
+/// beside its function trees.
+type Diagram = (DiagramKind, bool);
 
 impl Levels {
     /// The levels of a model's `views`, given in the order declared. A table of
@@ -241,13 +258,16 @@ impl Levels {
         let views = views
             .iter()
             .filter(|view| why_undrawable(ast, **view).is_none())
-            .map(|view| (*view, diagram_kind(ast, *view), exposed_elements(ast, *view)))
-            .filter(|(_, kind, _)| *kind != DiagramKind::Requirements)
+            .map(|view| {
+                let states = standard_view(ast, *view) == Some(StandardView::StateTransitionView);
+                (*view, (diagram_kind(ast, *view), states), exposed_elements(ast, *view))
+            })
+            .filter(|(_, (kind, _), _)| *kind != DiagramKind::Requirements)
             .collect();
         Levels { views }
     }
 
-    /// The other views of the kind `view` is, each with what it exposes.
+    /// The other views of the kind of diagram `view` is, each with what it exposes.
     fn alongside(&self, view: NodeId) -> impl Iterator<Item = (NodeId, &[NodeId])> {
         let kind = self.views.iter().find(|(this, _, _)| *this == view).map(|(_, kind, _)| *kind);
         self.views

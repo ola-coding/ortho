@@ -69,6 +69,44 @@ fn keeps_what_no_view_draws_as_written() {
 }
 
 #[test]
+fn reads_what_a_state_runs_as_a_reference_or_as_an_action_of_its_own() {
+    let (ast, model) = parse_ok(
+        "package P {
+            state def MachineStates {
+                entry; then off;
+                state off;
+                state heating {
+                    entry action warmUp;
+                    do machine.water.heatWater;
+                    exit Functions::coolDown;
+                }
+            }
+        }",
+    );
+    let machine = member_named(&ast, first_package(&ast, model), "MachineStates");
+    let heating = member_named(&ast, machine, "heating");
+    let actions: Vec<(Option<&str>, Option<&str>, Option<&str>)> = ast
+        .children(heating, Prop::Members)
+        .map(|action| {
+            let declared = ast.child(action, Prop::Action).and_then(|declared| ast.text(declared, Prop::Name));
+            (ast.text(action, Prop::Kind), ast.text(action, Prop::Reference), declared)
+        })
+        .collect();
+    assert_eq!(
+        actions,
+        [
+            (Some("entry"), None, Some("warmUp")),
+            (Some("do"), Some("machine.water.heatWater"), None),
+            (Some("exit"), Some("Functions::coolDown"), None),
+        ]
+    );
+    // `entry;` runs nothing; the succession after it names where the machine starts.
+    let entry = ast.children(machine, Prop::Members).next().unwrap();
+    assert_eq!((ast[entry].ty, ast.text(entry, Prop::Reference)), (Type::StateAction, None));
+    assert!(ast.child(entry, Prop::Action).is_none());
+}
+
+#[test]
 fn reads_a_quoted_name_without_its_quotes() {
     let (ast, model) = parse_ok(
         r"package 'Name Hardware' {
