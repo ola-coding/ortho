@@ -659,7 +659,10 @@ package SystemVerification {
 | `@VerificationMethod { kind = VerificationMethodKind::test; }` in the case | its method after it: Inspection, Analysis, Demonstration or Test; a list of kinds gives several |
 | a `package` nested in the one exposed | a section of its own, headed by its name and introduced by its `doc`, once the requirements are in more than one package |
 | `#derivation connection { end #original ::> a; end #derive ::> b; }`, from `RequirementDerivation` | `a` under *Derived from* for `b`, linked, or by its ID where the table does not list it |
-| `requirement def`, a requirement's `subject`, attributes and constraints | nothing |
+| `subject machine : CoffeeMachine;` in the requirement | under *Subject*, in a second table under its box with a column for each of these it has |
+| `attribute capacity : VolumeValue;`, or `attribute :>> limit = 30 [s];` | under *Attributes*, with its type and value |
+| `assume constraint { ... }`, `require constraint { ... }` | under *Assume constraints* and *Require constraints*, each its expression |
+| `requirement <'REQ-1'> 'Name' : Def { ... }`, `Def` a `requirement def` | `Def` under *Defined by*, linked, and what `Def` declares beside what the requirement adds, so the box holds the whole criterion |
 
 **IDs.** A requirement's ID is its short name, its `reqId`, and its name its
 title in single quotes, which a `satisfy` names: `satisfy 'Espresso
@@ -710,12 +713,53 @@ package Derivations {
 }
 ```
 
+**Formal part.** A requirement's `subject` is the use cases' subject, the
+system as a black box (§7.21); its attributes are typed by quantities of
+`ISQ`, their values given in units of `SI`; and its constraints are
+expressions over them. A shape that recurs is a `requirement def`, and each
+requirement defined by it redefines its limit.
+
+```sysml
+package SystemUseCases {
+    part def CoffeeMachine;
+}
+
+package SystemRequirements {
+    private import ISQ::*;
+    private import SI::*;
+    private import SystemUseCases::CoffeeMachine;
+
+    // The time something takes, at most its limit.
+    requirement def TimeLimit {
+        attribute actual : DurationValue;
+        attribute limit : DurationValue;
+        require constraint { actual <= limit }
+    }
+
+    requirement <'REQ-1.1'> 'Heat-up time' : TimeLimit {
+        doc /* The machine shall heat its brewing water from 20 °C to 92 °C within 30 s. */
+        subject machine : CoffeeMachine;
+        attribute start : CelsiusTemperatureValue;
+        assume constraint { start == 20 ['°C'] }
+        attribute :>> limit = 30 [s];
+    }
+
+    requirement <'REQ-2'> 'Water capacity' {
+        doc /* The machine shall hold at least 1.5 L of water. */
+        subject machine : CoffeeMachine;
+        attribute capacity : VolumeValue;
+        require constraint { capacity >= 1.5 [L] }
+    }
+}
+```
+
 ## Parsed, not drawn
 
 Every other definition and usage, from states to calculations and metadata,
 parses, but no view draws it, and what it names is kept as written rather
 than checked. So are values and expressions (KerML §8.2.5.8), `mass = 1500
-[kg]`, which no view evaluates.
+[kg]`, which no view evaluates; the table of requirements shows a
+requirement's as written.
 
 ## The standard library
 

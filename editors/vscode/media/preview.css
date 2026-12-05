@@ -243,6 +243,14 @@ main.stale .doc {
   font-weight: 600;
   background: var(--vscode-textBlockQuote-background, rgba(128, 128, 128, 0.08));
 }
+/* A code span, as the Markdown preview sets one: the model's own text in a formal part. */
+.doc code {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.15));
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.9em;
+}
 .doc a {
   color: var(--vscode-textLink-foreground);
   text-decoration: none;

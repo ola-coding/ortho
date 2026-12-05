@@ -1,8 +1,9 @@
 //! A table of requirements as Markdown, laid out as a requirements specification
 //! is: a section for each requirement, nested ones under the one they are in, with
-//! its ID, statement, rationale and status in a box of its own, then a table of what
-//! satisfies each, and what verifies each once the model has verification cases: its
-//! traceability. GitHub renders it, and lists its headings as an outline.
+//! its ID, statement, rationale and status in a box of its own, and its formal part
+//! under them, then a table of what satisfies each, and what verifies each once the
+//! model has verification cases: its traceability. GitHub renders it, and lists its
+//! headings as an outline.
 use crate::diagrams::requirements::Row;
 use crate::parser::ast::NodeId;
 use std::collections::HashMap;
@@ -88,6 +89,7 @@ pub fn render_requirements_markdown(
         let level = "#".repeat((row.depth + 2 + usize::from(sectioned)).min(6));
         out.push_str(&format!("{level} {}\n\n", escape(heading)));
         out.push_str(&requirement_box(row));
+        out.push_str(&formal_box(row, link));
     }
 
     if !rows.is_empty() {
@@ -156,12 +158,58 @@ fn requirement_box(row: &Row) -> String {
         columns.push(("Rationale", cell(&row.rationale)));
     }
     columns.push(("Status", row.status.as_deref().map_or("—".to_string(), status_words)));
+    one_row_table(&columns)
+}
+
+/// A table of one row, each column under its heading.
+fn one_row_table(columns: &[(&str, String)]) -> String {
     let line = |cells: Vec<&str>| format!("| {} |\n", cells.join(" | "));
     let mut table = line(columns.iter().map(|(heading, _)| *heading).collect());
     table.push_str(&format!("|{}\n", ":---|".repeat(columns.len())));
     table.push_str(&line(columns.iter().map(|(_, value)| value.as_str()).collect()));
     table.push('\n');
     table
+}
+
+/// The lower half of a requirement's box, when it has a formal part: a table with a
+/// column for each of SysML's requirement compartments it fills, under the
+/// compartment's name, its lines each a code span.
+fn formal_box(row: &Row, link: &dyn Fn(NodeId) -> Option<String>) -> String {
+    let formal = &row.formal;
+    if formal.is_empty() {
+        return String::new();
+    }
+    let lines = |lines: &[String]| lines.iter().map(|line| code(line)).collect::<Vec<_>>().join("<br>");
+    let mut columns: Vec<(&str, String)> = Vec::new();
+    if !formal.defined_by.is_empty() {
+        let definitions = formal.defined_by.iter().map(|(name, definition)| match definition.and_then(link) {
+            Some(target) => format!("[{}]({target})", escape(name)),
+            None => escape(name),
+        });
+        columns.push(("Defined by", definitions.collect::<Vec<_>>().join(", ")));
+    }
+    if let Some(subject) = &formal.subject {
+        columns.push(("Subject", code(subject)));
+    }
+    for (heading, filled) in [
+        ("Attributes", &formal.attributes),
+        ("Assume constraints", &formal.assumed),
+        ("Require constraints", &formal.required),
+    ] {
+        if !filled.is_empty() {
+            columns.push((heading, lines(filled)));
+        }
+    }
+    one_row_table(&columns)
+}
+
+/// Text as a code span in a table's cell: between as many backticks as it never
+/// holds in a row, and its `|` escaped, which a table would read as the cell's end.
+fn code(text: &str) -> String {
+    let longest = text.split(|c| c != '`').map(str::len).max().unwrap_or(0);
+    let fence = "`".repeat(longest + 1);
+    let padding = if text.starts_with('`') || text.ends_with('`') { " " } else { "" };
+    format!("{fence}{padding}{}{padding}{fence}", text.replace('|', "\\|"))
 }
 
 /// What the console says of a table of requirements: `8 requirement(s), 7 satisfied`,

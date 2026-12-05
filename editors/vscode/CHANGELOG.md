@@ -12,6 +12,10 @@ The extension has the version of the ortho it carries.
 - **A chevron marks a level below,** after the name of its view,
   `Electronics ›`: under a box's name, clear of the ports on its border, or in
   a package's bottom-right corner. It replaces the two linked boxes.
+- **The formal part of a requirement,** in a second table under its box: the
+  `requirement def` it is defined by, linked, its subject, its attributes
+  with their units, and its assume and require constraints, what a def
+  declares shown beside what the requirement adds.
 
 ## 0.7.0 (2026-11-29)
 

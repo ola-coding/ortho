@@ -184,6 +184,11 @@ says why where that is not plain. A figure no one has settled yet is still
 written, and marked TBD, TBR or TBC, to be determined, resolved or confirmed;
 the table lists every open one at its top.
 
+A figure can also be stated formally: the attribute it constrains, with its
+unit, and what the requirement assumes and requires of it, `capacity >= 1.5
+[L]`. The statement stays the requirement, and the formal part says the same
+for a reviewer or a tool to check, so change the two together.
+
 ## References
 
 - Philippe Kruchten, "Architectural Blueprints — The 4+1 View Model of

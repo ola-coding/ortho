@@ -263,8 +263,11 @@
       const block = blocks[i];
       const next = blocks[i + 1];
       if (block.type === 'heading' && next?.type === 'table' && reader.plainText(next.head[1] ?? []) === 'Statement') {
-        page.append(requirementBox(reader, block, next));
-        i++;
+        // The formal part, a table right under the box, is the lower half of the box.
+        const after = blocks[i + 2];
+        const formal = after?.type === 'table' && reader.plainText(after.head[0] ?? []) !== 'ID' ? after : undefined;
+        page.append(requirementBox(reader, block, next, formal));
+        i += formal ? 2 : 1;
       } else {
         page.append(blockNode(block));
       }
@@ -273,15 +276,17 @@
   }
 
   /**
-   * A requirement's heading and box, which open the line that declares it, found by
-   * its ID or, without one, by its name.
+   * A requirement's heading and box, with its formal part when it has one, which open
+   * the line that declares it, found by its ID or, without one, by its name.
    * @param {any} reader
    * @param {any} heading
    * @param {any} table
+   * @param {any} [formal]
    */
-  function requirementBox(reader, heading, table) {
+  function requirementBox(reader, heading, table, formal) {
     const box = element('section', { class: 'requirement' });
     box.append(blockNode(heading), blockNode(table));
+    if (formal) box.append(blockNode(formal));
     const id = reader.plainText(table.rows[0]?.[0] ?? []);
     const at = requirements.byId[id] ?? requirements.byName[reader.plainText(heading.children)];
     if (!at) return box;
@@ -338,6 +343,11 @@
     return children.map((child) => {
       if (child.type === 'text') return document.createTextNode(child.text);
       if (child.type === 'br') return element('br');
+      if (child.type === 'code') {
+        const code = element('code');
+        code.textContent = child.text;
+        return code;
+      }
       if (child.type === 'sub') {
         const sub = element('sub');
         sub.append(...inlineNodes(child.children));

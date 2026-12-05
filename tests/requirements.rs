@@ -512,3 +512,96 @@ fn names_an_original_the_table_does_not_list_and_reads_roles_from_a_derivation_d
     // One package, so no sections.
     assert!(content.contains("\n## req1\\_1\n"), "{content}");
 }
+
+const FORMAL: &str = "package Spec {
+    private import ISQ::*;
+    private import SI::*;
+    private import StandardViewDefinitions::*;
+    part def Machine;
+
+    requirement def Bounded {
+        attribute actual : DurationValue;
+        require constraint { actual >= 0 [s] }
+    }
+    requirement def TimeLimit :> Bounded {
+        attribute limit : DurationValue;
+        require constraint { actual <= limit }
+    }
+    requirement <'R-1'> heatUp : TimeLimit {
+        doc /* The machine shall heat up within 30 s. */
+        subject machine : Machine;
+        attribute start : CelsiusTemperatureValue;
+        assume constraint { start == 20 ['°C'] }
+        attribute :>> limit = 30 [s];
+    }
+    requirement <'R-2'> capacity {
+        doc /* The machine shall hold at least 1.5 L. */
+        subject machine : Machine;
+        attribute capacity : VolumeValue;
+        require constraint { capacity >= 1.5 [L] }
+    }
+    requirement <'R-3'> quiet : Elsewhere::Quiet {
+        doc /* The machine shall be quiet. */
+    }
+    requirement <'R-4'> plain {
+        doc /* The machine shall be plain. */
+    }
+    view requirements : GridView { expose Spec::*; }
+}";
+
+#[test]
+fn shows_a_requirements_formal_part_under_its_box_with_what_its_defs_give_it() {
+    let workspace = build(&[("spec.sysml", FORMAL)]);
+    let content = &render_views(&workspace, &LIGHT, ".").unwrap().rendered[0].result.content;
+    // What the defs give comes first, the most general first, and an attribute the
+    // requirement redefines keeps the def's type and takes the requirement's value.
+    let heat_up = "| R-1 | The machine shall heat up within 30 s. | — |
+
+| Defined by | Subject | Attributes | Assume constraints | Require constraints |
+|:---|:---|:---|:---|:---|
+| [TimeLimit](spec.sysml#L11) | `machine : Machine` | `actual : DurationValue`<br>`limit : DurationValue = 30 [s]`<br>`start : CelsiusTemperatureValue` | `start == 20 ['°C']` | `actual >= 0 [s]`<br>`actual <= limit` |
+";
+    assert!(content.contains(heat_up), "{content}");
+    let capacity = "| R-2 | The machine shall hold at least 1.5 L. | — |
+
+| Subject | Attributes | Require constraints |
+|:---|:---|:---|
+| `machine : Machine` | `capacity : VolumeValue` | `capacity >= 1.5 [L]` |
+";
+    assert!(content.contains(capacity), "{content}");
+    // A def the model does not declare is named as written, with nothing to link to.
+    let quiet = "| R-3 | The machine shall be quiet. | — |\n\n| Defined by |\n|:---|\n| Elsewhere::Quiet |\n";
+    assert!(content.contains(quiet), "{content}");
+    // Without a formal part, a box is its upper half alone.
+    assert!(content.contains("| R-4 | The machine shall be plain. | — |\n\n## Traceability"), "{content}");
+}
+
+#[test]
+fn writes_a_constraint_as_the_notation_does_with_the_brackets_it_has() {
+    let workspace = build(&[(
+        "spec.sysml",
+        "package P {
+            private import StandardViewDefinitions::*;
+            requirement <'E-1'> e {
+                require constraint { (1 + 2)*3 > -x and not y }
+                require constraint { 'max. width' <= 4[mm] | false }
+                require constraint { z.f(1, b = 2) == \"a`b\" }
+                require constraint named { if x ? 1 else 2 }
+                require constraint { xs->select { in v; v > 0 } }
+            }
+            view table : GridView { expose P::*; }
+        }",
+    )]);
+    let content = &render_views(&workspace, &LIGHT, ".").unwrap().rendered[0].result.content;
+    let cell = [
+        "`(1 + 2) * 3 > -x and not y`",
+        // A table would end the cell at a bare `|`.
+        "`'max. width' <= 4 [mm] \\| false`",
+        // A code span holding a backtick is fenced with two.
+        "``z.f(1, b = 2) == \"a`b\"``",
+        "`named { if x ? 1 else 2 }`",
+        "`xs->select { v > 0 }`",
+    ]
+    .join("<br>");
+    assert!(content.contains(&format!("| Require constraints |\n|:---|\n| {cell} |\n")), "{content}");
+}

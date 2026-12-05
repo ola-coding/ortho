@@ -29,7 +29,7 @@ const ALL: &[&str] = &[
 ];
 
 /// The view whose file declares everything it draws, and names no other.
-const SELF_CONTAINED: &[&str] = &["use-case.sysml", "requirements.sysml"];
+const SELF_CONTAINED: &[&str] = &["use-case.sysml"];
 
 fn parse_set(files: &[&str]) -> Workspace {
     common::example("coffee-machine", files)
@@ -81,6 +81,8 @@ fn each_self_contained_view_parses_on_its_own() {
     for file in SELF_CONTAINED {
         parse_set(&[file]);
     }
+    // The requirements name only their subject, the use cases' black box.
+    parse_set(&["requirements.sysml", "use-case.sysml"]);
 }
 
 #[test]

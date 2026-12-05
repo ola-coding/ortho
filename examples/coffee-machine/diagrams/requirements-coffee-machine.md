@@ -16,17 +16,29 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 |:---|:---|:---|:---|
 | REQ-1 | While the machine is in standby, when the user chooses an espresso, the machine shall deliver it within 60 s. | A home machine is used in the rush before work; a minute is as long as its users will wait. | — |
 
+| Defined by | Subject | Attributes | Require constraints |
+|:---|:---|:---|:---|
+| [TimeLimit](../requirements.sysml#L23) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 60 [s]` | `actual <= limit` |
+
 #### Heat-up time
 
 | ID | Statement | Status |
 |:---|:---|:---|
 | REQ-1.1 | The machine shall heat its brewing water from 20 °C to 92 °C within 30 s. | TBR |
 
+| Defined by | Subject | Attributes | Assume constraints | Require constraints |
+|:---|:---|:---|:---|:---|
+| [TimeLimit](../requirements.sysml#L23) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 30 [s]`<br>`start : CelsiusTemperatureValue` | `start == 20 ['°C']` | `actual <= limit` |
+
 #### Brew temperature
 
 | ID | Statement | Rationale | Status |
 |:---|:---|:---|:---|
 | REQ-1.2 | While it extracts a shot, the machine shall hold the brewing water within 2 °C of 92 °C. | Below about 90 °C an espresso tastes sour, and above 96 °C bitter. | — |
+
+| Subject | Attributes | Require constraints |
+|:---|:---|:---|
+| `machine : CoffeeMachine` | `temperature : CelsiusTemperatureValue` | `temperature >= 90 ['°C'] and temperature <= 94 ['°C']` |
 
 #### Brew pressure
 
@@ -46,6 +58,10 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 |:---|:---|:---|
 | REQ-3 | The machine shall dose between 7 g and 16 g of ground coffee for a shot, as the recipe sets. | — |
 
+| Subject | Attributes | Require constraints |
+|:---|:---|:---|
+| `machine : CoffeeMachine` | `dose : MassValue` | `dose >= 7 [g] and dose <= 16 [g]` |
+
 ### Milk from the carton
 
 | ID | Statement | Rationale | Status |
@@ -58,11 +74,19 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 |:---|:---|:---|:---|
 | REQ-5 | The machine shall hold at least 1.5 L of water. | About a day's coffee for a household of four, so the tank needs filling once a day at most. | — |
 
+| Subject | Attributes | Require constraints |
+|:---|:---|:---|
+| `machine : CoffeeMachine` | `capacity : VolumeValue` | `capacity >= 1.5 [L]` |
+
 ### Bean capacity
 
 | ID | Statement | Rationale | Status |
 |:---|:---|:---|:---|
 | REQ-6 | The machine shall hold at least 250 g of coffee beans. | The smallest common bag of beans then empties into it in one go. | — |
+
+| Subject | Attributes | Require constraints |
+|:---|:---|:---|
+| `machine : CoffeeMachine` | `capacity : MassValue` | `capacity >= 250 [g]` |
 
 ### Choice of beverage
 
@@ -88,17 +112,29 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 |:---|:---|:---|:---|
 | REQ-8.2 | If no water flows through the heater, then the machine shall switch the heater off within 2 s. | Heated dry, a thermoblock overheats within seconds and can damage the machine. | — |
 
+| Defined by | Subject | Attributes | Require constraints |
+|:---|:---|:---|:---|
+| [TimeLimit](../requirements.sysml#L23) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 2 [s]` | `actual <= limit` |
+
 ### Mains power
 
 | ID | Statement | Rationale | Status |
 |:---|:---|:---|:---|
 | REQ-9 | The machine shall run from a 230 V, 50 Hz household socket, drawing at most 1.5 kW. | With a 2 kW kettle beside it, both stay within a 16 A kitchen circuit. | — |
 
+| Defined by | Subject | Attributes | Require constraints |
+|:---|:---|:---|:---|
+| [PowerLimit](../requirements.sysml#L30) | `machine : CoffeeMachine` | `actual : PowerValue`<br>`limit : PowerValue = 1.5 [kW]` | `actual <= limit` |
+
 ### Machine width
 
 | ID | Statement | Rationale | Status |
 |:---|:---|:---|:---|
 | REQ-10 | The machine shall be at most 300 mm wide. | It then fits the space of the narrowest standard kitchen cabinet. | — |
+
+| Subject | Attributes | Require constraints |
+|:---|:---|:---|
+| `machine : CoffeeMachine` | `width : LengthValue` | `width <= 300 [mm]` |
 
 ## Part requirements
 
@@ -110,17 +146,29 @@ What each part shall do, derived from what the machine shall do.
 |:---|:---|:---|
 | PART-1 | The thermoblock shall draw at most 1300 W. | — |
 
+| Defined by | Subject | Attributes | Require constraints |
+|:---|:---|:---|:---|
+| [PowerLimit](../requirements.sysml#L30) | `thermoblock` | `actual : PowerValue`<br>`limit : PowerValue = 1300 [W]` | `actual <= limit` |
+
 ### Pump power
 
 | ID | Statement | Status |
 |:---|:---|:---|
 | PART-2 | The pump shall draw at most 60 W. | — |
 
+| Defined by | Subject | Attributes | Require constraints |
+|:---|:---|:---|:---|
+| [PowerLimit](../requirements.sysml#L30) | `pump` | `actual : PowerValue`<br>`limit : PowerValue = 60 [W]` | `actual <= limit` |
+
 ### Grind time
 
 | ID | Statement | Status |
 |:---|:---|:---|
 | PART-3 | The grinder shall grind a 16 g dose within 15 s. | TBC |
+
+| Defined by | Subject | Attributes | Assume constraints | Require constraints |
+|:---|:---|:---|:---|:---|
+| [TimeLimit](../requirements.sysml#L23) | `grinder` | `actual : DurationValue`<br>`limit : DurationValue = 15 [s]`<br>`dose : MassValue` | `dose == 16 [g]` | `actual <= limit` |
 
 ## Traceability
 

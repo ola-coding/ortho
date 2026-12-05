@@ -40,8 +40,9 @@ to install.
   Double-click the box and the same tab shows that level; the path above the
   diagram leads back up.
 - **The requirements as a table,** in a tab of its own, as GitHub shows the
-  Markdown ortho writes: a box for each requirement, and what satisfies each.
-  Click a requirement, or a part that satisfies it, to open its line.
+  Markdown ortho writes: a box for each requirement, with its formal part,
+  and what satisfies each. Click a requirement, or a part that satisfies it,
+  to open its line.
 - **Drawn as you type,** from what the editor holds, saved or not. While the
   model does not load, as when a line is half typed, the last views stay,
   faded.
