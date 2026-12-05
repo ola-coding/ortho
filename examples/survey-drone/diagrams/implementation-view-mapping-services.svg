@@ -98,28 +98,28 @@
           font-size="11" fill="#1a1a1a">next : MapJobTopic</text>
       <text x="85.136" y="397"
           font-size="11" fill="#1a1a1a">storage : ~StorageApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="367"><rect x="278.87" y="274" width="138.672" height="134"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="367"><rect x="278.573" y="274" width="139.26600000000002" height="134"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M279.37,306 L279.37,274.5 L417.04200000000003,274.5 L417.04200000000003,306 Z" fill="#ccdce5" />
+      <path d="M279.073,306 L279.073,274.5 L417.339,274.5 L417.339,306 Z" fill="#ccdce5" />
       <text x="348.206" y="287" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="348.206" y="300" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">MapServer</text>
-      <line x1="278.87" y1="306" x2="417.54200000000003" y2="306"
+      <line x1="278.573" y1="306" x2="417.839" y2="306"
           stroke="#40657e" stroke-width="1" />
       <text x="348.206" y="317" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">perform actions</text>
-      <text x="286.87" y="331"
+      <text x="286.573" y="331"
           font-size="11" fill="#1a1a1a">deliverMap</text>
-      <line x1="278.87" y1="342" x2="417.54200000000003" y2="342"
+      <line x1="278.573" y1="342" x2="417.839" y2="342"
           stroke="#40657e" stroke-width="1" />
       <text x="348.206" y="353" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">ports</text>
-      <text x="286.87" y="367"
+      <text x="286.573" y="367"
           font-size="11" fill="#1a1a1a">job : MapJobTopic</text>
-      <text x="286.87" y="382"
-          font-size="11" fill="#1a1a1a">done : ~MapJobTopic</text>
-      <text x="286.87" y="397"
+      <text x="286.573" y="382"
+          font-size="11" fill="#1a1a1a">result : ~MapJobTopic</text>
+      <text x="286.573" y="397"
           font-size="11" fill="#1a1a1a">storage : ~StorageApi</text></g>
   
 </svg>

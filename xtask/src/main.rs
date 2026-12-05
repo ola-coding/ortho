@@ -5,6 +5,8 @@
 //! - `deck`: the pitch deck, into `marketing/`.
 //! - `omg-models`: OMG's SysML v2 models, into `.omg-models/`.
 //! - `library-names`: the standard library's names, into `src/model/library.rs`.
+//! - `pilot-check`: the examples, LANGUAGE.md, the test fixtures and ai/MISTAKES.md,
+//!   checked with OMG's pilot implementation, fetched into `.pilot/`.
 //! - `vscode-grammar`: the VS Code extension's SysML v2 grammar, from ortho's keywords,
 //!   and its copies of LANGUAGE.md, the examples, the licence and the icon.
 //! - `zed-grammar`: the Zed extension's highlighting, from the same keyword groups, its
@@ -15,6 +17,7 @@ use std::process::ExitCode;
 mod deck;
 mod library_names;
 mod omg_models;
+mod pilot_check;
 mod render_examples;
 mod vscode_grammar;
 mod zed_grammar;
@@ -29,6 +32,11 @@ const TASKS: &[Task] = &[
     ("deck", deck::run, "build the pitch deck into marketing/ from the committed diagrams"),
     ("omg-models", omg_models::run, "fetch OMG's SysML v2 models into .omg-models/"),
     ("library-names", library_names::run, "list the standard library's names into src/model/library.rs"),
+    (
+        "pilot-check",
+        pilot_check::run,
+        "check the models in the repository with OMG's pilot implementation (needs Java 21)",
+    ),
     (
         "vscode-grammar",
         vscode_grammar::run,

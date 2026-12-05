@@ -295,26 +295,21 @@ diagram. Vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
   counts how many load, now all 252. The standard library's names, generated
   from them into `src/model/library.rs`, let `validator.rs` tell a library
   name from a typo.
+- **OMG's pilot implementation**, the reference for SysML v2, also EPL-2.0,
+  is fetched into `.pilot/` by `cargo xtask pilot-check` (Java 21), which
+  checks every example, each block of LANGUAGE.md, each model in
+  `tests/fixtures/` and each right shape in `ai/MISTAKES.md`, and fails on
+  any error or warning but the library defect LANGUAGE.md names (accepted on
+  `satisfy` lines only), or if a broken model passes. It pins the release
+  OMG's models are fetched at: move the two together. `PilotCheck.java` gives
+  a model in one file to one shared session, left out of its index as the
+  Jupyter kernel leaves a cell, and each example a session of its own that
+  reads every file before validating any, so their order does not matter.
 - **The deck** inlines the committed diagrams, so render before `cargo xtask
   deck`; its table of the examples' sizes is typed by hand.
 - **ELK** is pinned to an exact version; after an update, `cargo xtask
   render-examples` shows what moved. `tests/elk.rs` checks two small graphs
   against what elkjs makes of them.
-
-**Repeating the OMG pilot implementation check** from
-[LANGUAGE.md](LANGUAGE.md#how-this-is-checked), without conda or Jupyter:
-download `jupyter-sysml-kernel` from conda-forge (a zip holding a `.tar.zst`
-with `share/jupyter/kernels/sysml/jupyter-sysml-kernel-<version>-all.jar` and
-the library in `sysml.library/`; it needs Java 21) and load the library with
-`SysMLInteractive.loadLibrary`. On Windows the library's folder names reach
-the file system still URL-encoded, so copy it with the spaces replaced and
-read its folders from `jshell` with `SysMLInteractive.readAll(folder, true,
-".kerml")`, and `".sysml"` for the other two. Give one
-`SysMLInteractive.process(text)` session each example's files in dependency
-order (use case, logical, requirements, implementation, physical, deployment,
-process), printing `getIssues()` after each, and each block of LANGUAGE.md
-and each test fixture `process(text, false)`, so none leans on another's
-names. Give it a broken model too: a check that cannot fail proves nothing.
 
 ## Releasing
 
@@ -405,8 +400,13 @@ Done:
 - [x] **[Levels](#levels):** a box with a view of its own drawn closed and
   linked to it, layers drawn as a stack, and the three examples split into
   levels that fit landscape A4.
+- [x] **OMG's pilot implementation in CI** (`cargo xtask pilot-check`), with
+  a standard library defect accepted on `satisfy` lines until
+  Systems-Modeling/SysML-v2-Pilot-Implementation#832 is fixed.
 
-Open, in priority order:
+Open, in priority order, the first five for 1.0 (decided with Ola on
+2026-12-05, after comparing Syside, SysON, OpenSysML, Tom Sawyer's viewer and
+CATIA Magic):
 
 - [ ] **From every symbol to its line,** as a box opens the line that
   declares it (decided with Ola on 2026-11-28: a click opens the source and a
@@ -422,7 +422,25 @@ Open, in priority order:
     a crowded diagram; the SVG records the ports each line joins. Later,
     perhaps, the `connect` under the editor's cursor highlighted in the
     preview.
-- [ ] **Publish the Zed extension:** zed-industries/extensions#8349, opened on
+- [ ] **The formal part of a requirement:** its `subject`, its attributes
+  with their units, its `require constraint` and the `requirement def` it is
+  typed by, all dropped today, shown in its box; and a line at the top
+  counting how many requirements are satisfied and verified.
+- [ ] **Behaviour in the six views:** states and action flows, which every
+  other text-first tool draws. REQ-1's *while the machine is in standby*
+  names a state no example declares. To decide first: state machines on the
+  process view beside its sequences (proposed), and whether action flows on
+  the logical view belong in 1.0.
+- [ ] **The editor basics in `ortho lsp`:** completion, hover, an outline,
+  find references and rename, after the behaviour so completion knows its
+  syntax.
+- [ ] **1.0:** write down what stays stable (the commands, the names of the
+  files `render` writes, the SysML v2 LANGUAGE.md describes), take a new
+  Marketplace screenshot, and release.
+- [ ] **After 1.0, perhaps:** attributes on part boxes (mass, power), which
+  needs the standard library loaded; reading `.kpar` and Sysand projects; PNG
+  and PDF; a formatter; ReqIF or CSV for DOORS and Polarion.
+- [ ] **Publish the Zed extension,** not needed for 1.0: zed-industries/extensions#8349, opened on
   2026-11-15, waits for review. Try it on macOS and on a Linux desktop. When
   Nomograph's grammar reads `dependency A::b to C;` without `from`
   (nomograph/tree-sitter-sysml#4) and `satisfy a.b;`

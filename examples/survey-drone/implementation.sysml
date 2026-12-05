@@ -371,7 +371,7 @@ package Services {
             perform mapping.produceMap.deliverMap;
 
             port job : Apis::MapJobTopic;
-            port done : ~Apis::MapJobTopic;
+            port result : ~Apis::MapJobTopic;
             port storage : ~Apis::StorageApi;
         }
     }
