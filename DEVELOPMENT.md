@@ -417,21 +417,15 @@ Done:
 - [x] **OMG's pilot implementation in CI** (`cargo xtask pilot-check`), with
   a standard library defect accepted on `satisfy` lines until
   Systems-Modeling/SysML-v2-Pilot-Implementation#832 is fixed.
+- [x] **From every symbol to its line:** a click on a box, line, flow, port or
+  message opens what declares it, and a level below is marked with a chevron.
+  Highlighting a whole connection on hover was dropped (2026-12-05): a line
+  already runs port to port, and lights up under the mouse.
 
-Open, in priority order, the first five for 1.0 (decided with Ola on
+Open, in priority order, the first four for 1.0 (decided with Ola on
 2026-12-05, after comparing Syside, SysON, OpenSysML, Tom Sawyer's viewer and
 CATIA Magic):
 
-- [ ] **From every symbol to its line,** as a box opens the line that
-  declares it (decided with Ola on 2026-11-28: a click opens the source and a
-  hover traces).
-  - [x] **Clicking lines, flows and ports,** each opening the line that
-    declares it.
-  - [ ] **Highlighting on hover:** a port, line or flow highlights the whole
-    connection and the ports at both ends, so a cable can be followed through
-    a crowded diagram; the SVG records the ports each line joins. Later,
-    perhaps, the `connect` under the editor's cursor highlighted in the
-    preview.
 - [ ] **The formal part of a requirement:** its `subject`, its attributes
   with their units, its `require constraint` and the `requirement def` it is
   typed by, all dropped today, shown in its box; and a line at the top
