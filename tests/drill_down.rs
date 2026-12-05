@@ -4,11 +4,13 @@ use ortho::diagrams::deployment::extract_deployment_graph;
 use ortho::diagrams::implementation::{extract_folded_implementation_graph, extract_implementation_graph};
 use ortho::diagrams::logical::{extract_folded_logical_graph, extract_logical_graph};
 use ortho::diagrams::physical::{extract_folded_physical_graph, extract_physical_graph};
+use ortho::diagrams::states::extract_state_graph;
 use ortho::diagrams::use_case::extract_use_case_graph;
 use ortho::layout::PORT_SIZE;
 use ortho::model::graph::{EdgeKind, GraphNode, MARK_ROOM, NodeShape};
 use ortho::model::views::{
-    DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, name_seen_from, view_heading,
+    DiagramKind, Levels, StandardView, declared_views, diagram_kind, exposed_elements, name_seen_from, standard_view,
+    view_heading,
 };
 use ortho::parser::ast::NodeId;
 use ortho::parser::workspace::{Severity, Workspace};
@@ -38,6 +40,9 @@ fn opened(workspace: &Workspace, heading: &str) -> Vec<(String, String)> {
     let exposed = exposed_elements(ast, view);
     let graph = match diagram_kind(ast, view) {
         DiagramKind::UseCase => extract_use_case_graph(ast, &exposed),
+        DiagramKind::Logical if standard_view(ast, view) == Some(StandardView::StateTransitionView) => {
+            extract_state_graph(ast, &exposed)
+        }
         DiagramKind::Logical => extract_logical_graph(ast, &exposed, &workspace.packages()),
         DiagramKind::Implementation => extract_implementation_graph(ast, &exposed),
         DiagramKind::Physical => extract_physical_graph(ast, &exposed),
@@ -149,14 +154,54 @@ fn of_two_views_below_the_one_declared_first_opens_a_box() {
             view 'System' : InterconnectionView { expose system; }
             view 'Drone power' : InterconnectionView { expose system::drone; }
             view 'Drone data' : InterconnectionView { expose system::drone; }
-            view 'Radio states' : StateTransitionView { expose system::drone::radio; }
+            view 'Radio flows' : ActionFlowView { expose system::drone::radio; }
         }",
     );
-    // ortho draws no state transition view, so the radio opens nothing.
+    // ortho draws no action flow view, so the radio opens nothing.
     assert_eq!(opened(&workspace, "System"), pairs(&[("drone : Drone", "Drone power")]));
     // Two views of the drone stand side by side, and open neither the other.
     assert_eq!(opened(&workspace, "Drone power"), pairs(&[]));
     assert_eq!(opened(&workspace, "Drone data"), pairs(&[]));
+}
+
+#[test]
+fn a_state_machine_and_a_function_tree_each_have_levels_of_their_own() {
+    let workspace = parse_ok(
+        "package Machine {
+            action def Make { action heat; action brew; }
+            state def MachineStates {
+                entry; then idle;
+                state idle;
+                state busy {
+                    entry; then heating;
+                    state heating { do Make::heat; }
+                }
+                transition first idle then busy;
+            }
+            view 'Functions' : GeneralView { expose Make; }
+            view 'Functions — Heat' : GeneralView { expose Make::heat; }
+            view 'States' : StateTransitionView { expose MachineStates; }
+            view 'States — Busy' : StateTransitionView { expose MachineStates::busy; }
+        }",
+    );
+    // Both are logical views, but a state opens the states it holds, never a branch
+    // of functions, and a function a branch, never a state machine.
+    assert_eq!(diagram_kind(&workspace.ast, view(&workspace, "States")), DiagramKind::Logical);
+    assert_eq!(opened(&workspace, "States"), pairs(&[("busy", "States — Busy")]));
+    assert_eq!(opened(&workspace, "Functions"), pairs(&[("heat", "Functions — Heat")]));
+    assert_eq!(opened(&workspace, "States — Busy"), pairs(&[]));
+    let levels = Levels::new(&workspace.ast, &all_views(&workspace));
+    let closed = |heading: &str| {
+        let mut names: Vec<String> = levels
+            .closed(view(&workspace, heading))
+            .into_iter()
+            .map(|element| workspace.ast.text(element, ortho::parser::ast::Prop::Name).unwrap_or("").to_string())
+            .collect();
+        names.sort();
+        names
+    };
+    assert_eq!(closed("States"), ["busy"]);
+    assert_eq!(closed("Functions"), ["heat"]);
 }
 
 /// The SVG of each view a model renders to, by its file.

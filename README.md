@@ -68,7 +68,7 @@ views. Click a diagram to see it full size.
 | View | Shows | Drawn from what you write |
 | --- | --- | --- |
 | Use case | How the system is used, and by whom | `use case`, `subject`, `actor`, `include` |
-| Logical | What the system does: a tree of functions, and the use case each refines | `action def`, `action`, `#refinement dependency` |
+| Logical | What the system does: a tree of functions, the use case each refines, and the states it runs them in | `action def`, `action`, `#refinement dependency`, `state def`, `transition` |
 | Implementation | The static structure of the software: packages, modules, their APIs and the functions they perform | `package`, `part def`, `port`, `perform` |
 | Physical | The product itself: its parts, their ports, how they are wired and what flows between them | `part`, `port`, `connect`, `interface`, `flow` |
 | Deployment | Which hardware runs which software | `allocate` |

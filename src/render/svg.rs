@@ -7,7 +7,7 @@ use crate::layout::{
 };
 use crate::model::graph::{
     BOX_HEADER_HEIGHT as HEADER_HEIGHT, COMPARTMENT_LINE_HEIGHT as LINE_HEIGHT, COMPARTMENT_PADDING,
-    COMPARTMENT_TITLE_HEIGHT, EdgeKind, MARK_ROOM, NodeShape, USAGE_RADIUS,
+    COMPARTMENT_TITLE_HEIGHT, EdgeKind, MARK_ROOM, NodeShape, STATE_ACTIONS, USAGE_RADIUS,
 };
 
 pub const PAD_X: f64 = 24.0;
@@ -145,7 +145,27 @@ fn render_node(n: &LaidOutNode, t: &Theme) -> String {
         NodeShape::Actor => render_actor_node(n, &marks, t),
         NodeShape::Package | NodeShape::Band => render_package_node(n, &marks, t),
         NodeShape::Definition | NodeShape::Usage => render_box_node(n, &marks, t),
+        NodeShape::Start | NodeShape::Done => render_point_node(n, &marks, t),
     }
+}
+
+/// Where a state machine starts, a filled dot, or where it is done, a bullseye
+/// (§8.2.3.18, Table 17).
+fn render_point_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
+    let (cx, cy) = (Js(n.x + PAD_X + n.width / 2.0), Js(n.y + PAD_TOP + n.height / 2.0));
+    let radius = n.width.min(n.height) / 2.0;
+    let shape = if n.shape == NodeShape::Start {
+        format!(r#"<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" />"#, r = Js(radius), fill = t.stroke)
+    } else {
+        format!(
+            r#"<circle cx="{cx}" cy="{cy}" r="{outer}" fill="none" stroke="{stroke}" stroke-width="1.25" />
+      <circle cx="{cx}" cy="{cy}" r="{inner}" fill="{stroke}" />"#,
+            outer = Js(radius - 0.625),
+            inner = Js(radius - 4.0),
+            stroke = t.stroke,
+        )
+    };
+    format!("\n    <g{marks}>{shape}</g>")
 }
 
 /// The attributes that mark a box's group with where its element is declared,
@@ -316,14 +336,24 @@ fn render_compartments(
             ));
             lines_top += COMPARTMENT_TITLE_HEIGHT;
         }
+        // A state's actions each begin with when it runs, `do heatWater`, a keyword.
+        let keyworded = compartment.title.as_deref() == Some(STATE_ACTIONS);
         for (i, line) in compartment.lines.iter().enumerate() {
+            let line = match line.split_once(' ').filter(|_| keyworded) {
+                Some((keyword, rest)) => format!(
+                    r#"<tspan font-style="italic" fill="{fill}">{keyword}</tspan> {rest}"#,
+                    fill = t.keyword,
+                    keyword = escape_xml(keyword),
+                    rest = escape_xml(rest),
+                ),
+                None => escape_xml(line),
+            };
             parts.push(format!(
                 r#"<text x="{x}" y="{y}"
           font-size="11" fill="{text}">{line}</text>"#,
                 x = Js(x + 8.0),
                 y = Js(lines_top + 12.0 + i as f64 * LINE_HEIGHT),
                 text = t.text,
-                line = escape_xml(line),
             ));
         }
         compartment_top += COMPARTMENT_PADDING
@@ -598,14 +628,14 @@ fn render_edge(e: &LaidOutEdge, t: &Theme) -> String {
     }
     let points: Vec<String> = e.points.iter().map(|p| format!("{},{}", Js(p.x + PAD_X), Js(p.y + PAD_TOP))).collect();
     let points = points.join(" ");
-    // «include», «import» and a dependency carry an open arrowhead; the last two are
-    // dashed (§8.2.3.3, §8.2.3.5), an «include» solid (§8.2.3.25). A branch of the
-    // function tree is owned by its parent: a filled diamond at the parent's end
-    // (§8.2.3.6). A flow ends in a filled arrowhead (§8.2.3.16). Every other line
-    // is plain: a connection, or a use case's line.
+    // «include», «import», a dependency and a transition carry an open arrowhead; the
+    // second and third are dashed (§8.2.3.3, §8.2.3.5), an «include» and a transition
+    // solid (§8.2.3.25, §8.2.3.18). A branch of the function tree is owned by its
+    // parent: a filled diamond at the parent's end (§8.2.3.6). A flow ends in a filled
+    // arrowhead (§8.2.3.16). Every other line is plain: a connection, or a use case's line.
     let dashed = matches!(e.kind, EdgeKind::Import | EdgeKind::Dependency);
     let dash = if dashed { r#" stroke-dasharray="6 4""# } else { "" };
-    let markers = if dashed || e.kind == EdgeKind::Include {
+    let markers = if dashed || matches!(e.kind, EdgeKind::Include | EdgeKind::Transition) {
         r#" marker-end="url(#openArrow)""#
     } else if e.kind == EdgeKind::Decomposition {
         r#" marker-start="url(#diamond)""#
@@ -618,6 +648,7 @@ fn render_edge(e: &LaidOutEdge, t: &Theme) -> String {
         stroke = t.stroke,
     );
     if let Some(label) = &e.label {
+        let read_along = matches!(e.kind, EdgeKind::Flow | EdgeKind::Transition);
         // A label ELK placed is centred in the box ELK reserved for it. Any other sits
         // just above the line's midpoint.
         let (text_x, text_y) = match &e.label_box {
@@ -633,9 +664,10 @@ fn render_edge(e: &LaidOutEdge, t: &Theme) -> String {
           fill="{fill}" paint-order="stroke" stroke="{halo}" stroke-width="3">{label}</text>"#,
             x = Js(text_x),
             y = Js(text_y),
-            // What flows is written alike on a line of its own and on a connection.
-            size = if e.kind == EdgeKind::Flow { FLOW_LABEL_FONT } else { 9.0 },
-            fill = if e.kind == EdgeKind::Flow { t.text } else { t.edge_label },
+            // What flows is written alike on a line of its own and on a connection, and
+            // what a transition waits for as large: both are what the reader follows.
+            size = if read_along { FLOW_LABEL_FONT } else { 9.0 },
+            fill = if read_along { t.text } else { t.edge_label },
             halo = t.halo,
             label = escape_xml(label),
         ));

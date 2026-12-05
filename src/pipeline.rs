@@ -5,6 +5,7 @@ use crate::diagrams::logical::extract_folded_logical_graph;
 use crate::diagrams::physical::extract_folded_physical_graph;
 use crate::diagrams::requirements::{documentation, extract_requirements, has_derivation, has_verification_case};
 use crate::diagrams::sequence::extract_sequence_model;
+use crate::diagrams::states::extract_folded_state_graph;
 use crate::diagrams::use_case::extract_use_case_graph;
 use crate::layout::elk::{Algorithm, LayoutOptions, grid_width, layout_graph};
 use crate::layout::stack::line_up_stack;
@@ -13,8 +14,8 @@ use crate::layout::use_case::layout_use_cases;
 use crate::layout::{SourceMark, ViewLink};
 use crate::model::graph::{GraphNode, MARK_ROOM, NodeShape};
 use crate::model::views::{
-    DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, exposes_every_level, name_seen_from,
-    view_file_name, view_heading, why_undrawable,
+    DiagramKind, Levels, StandardView, declared_views, diagram_kind, exposed_elements, exposes_every_level,
+    name_seen_from, standard_view, view_file_name, view_heading, why_undrawable,
 };
 use crate::parser::ast::{NodeId, Prop};
 use crate::parser::workspace::Workspace;
@@ -72,6 +73,10 @@ fn render_diagram(
             });
         }
         DiagramKind::UseCase => (extract_use_case_graph(ast, exposed), Layout::UseCases),
+        DiagramKind::Logical if standard_view(ast, view) == Some(StandardView::StateTransitionView) => (
+            extract_folded_state_graph(ast, exposed, &folded),
+            Layout::Elk(LayoutOptions { rightwards: true, labelled_lines: true, ..LayoutOptions::default() }),
+        ),
         DiagramKind::Logical => {
             (extract_folded_logical_graph(ast, exposed, &workspace.packages(), &folded), Layout::Tree)
         }

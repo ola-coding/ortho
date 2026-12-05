@@ -1149,10 +1149,15 @@ impl<'a> Parser<'a> {
         self.child(n, P::Next, Self::succession_end)
     }
 
+    /// `entry;`, `do heatWater;`, or one that declares its action, `exit action vent;`.
+    /// One that names an action, as a chain or a qualified name, refers to it (§8.2.2.17.2).
     fn state_action(&mut self, n: NodeId) -> R<()> {
         self.ast[n].ty = T::StateAction;
         self.keyword(n, P::Kind);
-        if !self.eat(";") {
+        if self.name_at(0) && (self.at_n(1, ";") || self.at_n(1, "::") || self.at_n(1, ".")) {
+            self.text(n, P::Reference, Self::chained_name)?;
+            self.expect(";")?;
+        } else if !self.eat(";") {
             self.child(n, P::Action, Self::element)?;
         }
         Ok(())

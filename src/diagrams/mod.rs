@@ -5,4 +5,5 @@ pub mod logical;
 pub mod physical;
 pub mod requirements;
 pub mod sequence;
+pub mod states;
 pub mod use_case;

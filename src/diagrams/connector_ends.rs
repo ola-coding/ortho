@@ -46,16 +46,37 @@ pub fn usage_label(ast: &Ast, usage: NodeId) -> String {
     declaration(effective_name(ast, usage).unwrap_or(""), type_name(ast, usage))
 }
 
-/// The functions a part performs, as the spec's *perform actions* compartment
-/// (§7.17.6): one line per `perform`, named by the function it reaches. This is how
-/// realization is drawn: on the part that realizes, not as an edge.
-pub fn perform_compartments(ast: &Ast, members: &[NodeId]) -> Vec<Compartment> {
-    let lines: Vec<String> = members
+/// What a part does, as the spec's compartments say it: the functions it performs,
+/// *perform actions* (§7.17.6), one line per `perform`, named by the function it
+/// reaches, and the state machines it exhibits, *exhibit states* (§8.2.3.18), `modes :
+/// MachineModes`. This is how realization is drawn: on the part that realizes, not as
+/// an edge.
+pub fn behaviour_compartments(ast: &Ast, members: &[NodeId]) -> Vec<Compartment> {
+    let performs: Vec<String> = members
         .iter()
         .filter(|member| ast[**member].ty == Type::PerformUsage)
         .map(|perform| performed_name(ast, *perform))
         .collect();
-    if lines.is_empty() { Vec::new() } else { vec![Compartment { title: Some("perform actions".to_string()), lines }] }
+    let exhibits: Vec<String> = members
+        .iter()
+        .filter(|member| ast[**member].ty == Type::OtherUsage && ast.text(**member, Prop::Kind) == Some("exhibit"))
+        .map(|exhibit| exhibited_label(ast, *exhibit))
+        .collect();
+    [("perform actions", performs), ("exhibit states", exhibits)]
+        .into_iter()
+        .filter(|(_, lines)| !lines.is_empty())
+        .map(|(title, lines)| Compartment { title: Some(title.to_string()), lines })
+        .collect()
+}
+
+/// A state machine a part exhibits, as declared: `modes : MachineModes`, each name by
+/// its last part.
+fn exhibited_label(ast: &Ast, exhibit: NodeId) -> String {
+    let last = |name: &str| name.rsplit(['.', ':']).next().unwrap_or(name).to_string();
+    let name =
+        ast.text(exhibit, Prop::Name).or_else(|| ast.text(exhibit, Prop::Reference)).map(last).unwrap_or_default();
+    let types: Vec<String> = ast.texts(exhibit, Prop::Types).map(last).collect();
+    declaration(&name, (!types.is_empty()).then(|| types.join(", ")).as_deref())
 }
 
 fn performed_name(ast: &Ast, perform: NodeId) -> String {

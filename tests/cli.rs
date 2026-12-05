@@ -54,7 +54,7 @@ fn says_its_version() {
 #[test]
 fn renders_the_examples_as_their_committed_diagrams() {
     // The web shop has no hardware, so no physical or deployment view.
-    for (example, views) in [("coffee-machine", 15), ("survey-drone", 21), ("web-shop", 11)] {
+    for (example, views) in [("coffee-machine", 17), ("survey-drone", 21), ("web-shop", 11)] {
         let out = scratch(example);
         let output = ortho(&["render", &format!("examples/{example}"), "-o", path(&out)]);
         assert!(output.status.success(), "{}", stderr(&output));
@@ -111,7 +111,7 @@ fn reads_a_file_named_twice_or_inside_a_folder_named_too_once() {
         path(&out),
     ]);
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(files_in(&out).len(), 15);
+    assert_eq!(files_in(&out).len(), 17);
 }
 
 #[test]
@@ -183,13 +183,13 @@ fn says_why_it_draws_nothing() {
     assert_eq!(output.status.code(), Some(1));
     assert!(stderr(&output).starts_with("The model declares no view."), "{}", stderr(&output));
 
-    let undrawable = model("undrawable", "package P { action def A; view states : StateTransitionView { expose A; } }");
+    let undrawable = model("undrawable", "package P { action def A; view flows : ActionFlowView { expose A; } }");
     let output = ortho(&["render", path(&undrawable), "-o", path(&undrawable.join("diagrams"))]);
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(
         stderr(&output),
-        "Skipped 'states': ortho renders a GeneralView, an InterconnectionView, a SequenceView or a GridView, \
-         not 'StateTransitionView'.\nThe model declares no view ortho can draw.\n"
+        "Skipped 'flows': ortho renders a GeneralView, an InterconnectionView, a SequenceView, a StateTransitionView \
+         or a GridView, not 'ActionFlowView'.\nThe model declares no view ortho can draw.\n"
     );
 }
 

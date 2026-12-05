@@ -146,6 +146,8 @@ pub enum Marked {
     Line,
     Port,
     Flow,
+    /// The dot where a state machine starts, or the bullseye where it is done.
+    Point,
 }
 
 /// Each group an SVG marks with where it is declared: what it is, the file, the line,
@@ -162,6 +164,9 @@ pub fn marked_groups(svg: &str) -> Vec<(Marked, String, usize, String)> {
             Marked::Port
         } else if body.starts_with("<path") {
             Marked::Flow
+        } else if body.starts_with("<circle") && !body[..body.find("</g>").unwrap()].contains("<text") {
+            // An actor's head is a circle too, above its name.
+            Marked::Point
         } else {
             Marked::Box
         };

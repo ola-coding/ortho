@@ -61,11 +61,12 @@ mark links to the other file. A view that exposes `X::**` draws every level
 open, the chevrons kept. SysML v2 lets views nest (§7.26.5) but defines no
 navigation: the chevron is ortho's, as a tree view marks a node it can open.
 
-The levels stay within one kind of view, each about one concern:
+The levels stay within one kind of view, each about one concern, and within
+one kind of diagram: a state opens its states, never a function tree.
 
 | View | One level down | The view above draws it |
 |---|---|---|
-| Logical | a branch of the tree | its box alone |
+| Logical | a branch of the tree; a state holding states | its box alone |
 | Physical | a subsystem, a part with parts | closed, its parts listed; a connection from outside ends on its border at a port named by the path inside, `radio.rf` |
 | Implementation | a layer, or a package in one | a band of its members by name in a stack, else closed with its members listed |
 | Use case, process, deployment | no levels | — |
@@ -117,6 +118,16 @@ function nothing performs is a gap, and so is a use case no tree refines.
 Drawn as a work-breakdown chart, each parent above its children on one stem
 from a filled diamond, since the parent owns them. A branch's lowest level is
 listed downwards, so a broad tree keeps a page's proportions.
+
+Beside the trees, a state machine says what the system is doing as its user
+sees it, which function runs in each state, and what moves it on: drawn as
+SysML v2 draws states, a dot where it starts, a bullseye where it is done,
+and a line with an open arrowhead for each transition, labelled with what the
+system notices, `AtTemperature`, and in brackets when it applies,
+`[withMilk]`. It names no part either; the part that runs it lists it under
+*exhibit states*, as it lists what it performs. Kruchten draws an object's internal behaviour, its state
+charts, in the logical view; Capella too gives each level its modes and
+states beside its functions.
 
 ## Implementation view
 

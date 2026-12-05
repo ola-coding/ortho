@@ -20,7 +20,7 @@
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="383.9713333333333" y="472" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/physical.sysml</text>
   
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="229"><rect x="36" y="60" width="327.9713333333333" height="382" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="230"><rect x="36" y="60" width="327.9713333333333" height="382" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L353.9713333333333,60.5 A9.5,9.5 0 0 1 363.4713333333333,70 L363.4713333333333,92 Z" fill="#ccdce5" />
       <text x="199.98566666666665" y="73" text-anchor="middle"

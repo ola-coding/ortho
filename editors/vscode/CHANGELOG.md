@@ -16,6 +16,15 @@ The extension has the version of the ortho it carries.
   `requirement def` it is defined by, linked, its subject, its attributes
   with their units, and its assume and require constraints, what a def
   declares shown beside what the requirement adds.
+- **State machines** on the logical tab, beside the function trees: a
+  `StateTransitionView` draws a `state def` as SysML v2 draws states, the
+  function each state runs listed under *state actions*, each transition
+  labelled `trigger[guard]`, and a bullseye where a state is done. A state
+  holding states can have a view of its own, a level below, and the part that
+  runs the machine lists it under *exhibit states*. The coffee machine example
+  has its states.
+- **Back up from a level below** in a tab with several views at its top: the
+  top of the path is a button there, as in any other tab.
 
 ## 0.7.0 (2026-11-29)
 

@@ -20,7 +20,7 @@
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="689.383" y="394" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/deployment.sysml</text>
   
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="250"><rect x="39" y="63" width="627.383" height="298" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="251"><rect x="39" y="63" width="627.383" height="298" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M39.5,95 L39.5,73 A9.5,9.5 0 0 1 49,63.5 L656.383,63.5 A9.5,9.5 0 0 1 665.883,73 L665.883,95 Z" fill="#ccdce5" />
       <text x="352.6915" y="76" text-anchor="middle"
@@ -29,7 +29,7 @@
           font-size="12" font-weight="600" fill="#1a1a1a">machine : CoffeeMachine</text>
       <line x1="39" y1="95" x2="666.383" y2="95"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="231"><rect x="64" y="108" width="577.383" height="228" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="232"><rect x="64" y="108" width="577.383" height="228" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M64.5,140 L64.5,118 A9.5,9.5 0 0 1 74,108.5 L631.383,108.5 A9.5,9.5 0 0 1 640.883,118 L640.883,140 Z" fill="#ccdce5" />
       <text x="352.6915" y="121" text-anchor="middle"
