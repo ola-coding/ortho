@@ -127,8 +127,13 @@ Variability, `variation` and `variant` (§7.6), is parsed but not yet read.
   diagram laid out again with ELK keeping room for every name.
 - **Sequence diagrams bypass ELK** (`src/render/sequence.rs`), with no
   activation bars, since SysML v2 draws none.
-- **Each box carries the file and line** that declare it, `data-file` and
-  `data-line`, so a viewer can open the line when the box is clicked.
+- **Each box, line, flow and port carries the file and line** that declare
+  it, `data-file` and `data-line`, so a viewer can open the line when it is
+  clicked: what draws a line, for a branch of the function tree the function
+  below, and for a port on a closed part's border the inner port. A line or
+  message is drawn over an unseen 8 px stroke (`class="hit"`) that catches the
+  click, and a port has an unseen square above every line, so it wins where a
+  line ends on it.
 - **Drawn for landscape A4** (`src/render/page.rs`): `ortho render` warns of a
   view whose 12 px names would print below 6 pt on A4 inside 10 mm margins,
   about 1570 × 1077 px.
@@ -150,9 +155,12 @@ line from outside reaches moved to its border as `radio.rf`
 (`extract_folded_physical_graph`); on the logical view a closed branch is its
 box alone (`extract_folded_logical_graph`); on the implementation view a
 closed package is a band or lists its members
-(`extract_folded_implementation_graph`). The view's name stands beside the
-mark, without the lead-in both names share (`name_seen_from`), its box widened
-for it (`mark_width`) and made `MARK_ROOM` taller where it holds nothing else.
+(`extract_folded_implementation_graph`). The view's name, without the
+lead-in both names share (`name_seen_from`), and a chevron stand on a line
+`MARK_ROOM` high: centred under a box's name, in its name compartment, or in a
+package's bottom-right corner. The graph node carries the view it opens, so
+the box is widened for the line (`mark_width`) and made taller, or a box
+holding others leaves the room above them (`padding_of`).
 Each SVG names its kind on its root, `data-kind="physical"`, and the previews
 give each kind one tab (`levels.js`), the top first and the level below in
 its place on a double-click, with a path back up.
@@ -167,10 +175,16 @@ an icon; SysON and Tom Sawyer expand boxes in place, which would make a saved
 SVG depend on what someone clicked. Decided with Ola on 2026-11-28 and 29,
 trying each step in the VS Code preview:
 
-- **The mark** is two small rounded boxes joined by a line, as UML marks a
-  composite state drawn elsewhere (UML 2.5, Fig. 14.8) and EA a composite
-  element. A double-click goes down a level and a single click still opens
-  the line; in the previews the mark is a sign, in an SVG on its own a link.
+- **The mark** is the view's name and a chevron, `Drone ›`, as a tree view
+  marks a node it can open, an iOS list a row that drills down, and the
+  previews' path a step down. A box carries it under its name, since ports
+  line its border; a package in its bottom-right corner, where UML and EA put
+  theirs. Compared on a sheet of specimens on 2026-12-05: UML's composite-state
+  mark, two boxes joined by a line, read as two ports and a connection;
+  Structurizr's magnifying glass also means search; SysML v2's ellipsis
+  (§8.2.3.2) says only that something is left out. A double-click goes down a
+  level and a single click still opens the line; in the previews the mark is a
+  sign, in an SVG on its own a link.
 - **Levels stay within one kind of view,** each about one concern. The
   deployment view draws the drone too, but opens no physical view.
 - **A connection into a closed part** ends at the path, `radio.rf`, since the
@@ -411,12 +425,8 @@ CATIA Magic):
 - [ ] **From every symbol to its line,** as a box opens the line that
   declares it (decided with Ola on 2026-11-28: a click opens the source and a
   hover traces).
-  - [ ] **Clicking lines, flows and ports:** a line opens the `connect`,
-    `interface` or `connection` that draws it, a flow its `flow`, a port its
-    `port` declaration (on a closed part's border, the inner port's), and an
-    «include», «import» or `#refinement` arrow its declaration. Each line gets
-    an invisible wider stroke to catch the click, and `data-file` and
-    `data-line` as boxes have; the committed diagrams with lines change.
+  - [x] **Clicking lines, flows and ports,** each opening the line that
+    declares it.
   - [ ] **Highlighting on hover:** a port, line or flow highlights the whole
     connection and the ports at both ends, so a cable can be followed through
     a crowded diagram; the SVG records the ports each line joins. Later,

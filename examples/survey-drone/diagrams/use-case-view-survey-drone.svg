@@ -69,16 +69,34 @@
       <text x="437.587" y="90" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">system : SurveyDroneSystem</text></g>
   
+    <g data-file="examples/survey-drone/use-case.sysml" data-line="16">
+    <polyline class="hit" points="246.74599999999998,172 345.371,172" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="246.74599999999998,172 345.371,172" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/survey-drone/use-case.sysml" data-line="28">
+    <polyline class="hit" points="437.587,192 437.587,256 138.19400000000002,256 138.19400000000002,288" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="437.587,192 437.587,256 138.19400000000002,256 138.19400000000002,288" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
     <text x="303.8905" y="251" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;include&#187;</text>
+    </g>
+    <g data-file="examples/survey-drone/use-case.sysml" data-line="29">
+    <polyline class="hit" points="437.587,192 437.587,256 368.486,256 368.486,288" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="437.587,192 437.587,256 368.486,256 368.486,288" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
     <text x="419.0365" y="251" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;include&#187;</text>
+    </g>
+    <g data-file="examples/survey-drone/use-case.sysml" data-line="21">
+    <polyline class="hit" points="563.3989999999999,312 654.2139999999999,312" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="563.3989999999999,312 654.2139999999999,312" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/survey-drone/use-case.sysml" data-line="30">
+    <polyline class="hit" points="437.587,192 437.587,256 746.694,256 746.694,292" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="437.587,192 437.587,256 746.694,256 746.694,292" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
     <text x="578.1405" y="251" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;include&#187;</text>
+    </g>
+    <g data-file="examples/survey-drone/use-case.sysml" data-line="15">
+    <polyline class="hit" points="437.587,152 437.587,100" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="437.587,152 437.587,100" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
 </svg>

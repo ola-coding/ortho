@@ -69,16 +69,34 @@
       <text x="271.474" y="90" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">system : System</text></g>
   
+    <g data-file="tests/views/views.sysml" data-line="77">
+    <polyline class="hit" points="112.40299999999999,172 211.028,172" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="112.40299999999999,172 211.028,172" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="88">
+    <polyline class="hit" points="162.736,312 268.89599999999996,312" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="162.736,312 268.89599999999996,312" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="86">
+    <polyline class="hit" points="102.218,332 102.218,428" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="102.218,332 102.218,428" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
     <text x="102.218" y="375" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;include&#187;</text>
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="81">
+    <polyline class="hit" points="271.474,192 271.474,256 102.218,256 102.218,292" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="271.474,192 271.474,256 102.218,256 102.218,292" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
     <text x="200.846" y="251" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;include&#187;</text>
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="83">
+    <polyline class="hit" points="271.474,192 271.474,256 445.00199999999995,256 445.00199999999995,288" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="271.474,192 271.474,256 445.00199999999995,256 445.00199999999995,288" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
     <text x="342.23799999999994" y="251" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;include&#187;</text>
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="76">
+    <polyline class="hit" points="271.474,152 271.474,100" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="271.474,152 271.474,100" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
 </svg>

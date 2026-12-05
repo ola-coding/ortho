@@ -52,14 +52,14 @@ print below 6 pt once it is shrunk to fit.
 
 **A level is a view of its own.** A view that exposes part of what another
 view of its kind draws, one subsystem, branch or layer, is a level below it,
-and the view above draws that part closed. A closed box carries a mark in its bottom-right corner,
-two small boxes joined by a line, and beside it the name of the view below,
-without the words both names begin with: `Drone`, seen from `Physical view —
-Survey Drone`. In the previews a double-click on the box opens that level; in
-an SVG on its own, the mark links to the other file. A view that exposes
-`X::**` draws every level open, the marks kept. SysML v2 lets views nest
-(§7.26.5) but defines no navigation: the mark is ortho's, after UML's
-composite state and Enterprise Architect's composite element.
+and the view above draws that part closed. A closed box is marked with the
+name of the view below and a chevron, `Drone ›`, under its own name or, on a
+package, in the bottom-right corner; the name leaves out the words both names
+begin with, `Physical view —` seen from `Physical view — Survey Drone`. In the
+previews a double-click on the box opens that level; in an SVG on its own, the
+mark links to the other file. A view that exposes `X::**` draws every level
+open, the chevrons kept. SysML v2 lets views nest (§7.26.5) but defines no
+navigation: the chevron is ortho's, as a tree view marks a node it can open.
 
 The levels stay within one kind of view, each about one concern:
 

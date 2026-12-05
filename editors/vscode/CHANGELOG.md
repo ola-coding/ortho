@@ -2,6 +2,17 @@
 
 The extension has the version of the ortho it carries.
 
+## Unreleased
+
+- **Click a line, a port or a flow** to open the line that declares it, as a
+  box does: the `connect` or `flow` that draws a line, the `include`,
+  `import`, refinement or message an arrow stands for, and a port's `port`,
+  the inner one's on a closed part's border. A thin line is easy to hit, and
+  shows faintly under the mouse.
+- **A chevron marks a level below,** after the name of its view,
+  `Electronics ›`: under a box's name, clear of the ports on its border, or in
+  a package's bottom-right corner. It replaces the two linked boxes.
+
 ## 0.7.0 (2026-11-29)
 
 - **Level by level:** a subsystem, a branch of functions or a layer of

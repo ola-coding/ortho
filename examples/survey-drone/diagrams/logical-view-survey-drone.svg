@@ -225,37 +225,136 @@
       <text x="1186.878" y="278" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">produceThrust</text></g>
   
-    <polyline points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="54,184 54,268 70,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="54,184 54,318 70,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    <g data-file="examples/survey-drone/logical.sysml" data-line="18">
+    <polyline class="hit" points="54,184 54,368 70,368" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="54,184 54,368 70,368" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="622.7160000000001,100 622.7160000000001,122 91,122 91,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="248.232,184 248.232,218 264.23199999999997,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="248.232,184 248.232,268 264.23199999999997,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="248.232,184 248.232,318 264.23199999999997,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="248.232,184 248.232,368 264.23199999999997,368" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="248.232,184 248.232,418 264.23199999999997,418" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="248.232,184 248.232,468 264.23199999999997,468" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="248.232,184 248.232,518 264.23199999999997,518" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="17">
+    <polyline class="hit" points="54,184 54,318 70,318" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="54,184 54,318 70,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="16">
+    <polyline class="hit" points="54,184 54,268 70,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="54,184 54,268 70,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="15">
+    <polyline class="hit" points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="34">
+    <polyline class="hit" points="248.232,184 248.232,568 264.23199999999997,568" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="248.232,184 248.232,568 264.23199999999997,568" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="622.7160000000001,100 622.7160000000001,122 285.23199999999997,122 285.23199999999997,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="451.74,184 451.74,218 467.74,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="451.74,184 451.74,268 467.74,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="451.74,184 451.74,318 467.74,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="451.74,184 451.74,368 467.74,368" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="33">
+    <polyline class="hit" points="248.232,184 248.232,518 264.23199999999997,518" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="248.232,184 248.232,518 264.23199999999997,518" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="32">
+    <polyline class="hit" points="248.232,184 248.232,468 264.23199999999997,468" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="248.232,184 248.232,468 264.23199999999997,468" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="31">
+    <polyline class="hit" points="248.232,184 248.232,418 264.23199999999997,418" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="248.232,184 248.232,418 264.23199999999997,418" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="30">
+    <polyline class="hit" points="248.232,184 248.232,368 264.23199999999997,368" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="248.232,184 248.232,368 264.23199999999997,368" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="29">
+    <polyline class="hit" points="248.232,184 248.232,318 264.23199999999997,318" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="248.232,184 248.232,318 264.23199999999997,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="28">
+    <polyline class="hit" points="248.232,184 248.232,268 264.23199999999997,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="248.232,184 248.232,268 264.23199999999997,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="27">
+    <polyline class="hit" points="248.232,184 248.232,218 264.23199999999997,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="248.232,184 248.232,218 264.23199999999997,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="42">
+    <polyline class="hit" points="451.74,184 451.74,418 467.74,418" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="451.74,184 451.74,418 467.74,418" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="622.7160000000001,100 622.7160000000001,122 512.258,122 512.258,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="674.9639999999999,184 674.9639999999999,218 690.9639999999999,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="674.9639999999999,184 674.9639999999999,268 690.9639999999999,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="674.9639999999999,184 674.9639999999999,318 690.9639999999999,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="41">
+    <polyline class="hit" points="451.74,184 451.74,368 467.74,368" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="451.74,184 451.74,368 467.74,368" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="40">
+    <polyline class="hit" points="451.74,184 451.74,318 467.74,318" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="451.74,184 451.74,318 467.74,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="39">
+    <polyline class="hit" points="451.74,184 451.74,268 467.74,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="451.74,184 451.74,268 467.74,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="38">
+    <polyline class="hit" points="451.74,184 451.74,218 467.74,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="451.74,184 451.74,218 467.74,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="51">
+    <polyline class="hit" points="674.9639999999999,184 674.9639999999999,368 690.9639999999999,368" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="674.9639999999999,184 674.9639999999999,368 690.9639999999999,368" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="622.7160000000001,100 622.7160000000001,122 712.8499999999999,122 712.8499999999999,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="883.68,184 883.68,218 899.68,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="883.68,184 883.68,268 899.68,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="883.68,184 883.68,318 899.68,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="50">
+    <polyline class="hit" points="674.9639999999999,184 674.9639999999999,318 690.9639999999999,318" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="674.9639999999999,184 674.9639999999999,318 690.9639999999999,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="49">
+    <polyline class="hit" points="674.9639999999999,184 674.9639999999999,268 690.9639999999999,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="674.9639999999999,184 674.9639999999999,268 690.9639999999999,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="48">
+    <polyline class="hit" points="674.9639999999999,184 674.9639999999999,218 690.9639999999999,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="674.9639999999999,184 674.9639999999999,218 690.9639999999999,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="58">
+    <polyline class="hit" points="883.68,184 883.68,368 899.68,368" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="883.68,184 883.68,368 899.68,368" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="622.7160000000001,100 622.7160000000001,122 938.0719999999999,122 938.0719999999999,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="1107.2759999999998,184 1107.2759999999998,218 1123.2759999999998,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="57">
+    <polyline class="hit" points="883.68,184 883.68,318 899.68,318" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="883.68,184 883.68,318 899.68,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="56">
+    <polyline class="hit" points="883.68,184 883.68,268 899.68,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="883.68,184 883.68,268 899.68,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="55">
+    <polyline class="hit" points="883.68,184 883.68,218 899.68,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="883.68,184 883.68,218 899.68,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="64">
+    <polyline class="hit" points="1107.2759999999998,184 1107.2759999999998,268 1123.2759999999998,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="1107.2759999999998,184 1107.2759999999998,268 1123.2759999999998,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="63">
+    <polyline class="hit" points="1107.2759999999998,184 1107.2759999999998,218 1123.2759999999998,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="1107.2759999999998,184 1107.2759999999998,218 1123.2759999999998,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="14">
+    <polyline class="hit" points="622.7160000000001,100 622.7160000000001,122 91,122 91,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="622.7160000000001,100 622.7160000000001,122 91,122 91,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="62">
+    <polyline class="hit" points="622.7160000000001,100 622.7160000000001,122 1154.4319999999998,122 1154.4319999999998,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="622.7160000000001,100 622.7160000000001,122 1154.4319999999998,122 1154.4319999999998,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="26">
+    <polyline class="hit" points="622.7160000000001,100 622.7160000000001,122 285.23199999999997,122 285.23199999999997,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="622.7160000000001,100 622.7160000000001,122 285.23199999999997,122 285.23199999999997,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="54">
+    <polyline class="hit" points="622.7160000000001,100 622.7160000000001,122 938.0719999999999,122 938.0719999999999,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="622.7160000000001,100 622.7160000000001,122 938.0719999999999,122 938.0719999999999,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="37">
+    <polyline class="hit" points="622.7160000000001,100 622.7160000000001,122 512.258,122 512.258,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="622.7160000000001,100 622.7160000000001,122 512.258,122 512.258,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/survey-drone/logical.sysml" data-line="47">
+    <polyline class="hit" points="622.7160000000001,100 622.7160000000001,122 712.8499999999999,122 712.8499999999999,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="622.7160000000001,100 622.7160000000001,122 712.8499999999999,122 712.8499999999999,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
 </svg>

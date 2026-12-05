@@ -9,13 +9,13 @@ use ortho::model::views::{
     DiagramKind, declared_views, diagram_kind, exposed_elements, view_file_name, view_heading, why_undrawable,
 };
 use ortho::parser::workspace::parse_sysml_files;
-use ortho::pipeline::{relative_to_working_folder, render_view, render_views};
+use ortho::pipeline::{RenderedView, relative_to_working_folder, render_view, render_views};
 use ortho::render::svg::DiagramTitle;
 use ortho::render::theme::LIGHT;
 use std::path::Path;
 
 mod common;
-use common::{parse_ok, views};
+use common::{Marked, marked_groups, parse_ok, views};
 
 // A function tree and a scenario side by side: each nests actions, and each view
 // draws only what it exposes.
@@ -233,26 +233,11 @@ fn renders_the_examples_as_their_committed_diagrams() {
     }
 }
 
-/// Each box an SVG marks with where it is declared: the file, the line, and the name
-/// drawn in it, bold for a box and plain for an actor.
-fn marked_boxes(svg: &str) -> Vec<(String, usize, String)> {
-    let mut boxes = Vec::new();
-    for group in svg.split("<g data-file=\"").skip(1) {
-        let (file, rest) = group.split_once('"').unwrap();
-        let line = rest.split_once("data-line=\"").unwrap().1.split_once('"').unwrap().0.parse().unwrap();
-        let body = &rest[..rest.find("</g>").unwrap()];
-        let texts: Vec<&str> = body.split("<text").skip(1).collect();
-        let named = texts.iter().find(|text| text.contains("font-weight=\"600\"")).or(texts.first()).unwrap();
-        let name = named.split_once('>').unwrap().1.split_once("</text>").unwrap().0;
-        boxes.push((file.to_string(), line, name.to_string()));
-    }
-    boxes
-}
-
-#[test]
-fn marks_every_box_with_the_line_that_declares_it() {
+/// Every view of each example, rendered.
+fn example_views<'a>(examples: &[&'a str]) -> Vec<(&'a str, RenderedView)> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    for example in ["examples/coffee-machine", "examples/survey-drone"] {
+    let mut views = Vec::new();
+    for &example in examples {
         let mut files: Vec<String> = std::fs::read_dir(root.join(example))
             .unwrap()
             .map(|entry| entry.unwrap().path())
@@ -263,21 +248,90 @@ fn marks_every_box_with_the_line_that_declares_it() {
         let workspace = parse_sysml_files(&files).unwrap().workspace;
         // A table of requirements has no boxes.
         let diagrams = render_views(&workspace, &LIGHT, "diagrams").unwrap().rendered;
-        for view in diagrams.into_iter().filter(|view| view.file.ends_with(".svg")) {
-            let boxes = marked_boxes(&view.result.content);
-            // The summary counts the boxes first: `12 node(s), …` or `6 lifeline(s), …`.
-            let drawn: usize = view.result.summary.split_once(' ').unwrap().0.parse().unwrap();
-            assert_eq!(boxes.len(), drawn, "{example}: every box of {} is marked", view.file);
-            for (file, line, name) in boxes {
-                assert!(file.starts_with(&format!("{example}/")), "{file} is named from the working folder");
-                let text = std::fs::read_to_string(root.join(&file)).unwrap();
-                let declared = text.lines().nth(line - 1).unwrap();
-                // `uiApp : UiApp` is declared as `part uiApp : UiApp;`, `brew [2]` as `part brew[2]`.
-                let own = name.split([' ', ':', '[']).next().unwrap();
-                assert!(declared.contains(own), "{file} line {line}, `{declared}`, does not declare '{name}'");
-            }
+        views.extend(diagrams.into_iter().filter(|view| view.file.ends_with(".svg")).map(|view| (example, view)));
+    }
+    views
+}
+
+#[test]
+fn marks_every_box_with_the_line_that_declares_it() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (example, view) in example_views(&["examples/coffee-machine", "examples/survey-drone"]) {
+        let groups = marked_groups(&view.result.content);
+        let boxes: Vec<_> = groups.into_iter().filter(|(marked, ..)| *marked == Marked::Box).collect();
+        // The summary counts the boxes first: `12 node(s), …` or `6 lifeline(s), …`.
+        let drawn: usize = view.result.summary.split_once(' ').unwrap().0.parse().unwrap();
+        assert_eq!(boxes.len(), drawn, "{example}: every box of {} is marked", view.file);
+        for (_, file, line, name) in boxes {
+            assert!(file.starts_with(&format!("{example}/")), "{file} is named from the working folder");
+            let text = std::fs::read_to_string(root.join(&file)).unwrap();
+            let declared = text.lines().nth(line - 1).unwrap();
+            // `uiApp : UiApp` is declared as `part uiApp : UiApp;`, `brew [2]` as `part brew[2]`.
+            let own = name.split([' ', ':', '[']).next().unwrap();
+            assert!(declared.contains(own), "{file} line {line}, `{declared}`, does not declare '{name}'");
         }
     }
+}
+
+// A line opens what draws it: a `connect`, `interface` or `connection`, a `flow`, an
+// `include`, an `import`, a `#refinement dependency`, the `actor` or `subject` of a
+// use case, a `message`, or for a branch of the function tree the function below. A
+// port opens its `port`, and a flow on a line its `flow`.
+#[test]
+fn marks_every_line_port_flow_and_message_with_what_draws_it() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let examples = ["examples/coffee-machine", "examples/survey-drone", "examples/web-shop"];
+    let mut seen = std::collections::HashSet::new();
+    for (example, view) in example_views(&examples) {
+        let svg = &view.result.content;
+        // Every line can be clicked: one unseen stroke for each line drawn, or in a
+        // scenario for each message, which the summary counts: `6 lifeline(s), 11 message(s)`.
+        let drawn = match view.result.summary.split_once(" lifeline(s), ") {
+            Some((_, messages)) => messages.split(' ').next().unwrap().parse().unwrap(),
+            None => svg.matches("<polyline points=").count(),
+        };
+        assert_eq!(
+            svg.matches("<polyline class=\"hit\"").count(),
+            drawn,
+            "{example}: every line of {} is marked",
+            view.file
+        );
+        for (marked, file, line, _) in marked_groups(svg) {
+            let text = std::fs::read_to_string(root.join(&file)).unwrap();
+            let declared = text.lines().nth(line - 1).unwrap();
+            let keywords: &[&str] = match marked {
+                Marked::Box => continue,
+                Marked::Line => &[
+                    "connect",
+                    "interface",
+                    "connection",
+                    "flow",
+                    "include",
+                    "import",
+                    "dependency",
+                    "actor",
+                    "subject",
+                    "message",
+                    "action",
+                ],
+                Marked::Port => &["port"],
+                Marked::Flow => &["flow"],
+            };
+            let keyword = keywords.iter().find(|keyword| declared.contains(*keyword));
+            assert!(
+                keyword.is_some(),
+                "{example}: a {marked:?} of {} opens {file} line {line}, `{declared}`",
+                view.file
+            );
+            seen.insert((marked, *keyword.unwrap()));
+        }
+    }
+    // Each kind of line is in some example, but a refinement (drill_down.rs) and a
+    // flow with no connection under it (physical.rs).
+    for keyword in ["connect", "include", "import", "actor", "subject", "message", "action"] {
+        assert!(seen.contains(&(Marked::Line, keyword)), "no line opens a `{keyword}`");
+    }
+    assert!(seen.contains(&(Marked::Port, "port")) && seen.contains(&(Marked::Flow, "flow")));
 }
 
 #[test]

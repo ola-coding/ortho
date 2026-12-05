@@ -32,6 +32,12 @@
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
   
   
+    <g data-file="tests/views/views.sysml" data-line="153">
+    <rect class="hit" x="66" y="72" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="43.361999999999995" y="69" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">plug</text>
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="157">
+    <rect class="hit" x="106" y="72" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="117" y="69" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">spare</text>
+    </g>
 </svg>

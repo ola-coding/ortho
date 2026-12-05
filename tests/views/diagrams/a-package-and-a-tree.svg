@@ -45,6 +45,12 @@
       <text x="325" y="144" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">part1</text></g>
   
+    <g data-file="tests/views/views.sysml" data-line="61">
+    <polyline class="hit" points="54,100 54,134 70,134" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="54,100 54,134 70,134" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="65">
+    <polyline class="hit" points="254,100 254,134 270,134" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="254,100 254,134 270,134" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
 </svg>

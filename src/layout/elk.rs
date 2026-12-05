@@ -5,7 +5,7 @@ use super::{
     FLOW_LABEL_FONT, LabelBox, LaidOutDiagram, LaidOutEdge, LaidOutFlow, LaidOutNode, LaidOutPort, PORT_LABEL_FONT,
     PORT_SIZE, Point,
 };
-use crate::model::graph::{DiagramGraph, EdgeKind, GraphEdge, GraphNode, NodeShape, compartments_height};
+use crate::model::graph::{DiagramGraph, EdgeKind, GraphEdge, GraphNode, MARK_ROOM, NodeShape, compartments_height};
 use crate::render::number::Js;
 use crate::render::page::{PAGE_HEIGHT, PAGE_WIDTH, scale_to_page};
 use crate::render::text_metrics::{Weight, measure_text};
@@ -132,9 +132,12 @@ struct Padding {
 
 /// Room round a container's contents. The extra at the top leaves room for its
 /// title, and its own compartments sit under the title, so its contents start below
-/// them.
+/// them. A box's mark takes a line under its name too; a package's stands in the
+/// room below what it holds.
 fn padding_of(n: &GraphNode) -> Padding {
-    Padding { top: 45.0 + compartments_height(&n.compartments), left: 25.0, bottom: 25.0, right: 25.0 }
+    let boxed = matches!(n.shape, NodeShape::Definition | NodeShape::Usage);
+    let mark = if boxed && n.opens.is_some() { MARK_ROOM } else { 0.0 };
+    Padding { top: 45.0 + mark + compartments_height(&n.compartments), left: 25.0, bottom: 25.0, right: 25.0 }
 }
 
 /// The sum of `sizes` before `index`, each followed by `gap`.
@@ -587,7 +590,7 @@ fn cell_node(cell: &Cell, x: f64, y: f64) -> LaidOutNode {
         height: cell.height,
         element: n.element,
         source: None,
-        opens: None,
+        opens: n.opens.clone(),
     }
 }
 
@@ -665,7 +668,8 @@ fn laid_out(graph: &DiagramGraph, conversion: &Conversion, result: &Value) -> La
                 .iter()
                 .map(|p| {
                     let port_id = p["id"].as_str().unwrap_or("");
-                    let label = source.and_then(|s| s.ports.iter().find(|q| q.id == port_id)).map(|q| q.label.clone());
+                    let port = source.and_then(|s| s.ports.iter().find(|q| q.id == port_id));
+                    let label = port.map(|q| q.label.clone());
                     let label_place = p.get("labels").and_then(|labels| labels.get(0));
                     let label_x = label_place.and_then(|l| l.get("x")).and_then(Value::as_f64);
                     let label_y = label_place.and_then(|l| l.get("y")).and_then(Value::as_f64);
@@ -675,6 +679,8 @@ fn laid_out(graph: &DiagramGraph, conversion: &Conversion, result: &Value) -> La
                         x: number_or(p, "x", 0.0),
                         y: number_or(p, "y", 0.0),
                         label_at: label_x.zip(label_y),
+                        element: port.and_then(|q| q.element),
+                        source: None,
                     }
                 })
                 .collect();
@@ -692,7 +698,7 @@ fn laid_out(graph: &DiagramGraph, conversion: &Conversion, result: &Value) -> La
                 height: number_or(c, "height", 40.0),
                 element: source.and_then(|s| s.element),
                 source: None,
-                opens: None,
+                opens: source.and_then(|s| s.opens.clone()),
             });
             let cells = conversion.grids.as_ref().and_then(|grids| grids.get(id));
             nodes.extend(cells.into_iter().flatten().map(|cell| cell_node(cell, x + cell.x, y + cell.y)));
@@ -753,6 +759,8 @@ fn laid_out(graph: &DiagramGraph, conversion: &Conversion, result: &Value) -> La
                     forward: flow.forward,
                     label_box: box_of(format!("{id}@flow{i}")),
                     arrow: None,
+                    element: flow.element,
+                    source: None,
                 })
                 .collect();
             LaidOutEdge {
@@ -764,6 +772,8 @@ fn laid_out(graph: &DiagramGraph, conversion: &Conversion, result: &Value) -> La
                 points,
                 label_box,
                 flows,
+                element: source.and_then(|s| s.element),
+                source: None,
             }
         })
         .collect();

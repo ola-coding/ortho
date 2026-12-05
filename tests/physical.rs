@@ -5,11 +5,14 @@ use ortho::layout::{LaidOutDiagram, LaidOutNode, PORT_SIZE};
 use ortho::model::graph::{BOX_HEADER_HEIGHT, DiagramGraph, EdgeKind, NodeShape, compartments_height};
 use ortho::model::views::{Levels, exposed_elements};
 use ortho::parser::workspace::Workspace;
+use ortho::pipeline::render_views;
 use ortho::render::svg::render_svg;
 use ortho::render::theme::LIGHT;
 
 mod common;
-use common::{all_nodes, centre, close_to, compartment, exposed_by_view, fixture, names, parse_ok, title};
+use common::{
+    Marked, all_nodes, centre, close_to, compartment, exposed_by_view, fixture, marked_groups, names, parse_ok, title,
+};
 
 fn graph_of(workspace: &Workspace) -> DiagramGraph {
     extract_physical_graph(&workspace.ast, &exposed_by_view(workspace))
@@ -180,7 +183,11 @@ fn keeps_parts_wired_to_one_hub_in_declared_order() {
 /// A tank feeding a pump, a pump feeding a heater, and a board and the pump
 /// exchanging commands and status over one cable; `flows` declared in the machine.
 fn flowing(flows: &str) -> DiagramGraph {
-    graph_of(&parse_ok(&format!(
+    graph_of(&parse_ok(&flowing_model(flows)))
+}
+
+fn flowing_model(flows: &str) -> String {
+    format!(
         "package F {{
             item def Water;
             item def Command;
@@ -203,7 +210,7 @@ fn flowing(flows: &str) -> DiagramGraph {
             part machine : Machine;
             view 'Physical' : InterconnectionView {{ expose machine; }}
         }}"
-    )))
+    )
 }
 
 fn flows_on(graph: &DiagramGraph, source_port: &str) -> Vec<(String, bool)> {
@@ -248,6 +255,30 @@ fn draws_a_flow_with_no_connection_as_a_line_of_its_own() {
     assert_eq!(flows[0].target_port_id.as_deref(), Some("F::machine.heater#waterIn"));
     let svg = render_svg(&laid_out(&graph), &title("Physical", "model.sysml"), &LIGHT);
     assert!(svg.contains("feed of Water"));
+}
+
+#[test]
+fn opens_the_line_that_declares_a_connection_a_flow_or_a_port_when_clicked() {
+    // A line opens its `connect`, or its `flow` when the flow is a line of its own;
+    // the arrowhead of a flow on a line opens the `flow`, and a port its `port`.
+    let text = flowing_model(
+        "flow of Water from tank.waterOut.water to pump.waterIn.water;
+         flow feed of Water from pump.waterOut.water to heater.waterIn.water;",
+    );
+    let rendered = render_views(&parse_ok(&text), &LIGHT, "diagrams").unwrap().rendered;
+    let opened: Vec<(Marked, &str)> = marked_groups(&rendered[0].result.content)
+        .into_iter()
+        .filter(|(marked, ..)| *marked != Marked::Box)
+        .map(|(marked, _, line, _)| (marked, text.lines().nth(line - 1).unwrap().trim()))
+        .collect();
+    for clicked in [
+        (Marked::Line, "connect tank.waterOut to pump.waterIn;"),
+        (Marked::Flow, "flow of Water from tank.waterOut.water to pump.waterIn.water;"),
+        (Marked::Line, "flow feed of Water from pump.waterOut.water to heater.waterIn.water;"),
+        (Marked::Port, "part def Tank { port waterOut : WaterPort; }"),
+    ] {
+        assert!(opened.contains(&clicked), "{clicked:?} is not among {opened:#?}");
+    }
 }
 
 #[test]

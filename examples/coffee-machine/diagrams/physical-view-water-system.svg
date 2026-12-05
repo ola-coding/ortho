@@ -85,21 +85,55 @@
       <rect x="362.4723333333334" y="344" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
   
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="179">
+    <polyline class="hit" points="133.722,178 133.722,222" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="133.722,178 133.722,222" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="182">
     <path d="M133.722,205 L129.722,195 L137.722,195 z" fill="#1a1a1a" />
     <text x="125.72200000000001" y="203.5" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Water</text>
+    </g>
+    </g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="180">
+    <polyline class="hit" points="161.87933333333334,300 161.87933333333334,344" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="161.87933333333334,300 161.87933333333334,344" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="183">
     <path d="M161.87933333333334,327 L157.87933333333334,317 L165.87933333333334,317 z" fill="#1a1a1a" />
     <text x="153.87933333333334" y="325.5" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Water</text>
+    </g>
+    </g>
   
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="60">
+    <rect class="hit" x="128.722" y="168" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="139.722" y="188" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterOut</text>
+    </g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="69">
+    <rect class="hit" x="128.722" y="222" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="91.72" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterIn</text>
+    </g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="70">
+    <rect class="hit" x="156.87933333333336" y="290" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="167.87933333333336" y="310" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterOut</text>
+    </g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="71">
+    <rect class="hit" x="185.0366666666667" y="222" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="196.0366666666667" y="219" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
+    </g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="80">
+    <rect class="hit" x="156.87933333333334" y="344" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="167.87933333333334" y="341" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">waterIn</text>
+    </g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="81">
+    <rect class="hit" x="213.88133333333334" y="344" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="224.88133333333334" y="341" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">hotWaterOut</text>
+    </g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="82">
+    <rect class="hit" x="295.12033333333335" y="344" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="306.12033333333335" y="341" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">steamOut</text>
+    </g>
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="83">
+    <rect class="hit" x="362.4723333333334" y="344" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="373.4723333333334" y="341" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
+    </g>
 </svg>

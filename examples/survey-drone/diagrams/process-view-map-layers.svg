@@ -56,41 +56,51 @@
           font-size="12" font-weight="600" fill="#1a1a1a">analyst : Analyst</text>
       <line x1="986.0160000000001" y1="84" x2="986.0160000000001" y2="520"
           stroke="#1a1a1a" stroke-width="1" stroke-dasharray="4 4" /></g>
-    <g><line x1="143.49" y1="120" x2="376.908" y2="120"
+    <g data-file="examples/survey-drone/process.sysml" data-line="92">
+    <polyline class="hit" points="143.49,120 376.908,120" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="143.49" y1="120" x2="376.908" y2="120"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="260.199" y="114" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">readCloud of PointCloud</text></g>
-    <g><line x1="376.908" y1="160" x2="143.49" y2="160"
+    <g data-file="examples/survey-drone/process.sysml" data-line="93">
+    <polyline class="hit" points="376.908,160 143.49,160" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="376.908" y1="160" x2="143.49" y2="160"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="260.199" y="154" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">cloud of PointCloud</text></g>
-    <g><polyline points="143.49,200 183.49,200 183.49,216 143.49,216"
+    <g data-file="examples/survey-drone/process.sysml" data-line="94">
+    <polyline class="hit" points="143.49,200 183.49,200 183.49,216 143.49,216" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><polyline points="143.49,200 183.49,200 183.49,216 143.49,216"
           fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="189.49" y="212" font-size="10" fill="#1a1a1a">classifyObjects</text></g>
-    <g><line x1="143.49" y1="240" x2="376.908" y2="240"
+    <g data-file="examples/survey-drone/process.sysml" data-line="95">
+    <polyline class="hit" points="143.49,240 376.908,240" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="143.49" y1="240" x2="376.908" y2="240"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="260.199" y="234" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">storeObjects of ClassifiedObjects</text></g>
-    <g><line x1="143.49" y1="280" x2="573.12" y2="280"
+    <g data-file="examples/survey-drone/process.sysml" data-line="96">
+    <polyline class="hit" points="143.49,280 573.12,280" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="143.49" y1="280" x2="573.12" y2="280"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="358.305" y="274" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">buildLayers of ClassifiedObjects</text></g>
-    <g><polyline points="573.12,320 613.12,320 613.12,336 573.12,336"
+    <g data-file="examples/survey-drone/process.sysml" data-line="97">
+    <polyline class="hit" points="573.12,320 613.12,320 613.12,336 573.12,336" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><polyline points="573.12,320 613.12,320 613.12,336 573.12,336"
           fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="619.12" y="332" font-size="10" fill="#1a1a1a">layOutLayers</text></g>
-    <g><line x1="573.12" y1="360" x2="376.908" y2="360"
+    <g data-file="examples/survey-drone/process.sysml" data-line="98">
+    <polyline class="hit" points="573.12,360 376.908,360" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="573.12" y1="360" x2="376.908" y2="360"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="475.014" y="354" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">storeLayers of MapLayers</text></g>
-    <g><line x1="573.12" y1="400" x2="795.2280000000001" y2="400"
+    <g data-file="examples/survey-drone/process.sysml" data-line="99">
+    <polyline class="hit" points="573.12,400 795.2280000000001,400" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="573.12" y1="400" x2="795.2280000000001" y2="400"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="684.174" y="394" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">mapReady of MapLayers</text></g>
-    <g><line x1="795.2280000000001" y1="440" x2="986.0160000000001" y2="440"
+    <g data-file="examples/survey-drone/process.sysml" data-line="100">
+    <polyline class="hit" points="795.2280000000001,440 986.0160000000001,440" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="795.2280000000001" y1="440" x2="986.0160000000001" y2="440"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="890.6220000000001" y="434" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">showMap of MapLayers</text></g>
-    <g><line x1="986.0160000000001" y1="480" x2="795.2280000000001" y2="480"
+    <g data-file="examples/survey-drone/process.sysml" data-line="101">
+    <polyline class="hit" points="986.0160000000001,480 795.2280000000001,480" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="986.0160000000001" y1="480" x2="795.2280000000001" y2="480"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="890.6220000000001" y="474" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">reviewObjects</text></g>

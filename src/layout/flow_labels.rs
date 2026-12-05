@@ -4,7 +4,7 @@
 //! a name finds no free place, the caller lays the diagram out again with room
 //! kept for every one.
 use super::{FLOW_ARROW, FLOW_LABEL_FONT, LabelBox, LaidOutDiagram, LaidOutNode, PORT_LABEL_FONT, PORT_SIZE, Point};
-use crate::model::graph::{BOX_HEADER_HEIGHT, compartments_height};
+use crate::model::graph::{BOX_HEADER_HEIGHT, MARK_ROOM, NodeShape, compartments_height};
 use crate::render::text_metrics::{Weight, measure_text};
 
 /// How tall a flow's name is.
@@ -86,8 +86,10 @@ impl Drawn {
         for node in &diagram.nodes {
             let outline = Rect { left: node.x, top: node.y, right: node.x + node.width, bottom: node.y + node.height };
             if node.has_children {
-                // Its name and compartments; what it holds is drawn below them.
-                let header = BOX_HEADER_HEIGHT + compartments_height(&node.compartments);
+                // Its name, its mark and compartments; what it holds is drawn below them.
+                let boxed = matches!(node.shape, NodeShape::Definition | NodeShape::Usage);
+                let mark = if boxed && node.opens.is_some() { MARK_ROOM } else { 0.0 };
+                let header = BOX_HEADER_HEIGHT + mark + compartments_height(&node.compartments);
                 taken.push(Rect { bottom: node.y + header, ..outline });
                 containers.push(outline);
             } else {

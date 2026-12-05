@@ -1,5 +1,7 @@
 use super::number::Js;
-use super::svg::{DiagramTitle, FONT, PAD_TOP, PAD_X, escape_xml, page, render_frame, source_marks, title_text};
+use super::svg::{
+    DiagramTitle, FONT, PAD_TOP, PAD_X, escape_xml, hit_stroke, page, render_frame, source_marks, title_text,
+};
 use super::text_metrics::{Weight, measure_text};
 use super::theme::{Theme, radius_attrs};
 use crate::diagrams::sequence::SequenceModel;
@@ -105,11 +107,21 @@ pub fn render_sequence_svg(model: &SequenceModel, title: &DiagramTitle, t: &Them
         let source_x = centers[column_of(&message.source_id)];
         let target_x = centers[column_of(&message.target_id)];
         let label = escape_xml(&message.label);
+        // A message opens its `message`, with an unseen stroke along it to catch a click.
+        let marks = source_marks(message.source.as_ref());
+        let hit = |points: String| if message.source.is_some() { hit_stroke(&points, t) } else { String::new() };
         if message.source_id == message.target_id {
             let right = source_x + SELF_LOOP_WIDTH;
+            let points = format!(
+                "{source},{y} {right},{y} {right},{below} {source},{below}",
+                source = Js(source_x),
+                y = Js(y),
+                right = Js(right),
+                below = Js(y + 16.0),
+            );
             parts.push_str(&format!(
                 r#"
-    <g><polyline points="{source},{y} {right},{y} {right},{below} {source},{below}"
+    <g{marks}>{hit}<polyline points="{source},{y} {right},{y} {right},{below} {source},{below}"
           fill="none" stroke="{stroke}" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="{text_x}" y="{text_y}" font-size="10" fill="{text}">{label}</text></g>"#,
                 source = Js(source_x),
@@ -120,11 +132,13 @@ pub fn render_sequence_svg(model: &SequenceModel, title: &DiagramTitle, t: &Them
                 text_x = Js(right + 6.0),
                 text_y = Js(y + 12.0),
                 text = t.text,
+                hit = hit(points),
             ));
         } else {
+            let points = format!("{},{y} {},{y}", Js(source_x), Js(target_x), y = Js(y));
             parts.push_str(&format!(
                 r#"
-    <g><line x1="{source}" y1="{y}" x2="{target}" y2="{y}"
+    <g{marks}>{hit}<line x1="{source}" y1="{y}" x2="{target}" y2="{y}"
           stroke="{stroke}" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="{text_x}" y="{text_y}" text-anchor="middle" font-size="10"
           fill="{text}" paint-order="stroke" stroke="{halo}" stroke-width="3">{label}</text></g>"#,
@@ -136,6 +150,7 @@ pub fn render_sequence_svg(model: &SequenceModel, title: &DiagramTitle, t: &Them
                 text_y = Js(y - 6.0),
                 text = t.text,
                 halo = t.halo,
+                hit = hit(points),
             ));
         }
     }

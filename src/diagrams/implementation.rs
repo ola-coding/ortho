@@ -55,6 +55,7 @@ fn module_node(ast: &Ast, def: NodeId) -> GraphNode {
     let (width, height) = box_size(&name, &compartments, 120.0, 40.0, keyword);
     GraphNode {
         element: Some(def),
+        opens: None,
         id: qualified_name(ast, def),
         shape,
         keyword: keyword.to_string(),
@@ -104,6 +105,7 @@ fn package_node(ast: &Ast, package: NodeId, folded: &HashSet<NodeId>, layer: boo
     let name = ast.text(package, Prop::Name).unwrap_or("");
     GraphNode {
         element: Some(package),
+        opens: None,
         id: qualified_name(ast, package),
         shape: if layer { NodeShape::Band } else { NodeShape::Package },
         keyword: String::new(),
@@ -124,6 +126,7 @@ fn named_module_node(ast: &Ast, def: NodeId) -> GraphNode {
     let (width, height) = box_size(&name, &[], 90.0, 40.0, keyword);
     GraphNode {
         element: Some(def),
+        opens: None,
         id: qualified_name(ast, def),
         shape,
         keyword: keyword.to_string(),
@@ -141,6 +144,7 @@ fn named_package_node(ast: &Ast, package: NodeId) -> GraphNode {
     let name = ast.text(package, Prop::Name).unwrap_or("");
     GraphNode {
         element: Some(package),
+        opens: None,
         id: qualified_name(ast, package),
         shape: NodeShape::Package,
         keyword: String::new(),
@@ -180,6 +184,7 @@ fn closed_package_node(ast: &Ast, package: NodeId) -> GraphNode {
     let height = if compartments.is_empty() { 60.0 } else { PACKAGE_TAB_HEIGHT + compartments_height(&compartments) };
     GraphNode {
         element: Some(package),
+        opens: None,
         id: qualified_name(ast, package),
         shape: NodeShape::Package,
         keyword: String::new(),
@@ -332,6 +337,7 @@ pub fn extract_folded_implementation_graph(ast: &Ast, exposed: &[NodeId], folded
                 let mut edge =
                     GraphEdge::new(format!("e{}", edges.len()), EdgeKind::Import, source_id.clone(), target_id);
                 edge.label = Some(import_label(ast, import).to_string());
+                edge.element = Some(import);
                 edges.push(edge);
             }
         }

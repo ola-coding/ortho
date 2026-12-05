@@ -116,12 +116,13 @@ fn part_box(ast: &Ast, id: String, part: NodeId, ty: Option<NodeId>) -> GraphNod
         .into_iter()
         .map(|port| {
             let name = effective_name(ast, port).unwrap_or("");
-            GraphPort { id: format!("{id}#{name}"), label: name.to_string() }
+            GraphPort { id: format!("{id}#{name}"), label: name.to_string(), element: Some(port) }
         })
         .collect();
     let (width, height) = box_size(&name, &performs, MIN_WIDTH, HEADER_HEIGHT, keyword);
     GraphNode {
         element: Some(part),
+        opens: None,
         id,
         shape,
         keyword: keyword.to_string(),
@@ -203,7 +204,9 @@ impl Extraction<'_> {
 
     /// Where an end on `instance`, at its port `port`, is drawn: on that box, or else
     /// on the outermost closed part it is inside, with the port's label there.
-    fn landing(&self, (instance, port): (usize, Option<String>)) -> (usize, End, Option<String>) {
+    /// The port on the border stands for the inner port, or for the inner part where
+    /// the end names no port.
+    fn landing(&self, (instance, port): (usize, Option<(String, NodeId)>)) -> (usize, End, Option<(String, NodeId)>) {
         let mut outermost = None;
         let mut at = self.instances[instance].parent;
         while let Some(parent) = at {
@@ -214,24 +217,24 @@ impl Extraction<'_> {
         }
         let Some(folded) = outermost else {
             let id = self.instances[instance].node.id.clone();
-            let port = port.map(|port| format!("{id}#{port}"));
+            let port = port.map(|(port, _)| format!("{id}#{port}"));
             return (instance, (id, port), None);
         };
         let id = self.instances[folded].node.id.clone();
         let inner = &self.instances[instance].node.id[id.len() + 1..];
-        let label = match port {
-            Some(port) => format!("{inner}.{port}"),
-            None => inner.to_string(),
+        let (label, element) = match port {
+            Some((port, element)) => (format!("{inner}.{port}"), element),
+            None => (inner.to_string(), self.instances[instance].usage),
         };
-        (folded, (id.clone(), Some(format!("{id}#{label}"))), Some(label))
+        (folded, (id.clone(), Some(format!("{id}#{label}"))), Some((label, element)))
     }
 
     /// An end as it is drawn, its port on a closed part's border added once.
-    fn place(&mut self, (instance, end, label): (usize, End, Option<String>)) -> End {
-        if let (Some(label), Some(port_id)) = (label, &end.1) {
+    fn place(&mut self, (instance, end, label): (usize, End, Option<(String, NodeId)>)) -> End {
+        if let (Some((label, element)), Some(port_id)) = (label, &end.1) {
             let ports = &mut self.instances[instance].node.ports;
             if !ports.iter().any(|port| &port.id == port_id) {
-                ports.push(GraphPort { id: port_id.clone(), label });
+                ports.push(GraphPort { id: port_id.clone(), label, element: Some(element) });
             }
         }
         end
@@ -243,7 +246,7 @@ impl Extraction<'_> {
     /// and is drawn at the port too.
     /// Resolving per instance is the point: the drone's radio and the ground
     /// station's radio share a type but are two boxes, each wired on its own.
-    fn resolve_end(&self, end: Option<NodeId>, context: usize) -> Option<(usize, Option<String>)> {
+    fn resolve_end(&self, end: Option<NodeId>, context: usize) -> Option<(usize, Option<(String, NodeId)>)> {
         let ast = self.ast;
         let mut current = context;
         let segments = end.map(|end| ast.references_of(end, Prop::Segments)).unwrap_or_default();
@@ -264,7 +267,7 @@ impl Extraction<'_> {
                     let node = &self.instances[current].node;
                     let port_id = format!("{}#{name}", node.id);
                     let on_box = node.ports.iter().any(|port| port.id == port_id);
-                    return Some((current, on_box.then(|| name.to_string())));
+                    return Some((current, on_box.then(|| (name.to_string(), feature))));
                 }
                 _ => break,
             }
@@ -339,6 +342,7 @@ pub fn extract_folded_physical_graph(ast: &Ast, exposed: &[NodeId], folded: &Has
         edge.source_port_id = source.1;
         edge.target_port_id = target.1;
         edge.label = (!label.is_empty()).then_some(label);
+        edge.element = Some(pending.connection);
         edges.push(edge);
     }
 
@@ -360,7 +364,7 @@ pub fn extract_folded_physical_graph(ast: &Ast, exposed: &[NodeId], folded: &Has
         match along {
             Some((edge, forward)) => {
                 let label = payload.unwrap_or(name).to_string();
-                edge.flows.push(EdgeFlow { label, forward });
+                edge.flows.push(EdgeFlow { label, forward, element: Some(pending.connection) });
             }
             None => {
                 let label = match payload {
@@ -372,6 +376,7 @@ pub fn extract_folded_physical_graph(ast: &Ast, exposed: &[NodeId], folded: &Has
                 edge.source_port_id = source.1;
                 edge.target_port_id = target.1;
                 edge.label = (!label.is_empty()).then_some(label);
+                edge.element = Some(pending.connection);
                 edges.push(edge);
             }
         }

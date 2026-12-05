@@ -1,5 +1,5 @@
-<svg data-kind="physical" xmlns="http://www.w3.org/2000/svg" width="578.207" height="466"
-     viewBox="0 0 578.207 466" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="physical" xmlns="http://www.w3.org/2000/svg" width="578.207" height="458"
+     viewBox="0 0 578.207 458" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Product (generated from tests/views/views.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,16 +11,16 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="578.207" height="466" fill="white" />
-  <rect x="8" y="8" width="562.207" height="450" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="578.207" height="458" fill="white" />
+  <rect x="8" y="8" width="562.207" height="442" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L121.157,8 L121.157,22 A8,8 0 0 1 113.157,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Product</tspan></text>
-  <path d="M446.504,458 L446.504,449 A6,6 0 0 1 452.504,443 L570.207,443 L570.207,448 A10,10 0 0 1 560.207,458 Z"
+  <path d="M446.504,450 L446.504,441 A6,6 0 0 1 452.504,435 L570.207,435 L570.207,440 A10,10 0 0 1 560.207,450 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="562.207" y="454" text-anchor="end" font-size="9" fill="#1a1a1a">tests/views/views.sysml</text>
+  <text x="562.207" y="446" text-anchor="end" font-size="9" fill="#1a1a1a">tests/views/views.sysml</text>
   
-    <g data-file="tests/views/views.sysml" data-line="173"><rect x="36" y="60" width="506.207" height="364" rx="10" ry="10"
+    <g data-file="tests/views/views.sysml" data-line="173"><rect x="36" y="60" width="506.207" height="356" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L532.207,60.5 A9.5,9.5 0 0 1 541.707,70 L541.707,92 Z" fill="#ccdce5" />
       <text x="289.1035" y="73" text-anchor="middle"
@@ -29,74 +29,91 @@
           font-size="12" font-weight="600" fill="#1a1a1a">product : Assembly</text>
       <line x1="36" y1="92" x2="542.207" y2="92"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="tests/views/views.sysml" data-line="175"><rect x="61" y="129" width="110" height="40" rx="10" ry="10"
+    <g data-file="tests/views/views.sysml" data-line="175"><rect x="61" y="127" width="110" height="40" rx="10" ry="10"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="116" y="146" text-anchor="middle"
+      <text x="116" y="144" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="116" y="159" text-anchor="middle"
+      <text x="116" y="157" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">bare</text></g>
-    <g data-file="tests/views/views.sysml" data-line="176"><rect x="211" y="136" width="139.36" height="40" rx="10" ry="10"
+    <g data-file="tests/views/views.sysml" data-line="176"><rect x="211" y="132" width="139.36" height="40" rx="10" ry="10"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="280.68" y="153" text-anchor="middle"
+      <text x="280.68" y="149" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="280.68" y="166" text-anchor="middle"
+      <text x="280.68" y="162" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">extra : Socketed</text>
-      <rect x="275.68" y="171" width="10" height="10" rx="2" ry="2"
+      <rect x="275.68" y="167" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="tests/views/views.sysml" data-line="164"><rect x="245.68" y="230" width="110" height="60" rx="10" ry="10"
+    <g data-file="tests/views/views.sysml" data-line="164"><rect x="245.68" y="226" width="110" height="56" rx="10" ry="10"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="300.68" y="247" text-anchor="middle"
+      <text x="300.68" y="243" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="300.68" y="260" text-anchor="middle"
+      <text x="300.68" y="256" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">a : Both [2]</text>
-      <rect x="275.68" y="225" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="315.68" y="225" width="10" height="10" rx="2" ry="2"
-          fill="white" stroke="#40657e" stroke-width="1.25" />
       <a href="product-a.svg"><title>Open Product a</title>
-        <rect x="270.192" y="266" width="85.488" height="24" fill="#000" fill-opacity="0" />
-        <text x="321.68" y="282" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Product a</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="326.68" y="275.5" width="8" height="7" rx="2" />
-          <rect x="342.68" y="275.5" width="8" height="7" rx="2" />
-          <line x1="334.68" y1="279" x2="342.68" y2="279" /></g></a></g>
-    <g data-file="tests/views/views.sysml" data-line="165"><rect x="240.72533333333334" y="359" width="124.864" height="40" rx="10" ry="10"
-          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <text x="303.1573333333333" y="376" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
-      <text x="303.1573333333333" y="389" text-anchor="middle"
-          font-size="12" font-weight="600" fill="#1a1a1a">b : Right [1..*]</text>
-      <rect x="275.68" y="354" width="10" height="10" rx="2" ry="2"
+        <rect x="270.43600000000004" y="258" width="60.488" height="18" fill="#000" fill-opacity="0" />
+        <text x="274.43600000000004" y="270" font-size="9" font-style="italic" fill="#40657e">Product a</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M322.42400000000004,263 L326.42400000000004,267 L322.42400000000004,271" /></g></a>
+      <rect x="275.68" y="221" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <rect x="320.6346666666667" y="354" width="10" height="10" rx="2" ry="2"
+      <rect x="315.68" y="221" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="tests/views/views.sysml" data-line="166"><rect x="390.36" y="105" width="126.847" height="88" rx="10" ry="10"
+    <g data-file="tests/views/views.sysml" data-line="165"><rect x="240.72533333333334" y="351" width="124.864" height="40" rx="10" ry="10"
+          fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
+      <text x="303.1573333333333" y="368" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
+      <text x="303.1573333333333" y="381" text-anchor="middle"
+          font-size="12" font-weight="600" fill="#1a1a1a">b : Right [1..*]</text>
+      <rect x="275.68" y="346" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <path d="M390.86,137 L390.86,115 A9.5,9.5 0 0 1 400.36,105.5 L507.207,105.5 A9.5,9.5 0 0 1 516.707,115 L516.707,137 Z" fill="#ccdce5" />
+      <rect x="320.6346666666667" y="346" width="10" height="10" rx="2" ry="2"
+          fill="white" stroke="#40657e" stroke-width="1.25" /></g>
+    <g data-file="tests/views/views.sysml" data-line="166"><rect x="390.36" y="105" width="126.847" height="84" rx="10" ry="10"
+          fill="white" stroke="#40657e" stroke-width="1.25" />
+      <path d="M390.86,153 L390.86,115 A9.5,9.5 0 0 1 400.36,105.5 L507.207,105.5 A9.5,9.5 0 0 1 516.707,115 L516.707,153 Z" fill="#ccdce5" />
       <text x="453.7835" y="118" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
       <text x="453.7835" y="131" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">n : Nested</text>
-      <line x1="390.36" y1="137" x2="517.207" y2="137"
-          stroke="#40657e" stroke-width="1" />
-      <text x="453.7835" y="148" text-anchor="middle"
-          font-size="9" font-style="italic" fill="#40657e">parts</text>
-      <text x="398.36" y="162"
-          font-size="11" fill="#1a1a1a">inner : Nested [0..1]</text>
       <a href="product-n.svg"><title>Open Product n</title>
-        <rect x="431.53" y="169" width="85.67699999999999" height="24" fill="#000" fill-opacity="0" />
-        <text x="483.207" y="185" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Product n</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="488.207" y="178.5" width="8" height="7" rx="2" />
-          <rect x="504.207" y="178.5" width="8" height="7" rx="2" />
-          <line x1="496.207" y1="182" x2="504.207" y2="182" /></g></a></g>
+        <rect x="423.445" y="133" width="60.677" height="18" fill="#000" fill-opacity="0" />
+        <text x="427.445" y="145" font-size="9" font-style="italic" fill="#40657e">Product n</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M475.622,138 L479.622,142 L475.622,146" /></g></a>
+      <line x1="390.36" y1="153" x2="517.207" y2="153"
+          stroke="#40657e" stroke-width="1" />
+      <text x="453.7835" y="164" text-anchor="middle"
+          font-size="9" font-style="italic" fill="#40657e">parts</text>
+      <text x="398.36" y="178"
+          font-size="11" fill="#1a1a1a">inner : Nested [0..1]</text></g>
   
-    <polyline points="280.68,181 280.68,225" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <polyline points="280.68,225 280.68,354" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <text x="260.849" y="319" text-anchor="middle" font-size="9"
+    <g data-file="tests/views/views.sysml" data-line="177">
+    <polyline class="hit" points="280.68,177 280.68,221" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="280.68,177 280.68,221" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="168">
+    <polyline class="hit" points="280.68,221 280.68,346" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="280.68,221 280.68,346" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <text x="260.849" y="311" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: Cable</text>
+    </g>
   
-    <text x="286.68" y="191" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">plug</text>
-    <text x="253.042" y="222" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">plug</text>
-    <text x="326.68" y="222" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">spare</text>
-    <text x="247.525" y="351" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">spare</text>
-    <text x="331.6346666666667" y="351" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">plug</text>
+    <g data-file="tests/views/views.sysml" data-line="153">
+    <rect class="hit" x="275.68" y="167" width="10" height="10" fill="#40657e" fill-opacity="0" />
+    <text x="286.68" y="187" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">plug</text>
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="153">
+    <rect class="hit" x="275.68" y="221" width="10" height="10" fill="#40657e" fill-opacity="0" />
+    <text x="253.042" y="218" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">plug</text>
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="157">
+    <rect class="hit" x="315.68" y="221" width="10" height="10" fill="#40657e" fill-opacity="0" />
+    <text x="326.68" y="218" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">spare</text>
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="157">
+    <rect class="hit" x="275.68" y="346" width="10" height="10" fill="#40657e" fill-opacity="0" />
+    <text x="247.525" y="343" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">spare</text>
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="153">
+    <rect class="hit" x="320.6346666666667" y="346" width="10" height="10" fill="#40657e" fill-opacity="0" />
+    <text x="331.6346666666667" y="343" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">plug</text>
+    </g>
 </svg>

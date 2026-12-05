@@ -136,3 +136,43 @@ pub fn close_to(actual: f64, expected: f64, digits: i32) -> bool {
 pub fn count(text: &str, pattern: &str) -> usize {
     text.matches(pattern).count()
 }
+
+/// What an SVG marks with where it is declared, told apart by what its group starts
+/// with: a box its own shape, a line, message or port the unseen stroke or square that
+/// catches a click, a flow its arrowhead.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Marked {
+    Box,
+    Line,
+    Port,
+    Flow,
+}
+
+/// Each group an SVG marks with where it is declared: what it is, the file, the line,
+/// and for a box the name drawn in it, bold for a box and plain for an actor.
+pub fn marked_groups(svg: &str) -> Vec<(Marked, String, usize, String)> {
+    let mut groups = Vec::new();
+    for group in svg.split("<g data-file=\"").skip(1) {
+        let (file, rest) = group.split_once('"').unwrap();
+        let line = rest.split_once("data-line=\"").unwrap().1.split_once('"').unwrap().0.parse().unwrap();
+        let body = rest.split_once('>').unwrap().1.trim_start();
+        let marked = if body.starts_with("<polyline class=\"hit\"") {
+            Marked::Line
+        } else if body.starts_with("<rect class=\"hit\"") {
+            Marked::Port
+        } else if body.starts_with("<path") {
+            Marked::Flow
+        } else {
+            Marked::Box
+        };
+        let mut name = String::new();
+        if marked == Marked::Box {
+            let body = &body[..body.find("</g>").unwrap()];
+            let texts: Vec<&str> = body.split("<text").skip(1).collect();
+            let named = texts.iter().find(|text| text.contains("font-weight=\"600\"")).or(texts.first()).unwrap();
+            name = named.split_once('>').unwrap().1.split_once("</text>").unwrap().0.to_string();
+        }
+        groups.push((marked, file.to_string(), line, name));
+    }
+    groups
+}
