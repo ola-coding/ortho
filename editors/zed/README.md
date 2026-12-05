@@ -22,15 +22,15 @@ It is made for models that AI agents write and people review.
   edit a file of another model and the page turns to it. Close the page, and
   the next model file you open opens it again. While the model has a problem
   the last views stay, faded, with the problem above them.
-- **From a box to its line, and back.** Click a box on the page, or a
-  requirement or a part that satisfies it, and Zed opens the line that
-  declares it. On a view's declaration, the code action *Show
+- **From the page to the model, and back.** Click a box, line, port or
+  flow on the page, or a requirement or a part that satisfies it, and Zed opens
+  the line that declares it. On a view's declaration, the code action *Show
   in the preview* (Ctrl-., or Cmd-. on a Mac) turns the page to that view.
 - **Level by level.** A subsystem, a branch of functions or a layer of
-  software that has a view of its own is drawn closed, with a small mark of
-  two linked boxes and the name of its view; layers that stack are drawn as a
-  stack. Double-click the box and the same tab shows that level; the path
-  above the diagram leads back up.
+  software that has a view of its own is drawn closed, marked with the name of
+  its view and a chevron, `Drone ›`; layers that stack are drawn as a stack.
+  Double-click the box and the same tab shows that level; the path above the
+  diagram leads back up.
 - **Problems as you type,** in every file of the model, not only the one
   open: a name that does not resolve, a syntax error, or two views that
   disagree, such as a function nothing performs. Zed's project diagnostics

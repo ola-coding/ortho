@@ -56,38 +56,47 @@
           font-size="12" font-weight="600" fill="#1a1a1a">provider : PaymentProvider</text>
       <line x1="1024.924" y1="84" x2="1024.924" y2="480"
           stroke="#1a1a1a" stroke-width="1" stroke-dasharray="4 4" /></g>
-    <g><line x1="106.758" y1="120" x2="320.90999999999997" y2="120"
+    <g data-file="examples/web-shop/process.sysml" data-line="21">
+    <polyline class="hit" points="106.758,120 320.90999999999997,120" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="106.758" y1="120" x2="320.90999999999997" y2="120"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="213.83399999999997" y="114" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">checkout</text></g>
-    <g><line x1="320.90999999999997" y1="160" x2="541.752" y2="160"
+    <g data-file="examples/web-shop/process.sysml" data-line="22">
+    <polyline class="hit" points="320.90999999999997,160 541.752,160" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="320.90999999999997" y1="160" x2="541.752" y2="160"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="431.33099999999996" y="154" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">placeOrder of Cart</text></g>
-    <g><line x1="541.752" y1="200" x2="777.886" y2="200"
+    <g data-file="examples/web-shop/process.sysml" data-line="23">
+    <polyline class="hit" points="541.752,200 777.886,200" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="541.752" y1="200" x2="777.886" y2="200"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="659.819" y="194" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">authorise of PaymentRequest</text></g>
-    <g><line x1="777.886" y1="240" x2="1024.924" y2="240"
+    <g data-file="examples/web-shop/process.sysml" data-line="24">
+    <polyline class="hit" points="777.886,240 1024.924,240" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="777.886" y1="240" x2="1024.924" y2="240"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="901.405" y="234" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">charge of PaymentRequest</text></g>
-    <g><line x1="1024.924" y1="280" x2="777.886" y2="280"
+    <g data-file="examples/web-shop/process.sysml" data-line="25">
+    <polyline class="hit" points="1024.924,280 777.886,280" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="1024.924" y1="280" x2="777.886" y2="280"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="901.405" y="274" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">authorised of PaymentResult</text></g>
-    <g><line x1="777.886" y1="320" x2="541.752" y2="320"
+    <g data-file="examples/web-shop/process.sysml" data-line="26">
+    <polyline class="hit" points="777.886,320 541.752,320" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="777.886" y1="320" x2="541.752" y2="320"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="659.819" y="314" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">paid of PaymentResult</text></g>
-    <g><polyline points="541.752,360 581.752,360 581.752,376 541.752,376"
+    <g data-file="examples/web-shop/process.sysml" data-line="27">
+    <polyline class="hit" points="541.752,360 581.752,360 581.752,376 541.752,376" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><polyline points="541.752,360 581.752,360 581.752,376 541.752,376"
           fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="587.752" y="372" font-size="10" fill="#1a1a1a">recordOrder</text></g>
-    <g><line x1="541.752" y1="400" x2="320.90999999999997" y2="400"
+    <g data-file="examples/web-shop/process.sysml" data-line="28">
+    <polyline class="hit" points="541.752,400 320.90999999999997,400" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="541.752" y1="400" x2="320.90999999999997" y2="400"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="431.33099999999996" y="394" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">confirmed of Order</text></g>
-    <g><line x1="320.90999999999997" y1="440" x2="106.758" y2="440"
+    <g data-file="examples/web-shop/process.sysml" data-line="29">
+    <polyline class="hit" points="320.90999999999997,440 106.758,440" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="320.90999999999997" y1="440" x2="106.758" y2="440"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="213.83399999999997" y="434" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">showConfirmation</text></g>

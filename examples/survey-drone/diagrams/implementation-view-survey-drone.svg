@@ -25,11 +25,9 @@
       <rect x="36" y="78" width="847.6600000000001" height="102"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Services</text><a href="implementation-view-services.svg"><title>Open Implementation view — Services</title>
-        <rect x="803.4190000000001" y="156" width="80.241" height="24" fill="#000" fill-opacity="0" />
-        <text x="849.6600000000001" y="172" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Services</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="854.6600000000001" y="165.5" width="8" height="7" rx="2" />
-          <rect x="870.6600000000001" y="165.5" width="8" height="7" rx="2" />
-          <line x1="862.6600000000001" y1="169" x2="870.6600000000001" y2="169" /></g></a></g>
+        <rect x="824.4190000000001" y="160" width="55.241" height="18" fill="#000" fill-opacity="0" />
+        <text x="828.4190000000001" y="172" font-size="9" font-style="italic" fill="#40657e">Services</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M871.1600000000001,165 L875.1600000000001,169 L871.1600000000001,173" /></g></a></g>
     <g data-file="examples/survey-drone/implementation.sysml" data-line="162"><rect x="61" y="105" width="90" height="12"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="61" y="117" width="138.264" height="38"
@@ -65,11 +63,9 @@
       <rect x="36" y="234" width="847.6600000000001" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="229" font-size="11" font-weight="600" fill="#1a1a1a">Middleware</text><a href="implementation-view-middleware.svg"><title>Open Implementation view — Middleware</title>
-        <rect x="789.8110000000001" y="302" width="93.84899999999999" height="24" fill="#000" fill-opacity="0" />
-        <text x="849.6600000000001" y="318" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Middleware</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="854.6600000000001" y="311.5" width="8" height="7" rx="2" />
-          <rect x="870.6600000000001" y="311.5" width="8" height="7" rx="2" />
-          <line x1="862.6600000000001" y1="315" x2="870.6600000000001" y2="315" /></g></a></g>
+        <rect x="810.811" y="306" width="68.84899999999999" height="18" fill="#000" fill-opacity="0" />
+        <text x="814.811" y="318" font-size="9" font-style="italic" fill="#40657e">Middleware</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M871.1600000000001,311 L875.1600000000001,315 L871.1600000000001,319" /></g></a></g>
     <g data-file="examples/survey-drone/implementation.sysml" data-line="413"><rect x="206.39600000000007" y="261" width="90" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="251.39600000000007" y="278" text-anchor="middle"
@@ -99,11 +95,9 @@
       <rect x="36" y="380" width="847.6600000000001" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="375" font-size="11" font-weight="600" fill="#1a1a1a">HardwareAbstraction</text><a href="implementation-view-hardware-abstraction.svg"><title>Open Implementation view — Hardware abstraction</title>
-        <rect x="744.1270000000001" y="448" width="139.53300000000002" height="24" fill="#000" fill-opacity="0" />
-        <text x="849.6600000000001" y="464" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Hardware abstraction</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="854.6600000000001" y="457.5" width="8" height="7" rx="2" />
-          <rect x="870.6600000000001" y="457.5" width="8" height="7" rx="2" />
-          <line x1="862.6600000000001" y1="461" x2="870.6600000000001" y2="461" /></g></a></g>
+        <rect x="765.1270000000001" y="452" width="114.533" height="18" fill="#000" fill-opacity="0" />
+        <text x="769.1270000000001" y="464" font-size="9" font-style="italic" fill="#40657e">Hardware abstraction</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M871.1600000000001,457 L875.1600000000001,461 L871.1600000000001,465" /></g></a></g>
     <g data-file="examples/survey-drone/implementation.sysml" data-line="462"><rect x="65.80799999999999" y="407" width="123.868" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="127.74199999999999" y="424" text-anchor="middle"
@@ -145,11 +139,9 @@
       <rect x="36" y="526" width="847.6600000000001" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="521" font-size="11" font-weight="600" fill="#1a1a1a">OperatingSystems</text><a href="implementation-view-operating-systems.svg"><title>Open Implementation view — Operating systems</title>
-        <rect x="756.5740000000001" y="594" width="127.086" height="24" fill="#000" fill-opacity="0" />
-        <text x="849.6600000000001" y="610" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Operating systems</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="854.6600000000001" y="603.5" width="8" height="7" rx="2" />
-          <rect x="870.6600000000001" y="603.5" width="8" height="7" rx="2" />
-          <line x1="862.6600000000001" y1="607" x2="870.6600000000001" y2="607" /></g></a></g>
+        <rect x="777.5740000000001" y="598" width="102.086" height="18" fill="#000" fill-opacity="0" />
+        <text x="781.5740000000001" y="610" font-size="9" font-style="italic" fill="#40657e">Operating systems</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M871.1600000000001,603 L875.1600000000001,607 L871.1600000000001,611" /></g></a></g>
     <g data-file="examples/survey-drone/implementation.sysml" data-line="507"><rect x="193.164" y="553" width="107.872" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="247.1" y="570" text-anchor="middle"
@@ -175,13 +167,22 @@
       <text x="671.918" y="583" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">ServerLinux</text></g>
   
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="166">
+    <polyline class="hit" points="459.83000000000004,180 459.83000000000004,216" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="459.83000000000004,180 459.83000000000004,216" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="435.4630000000001" y="201" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
+    </g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="411">
+    <polyline class="hit" points="459.83000000000004,326 459.83000000000004,362" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="459.83000000000004,326 459.83000000000004,362" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="435.4630000000001" y="347" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
+    </g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="460">
+    <polyline class="hit" points="459.83000000000004,472 459.83000000000004,508" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="459.83000000000004,472 459.83000000000004,508" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="435.4630000000001" y="493" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
+    </g>
 </svg>

@@ -177,64 +177,178 @@
       <rect x="750.2762666666667" y="550" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
   
+    <g data-file="examples/survey-drone/physical.sysml" data-line="197">
+    <polyline class="hit" points="335.5353333333333,628 335.53533333333337,706" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="335.5353333333333,628 335.53533333333337,706" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="211">
     <path d="M335.5353333333333,672 L331.5353333333333,662 L339.5353333333333,662 z" fill="#1a1a1a" />
     <text x="327.5353333333333" y="670.5" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">PhaseCurrent</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="198">
+    <polyline class="hit" points="237.2800000000001,193 237.2800000000001,215 143.64,215 143.64,528 307.738,528 307.738,550" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="237.2800000000001,193 237.2800000000001,215 143.64,215 143.64,528 307.738,528 307.738,550" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="212">
     <path d="M143.64,372 L139.64,362 L147.64,362 z" fill="#1a1a1a" />
     <text x="135.64" y="370.5" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">ElectricPower</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="199">
+    <polyline class="hit" points="237.2800000000001,193 237.2800000000001,215 330.92,215 330.92,320 331.284,320 331.284,342" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="237.2800000000001,193 237.2800000000001,215 330.92,215 330.92,320 331.284,320 331.284,342" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="213">
     <path d="M330.92,272.5 L326.92,262.5 L334.92,262.5 z" fill="#1a1a1a" />
     <text x="322.92" y="271" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">ElectricPower</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="200">
+    <polyline class="hit" points="237.2800000000001,193 237.2800000000001,434 603.7462,434 603.7462,456" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="237.2800000000001,193 237.2800000000001,434 603.7462,434 603.7462,456" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="214">
     <path d="M237.2800000000001,272.5 L233.2800000000001,262.5 L241.2800000000001,262.5 z" fill="#1a1a1a" />
     <text x="229.2800000000001" y="271" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">ElectricPower</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="201">
+    <polyline class="hit" points="363.3326666666667,392 363.3326666666666,550" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="363.3326666666667,392 363.3326666666666,550" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="215">
     <path d="M363.3326666666666,486 L359.3326666666666,476 L367.3326666666666,476 z" fill="#1a1a1a" />
     <text x="371.3326666666666" y="484.5" text-anchor="start" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Throttle</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="202">
+    <polyline class="hit" points="406.1693333333333,193 406.1693333333333,215 395.27,215 395.27,342" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="406.1693333333333,193 406.1693333333333,215 395.27,215 395.27,342" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="216">
     <path d="M395.27,272.5 L391.27,262.5 L399.27,262.5 z" fill="#1a1a1a" />
     <text x="387.27" y="271" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">GnssFix</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="203">
+    <polyline class="hit" points="452.236,342 452.236,193" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="452.236,342 452.236,193" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="217">
     <path d="M452.236,262.5 L456.236,272.5 L448.236,272.5 z" fill="#1a1a1a" />
     <text x="460.236" y="271" text-anchor="start" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Corrections</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="204">
+    <polyline class="hit" points="420.18733333333336,392 420.18733333333336,424 670.8848,424 670.8848,456" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="420.18733333333336,392 420.18733333333336,424 670.8848,424 670.8848,456" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="205">
+    <polyline class="hit" points="648.867,298 648.867,414 741.8574,414 741.8574,456" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="648.867,298 648.867,414 741.8574,414 741.8574,456" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="218">
     <path d="M648.867,372 L644.867,362 L652.867,362 z" fill="#1a1a1a" />
     <text x="640.867" y="370.5" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">ImageStream</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="206">
+    <polyline class="hit" points="815.1610000000001,298 815.1610000000001,456" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="815.1610000000001,298 815.1610000000001,456" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    <g data-file="examples/survey-drone/physical.sysml" data-line="219">
     <path d="M815.1610000000001,372 L811.1610000000001,362 L819.1610000000001,362 z" fill="#1a1a1a" />
     <text x="823.1610000000001" y="370.5" text-anchor="start" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">PointStream</text>
+    </g>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="207">
+    <polyline class="hit" points="709.4536,506 709.4536,550" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="709.4536,506 709.4536,550" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
   
+    <g data-file="examples/survey-drone/physical.sysml" data-line="77">
+    <rect class="hit" x="330.53533333333337" y="706" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="341.53533333333337" y="703" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">phases</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="84">
+    <rect class="hit" x="302.738" y="550" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="263.558" y="547" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">powerIn</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="85">
+    <rect class="hit" x="358.3326666666666" y="550" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="369.3326666666666" y="547" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">signalIn</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="86">
+    <rect class="hit" x="330.5353333333333" y="618" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="341.5353333333333" y="638" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">phasesOut</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="97">
+    <rect class="hit" x="232.28000000000006" y="183" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="243.28000000000006" y="203" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">powerOut</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="105">
+    <rect class="hit" x="326.284" y="342" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="337.284" y="339" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">powerIn</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="106">
+    <rect class="hit" x="390.27" y="342" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="401.27" y="339" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">gnssIn</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="107">
+    <rect class="hit" x="447.236" y="342" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="458.236" y="339" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">correctionsOut</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="108">
+    <rect class="hit" x="358.3326666666667" y="382" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="312.00666666666666" y="402" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">motorOut</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="109">
+    <rect class="hit" x="415.18733333333336" y="382" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="426.18733333333336" y="402" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">companion</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="117">
+    <rect class="hit" x="598.7462" y="456" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="609.7462" y="453" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">powerIn</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="118">
+    <rect class="hit" x="736.8574" y="456" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="747.8574" y="453" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">cameraIn</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="119">
+    <rect class="hit" x="810.1610000000001" y="456" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="821.1610000000001" y="453" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">lidarIn</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="120">
+    <rect class="hit" x="665.8848" y="456" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="676.8848" y="453" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">autopilot</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="121">
+    <rect class="hit" x="704.4536" y="496" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="715.4536" y="516" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ethernet</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="143">
+    <rect class="hit" x="643.867" y="288" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="654.867" y="308" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">imagesOut</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="150">
+    <rect class="hit" x="810.1610000000001" y="288" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="821.1610000000001" y="308" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">pointsOut</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="161">
+    <rect class="hit" x="401.1693333333333" y="183" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="370.85433333333333" y="203" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">fixOut</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="163">
+    <rect class="hit" x="447.236" y="183" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="458.236" y="203" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">correctionsIn</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="178">
+    <rect class="hit" x="704.4536" y="550" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="662.6816" y="547" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ethernet</text>
+    </g>
+    <g data-file="examples/survey-drone/physical.sysml" data-line="179">
+    <rect class="hit" x="750.2762666666667" y="550" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="761.2762666666667" y="547" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">rf</text>
+    </g>
 </svg>

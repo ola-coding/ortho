@@ -23,6 +23,9 @@ pub struct LaidOutPort {
     pub y: f64,
     /// Top-left of the label's box, relative to the port, as ELK placed it.
     pub label_at: Option<(f64, f64)>,
+    /// The `port` it stands for, from its graph port, and where that is declared.
+    pub element: Option<NodeId>,
+    pub source: Option<SourceMark>,
 }
 
 pub struct LaidOutNode {
@@ -41,20 +44,11 @@ pub struct LaidOutNode {
     pub element: Option<NodeId>,
     /// Where that element is declared, written into the SVG so a viewer can open it.
     pub source: Option<SourceMark>,
-    /// The view one level down the box opens, when it has one.
+    /// The view one level down the box opens, when it has one, from its graph node.
     pub opens: Option<ViewLink>,
 }
 
-/// A view a box links to: the file it is rendered to, and its name.
-#[derive(Clone, PartialEq, Eq, Debug)]
-pub struct ViewLink {
-    pub file: String,
-    pub heading: String,
-    /// What the box names the view beside the mark, if it does: a box drawn closed
-    /// does, since what it holds is drawn only there, which a reader on paper has to
-    /// find.
-    pub name: Option<String>,
-}
+pub use crate::model::graph::ViewLink;
 
 /// A file and a line, 1-based, as ortho reports a problem at.
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -87,6 +81,9 @@ pub struct LaidOutEdge {
     pub label_box: Option<LabelBox>,
     /// The flows drawn on the line, each with where its label goes.
     pub flows: Vec<LaidOutFlow>,
+    /// What draws the line, from its graph edge, and where that is declared.
+    pub element: Option<NodeId>,
+    pub source: Option<SourceMark>,
 }
 
 /// A flow on a connection's line: an arrowhead on the line, beside its label.
@@ -100,6 +97,9 @@ pub struct LaidOutFlow {
     /// The arrowhead's centre on the line and the way the line's points run there,
     /// when it was placed with the label in free space.
     pub arrow: Option<(Point, Point)>,
+    /// The `flow` it stands for, from its graph flow, and where that is declared.
+    pub element: Option<NodeId>,
+    pub source: Option<SourceMark>,
 }
 
 pub struct LaidOutDiagram {

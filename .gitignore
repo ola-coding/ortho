@@ -11,6 +11,9 @@ marketing/ortho-deck.artifact.html
 # OMG's SysML v2 models, fetched by cargo xtask omg-models (EPL-2.0, not committed)
 .omg-models/
 
+# OMG's pilot implementation, fetched by cargo xtask pilot-check (EPL-2.0, not committed)
+.pilot/
+
 
 # What Zed builds when the extension is installed from its folder
 editors/zed/target/

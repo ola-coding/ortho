@@ -9,8 +9,8 @@ use std::process::Command;
 
 const DIR: &str = ".omg-models";
 const REPO: &str = "https://github.com/Systems-Modeling/SysML-v2-Release.git";
-/// The 2026-09 release.
-const COMMIT: &str = "b7a6b77000c9136f8f24822fc9d2cb237c76267f";
+/// The 2026-09.1 release.
+const COMMIT: &str = "9546486f49f704d1df092e3f252f4fcfbce534dd";
 const FOLDERS: &[&str] = &["sysml/src/examples", "sysml/src/training", "sysml/src/validation", "sysml.library"];
 
 fn git(args: &[&str]) -> Result<String> {

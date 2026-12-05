@@ -13,6 +13,7 @@ fn function_node(ast: &Ast, function: NodeId) -> GraphNode {
     let (width, height) = box_size(name, &[], 110.0, 40.0, keyword);
     GraphNode {
         element: Some(function),
+        opens: None,
         id: qualified_name(ast, function),
         shape,
         keyword: keyword.to_string(),
@@ -37,14 +38,17 @@ struct Extraction<'a> {
 }
 
 impl Extraction<'_> {
-    /// An edge, drawn once however many times it is asked for.
-    fn edge(&mut self, kind: EdgeKind, source_id: String, target_id: String) {
+    /// An edge, drawn once however many times it is asked for, opening the first
+    /// `element` it is asked for with.
+    fn edge(&mut self, kind: EdgeKind, source_id: String, target_id: String, element: NodeId) {
         let drawn = |edge: &GraphEdge| edge.kind == kind && edge.source_id == source_id && edge.target_id == target_id;
         if self.edges.iter().any(drawn) {
             return;
         }
         let id = format!("e{}", self.edges.len());
-        self.edges.push(GraphEdge::new(id, kind, source_id, target_id));
+        let mut edge = GraphEdge::new(id, kind, source_id, target_id);
+        edge.element = Some(element);
+        self.edges.push(edge);
     }
 
     /// A use case the view exposes, drawn once.
@@ -73,7 +77,7 @@ impl Extraction<'_> {
         for child in children.collect::<Vec<_>>() {
             let child_id = qualified_name(ast, child);
             self.visit(child);
-            self.edge(EdgeKind::Decomposition, id.clone(), child_id);
+            self.edge(EdgeKind::Decomposition, id.clone(), child_id, child);
         }
     }
 
@@ -146,7 +150,7 @@ pub fn extract_folded_logical_graph(
             let (clients, suppliers) = (ends(Prop::Clients), ends(Prop::Suppliers));
             for source_id in &clients {
                 for target_id in &suppliers {
-                    extraction.edge(EdgeKind::Dependency, source_id.clone(), target_id.clone());
+                    extraction.edge(EdgeKind::Dependency, source_id.clone(), target_id.clone(), dependency);
                 }
             }
         }

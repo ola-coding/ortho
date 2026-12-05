@@ -5,7 +5,8 @@ use ortho::diagrams::implementation::{extract_folded_implementation_graph, extra
 use ortho::diagrams::logical::{extract_folded_logical_graph, extract_logical_graph};
 use ortho::diagrams::physical::{extract_folded_physical_graph, extract_physical_graph};
 use ortho::diagrams::use_case::extract_use_case_graph;
-use ortho::model::graph::{EdgeKind, GraphNode, NodeShape};
+use ortho::layout::PORT_SIZE;
+use ortho::model::graph::{EdgeKind, GraphNode, MARK_ROOM, NodeShape};
 use ortho::model::views::{
     DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, name_seen_from, view_heading,
 };
@@ -202,7 +203,7 @@ fn links_a_box_with_a_view_of_its_own_to_that_views_file() {
 }
 
 #[test]
-fn makes_room_for_the_mark_in_a_box_that_holds_nothing_else() {
+fn sets_the_mark_on_a_line_under_the_name_clear_of_a_port_on_the_border() {
     let model = |levels: &str| {
         parse_ok(&format!(
             "package Hardware {{
@@ -217,12 +218,28 @@ fn makes_room_for_the_mark_in_a_box_that_holds_nothing_else() {
     let radio = |workspace: &Workspace| {
         let views = rendered(workspace);
         let svg = &views.iter().find(|(file, _)| file == "system.svg").unwrap().1;
-        let group = svg.split("<g data-file=\"").find(|group| group.contains(">radio : Radio<")).unwrap();
-        group.split_once("height=\"").unwrap().1.split_once('"').unwrap().0.parse::<f64>().unwrap()
+        svg.split("<g data-file=\"").find(|group| group.contains(">radio : Radio<")).unwrap().to_string()
+    };
+    let number = |text: &str, after: &str| -> f64 {
+        text.split_once(after).unwrap().1.split_once('"').unwrap().0.parse().unwrap()
     };
     let alone = radio(&model(""));
     let with_its_own = radio(&model("view 'Radio' : InterconnectionView { expose system::radio; }"));
-    assert_eq!(with_its_own - alone, 20.0);
+    assert_eq!(number(&with_its_own, "height=\"") - number(&alone, "height=\""), MARK_ROOM);
+    // The mark, 8 high, stands under the name, and a port on the bottom border,
+    // reaching half its size into the box, stops 6 short of it, as it does of the
+    // last line a box lists.
+    let top = number(&with_its_own, " y=\"");
+    let bottom = top + number(&with_its_own, "height=\"");
+    let name = number(with_its_own.split_once(">radio : Radio<").unwrap().0.rsplit_once("<text").unwrap().1, " y=\"");
+    // The chevron's tip, `L{x},{y}`, is the middle of its line.
+    let link = with_its_own.split_once("<a href=").unwrap().1;
+    let tip = link.split_once("<path d=\"M").unwrap().1.split_once(" L").unwrap().1;
+    let mark: f64 = tip.split_once(',').unwrap().1.split_once(' ').unwrap().0.parse().unwrap();
+    assert!(
+        name < mark && mark + 4.0 + 6.0 <= bottom - PORT_SIZE / 2.0,
+        "name at {name}, mark at {mark}, bottom at {bottom}"
+    );
 }
 
 #[test]
@@ -353,7 +370,9 @@ fn draws_a_branch_with_a_view_of_its_own_closed_with_its_functions_listed() {
     let open = parse_ok(&BRANCHED.replace("expose MakeBeverage;", "expose MakeBeverage::**;"));
     let views = rendered(&open);
     let all = &views.iter().find(|(written, _)| written == "logical-view.svg").unwrap().1;
-    assert_eq!(all.matches("<g data-file=").count(), 6, "every function, and the use case");
+    let lines = all.matches("<polyline class=\"hit\"").count();
+    assert_eq!(all.matches("<g data-file=").count() - lines, 6, "every function, and the use case");
+    assert_eq!(lines, 5, "each branch, and the refinement, opens its line too");
     assert!(all.contains("<a href=\"logical-view-prepare-water.svg\">"));
 }
 

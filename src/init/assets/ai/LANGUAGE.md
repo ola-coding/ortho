@@ -730,7 +730,11 @@ library does not have is an error.
 
 Tests keep this page honest: every `sysml` block above parses on its own, with
 no errors or warnings, and another test loads all 252 of OMG's example,
-training and validation models. The example models and this page's blocks
-passed the OMG pilot implementation, release 0.63.1, on 2026-10-31, with no
-errors or warnings; the examples have changed since, and that one-off check
-has not been repeated. [DEVELOPMENT.md](https://github.com/ola-coding/ortho/blob/main/DEVELOPMENT.md) says how to repeat it.
+training and validation models. CI checks the example models and this page's
+blocks with OMG's pilot implementation, release 2026-09.1, too, and fails on
+any error or warning but one: the pilot warns of every `satisfy` of a nested
+requirement in a part, *Duplicate of inherited member name 'this' from
+ownedPerformances, subperformances*. That is a defect in the standard
+library, which gives such a `satisfy` two features named `this`; OMG fixed
+the same collision for views, but not for this
+([reported](https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation/issues/832)).

@@ -129,17 +129,50 @@
       <text x="640.8899999999999" y="450" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">shop : WebShop</text></g>
   
+    <g data-file="examples/web-shop/use-case.sysml" data-line="16">
+    <polyline class="hit" points="115.0965,172 218.19299999999998,172" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="115.0965,172 218.19299999999998,172" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="15">
+    <polyline class="hit" points="295.48699999999997,152 295.48699999999997,100" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="295.48699999999997,152 295.48699999999997,100" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="16">
+    <polyline class="hit" points="507.87749999999994,172 610.9739999999999,172" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="507.87749999999994,172 610.9739999999999,172" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="35">
+    <polyline class="hit" points="621.2304999999999,312 767.194,312" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="621.2304999999999,312 767.194,312" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="28">
+    <polyline class="hit" points="685.97,192 685.97,256 552.0065,256 552.0065,292" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="685.97,192 685.97,256 552.0065,256 552.0065,292" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#openArrow)" />
     <text x="632.98825" y="251" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;include&#187;</text>
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="15">
+    <polyline class="hit" points="685.97,152 685.97,100" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="685.97,152 685.97,100" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="16">
+    <polyline class="hit" points="115.0965,532 218.19299999999998,532" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="115.0965,532 218.19299999999998,532" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="15">
+    <polyline class="hit" points="292.58299999999997,512 292.58299999999997,460" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="292.58299999999997,512 292.58299999999997,460" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="21">
+    <polyline class="hit" points="477.03349999999995,532 555.0939999999999,532" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="477.03349999999995,532 555.0939999999999,532" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="43">
+    <polyline class="hit" points="726.6859999999999,532 814.1624999999999,532" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="726.6859999999999,532 814.1624999999999,532" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
+    <g data-file="examples/web-shop/use-case.sysml" data-line="42">
+    <polyline class="hit" points="640.8899999999999,512 640.8899999999999,460" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="640.8899999999999,512 640.8899999999999,460" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
+    </g>
 </svg>

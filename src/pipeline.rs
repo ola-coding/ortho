@@ -63,6 +63,9 @@ fn render_diagram(
             for lifeline in &mut sequence.lifelines {
                 lifeline.source = source_mark(workspace, lifeline.element);
             }
+            for message in &mut sequence.messages {
+                message.source = source_mark(workspace, message.element);
+            }
             return Ok(RenderResult {
                 content: marked_with_kind(&render_sequence_svg(&sequence, title, theme), kind.name()),
                 summary: format!("{} lifeline(s), {} message(s)", sequence.lifelines.len(), sequence.messages.len()),
@@ -124,7 +127,15 @@ fn render_diagram(
     }
     for node in &mut laid_out.nodes {
         node.source = source_mark(workspace, node.element);
-        node.opens = node.element.and_then(|element| links.get(&element)).cloned();
+        for port in &mut node.ports {
+            port.source = source_mark(workspace, port.element);
+        }
+    }
+    for edge in &mut laid_out.edges {
+        edge.source = source_mark(workspace, edge.element);
+        for flow in &mut edge.flows {
+            flow.source = source_mark(workspace, flow.element);
+        }
     }
     Ok(RenderResult {
         content: marked_with_kind(&render_svg(&laid_out, title, theme), kind.name()),
@@ -137,18 +148,18 @@ fn model_views(workspace: &Workspace) -> Vec<NodeId> {
     workspace.documents.iter().flat_map(|document| declared_views(&workspace.ast, document.root)).collect()
 }
 
-/// Room at the bottom of each box that opens a view, for the mark there, clear of
-/// what the box lists, and across it for the name of the view when it names it. A
-/// box holding others has room below them already.
+/// Each box that opens a view gets it, and room under its name for its mark and the
+/// name of the view: across, and down where it holds nothing else. A box holding
+/// others has the layout leave the room above them.
 fn make_room_for_marks(nodes: &mut [GraphNode], links: &HashMap<NodeId, ViewLink>) {
     for node in nodes {
-        let link = node.element.and_then(|element| links.get(&element));
-        if let Some(link) = link {
+        node.opens = node.element.and_then(|element| links.get(&element)).cloned();
+        if let Some(link) = &node.opens {
             node.width = node.width.max(mark_width(link));
         }
         match node.children.as_deref_mut() {
             Some(children) if !children.is_empty() => make_room_for_marks(children, links),
-            _ if link.is_some() => node.height += MARK_ROOM,
+            _ if node.opens.is_some() => node.height += MARK_ROOM,
             _ => {}
         }
     }

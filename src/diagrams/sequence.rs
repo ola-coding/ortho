@@ -20,6 +20,10 @@ pub struct SequenceMessage {
     pub source_id: String,
     pub target_id: String,
     pub label: String,
+    /// The `message` it stands for, which the SVG marks it with.
+    pub element: Option<NodeId>,
+    /// Where that is declared, filled in once the model's files are known.
+    pub source: Option<SourceMark>,
 }
 
 #[derive(Debug)]
@@ -72,6 +76,8 @@ pub fn extract_sequence_model(ast: &Ast, exposed: &[NodeId]) -> SequenceModel {
                 source_id: qualified_name(ast, source),
                 target_id: qualified_name(ast, target),
                 label: message_label(ast, node),
+                element: Some(node),
+                source: None,
             });
         }
     }

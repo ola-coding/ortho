@@ -31,6 +31,7 @@ fn plain_node(
 ) -> GraphNode {
     GraphNode {
         element: Some(element),
+        opens: None,
         id,
         shape,
         keyword: keyword.to_string(),
@@ -127,11 +128,14 @@ fn graph_of(ast: &Ast, use_cases: &[NodeId], rendered: &[NodeId]) -> DiagramGrap
     let mut joined: HashSet<(String, String)> = HashSet::new();
 
     // A line has no direction and is drawn without an arrowhead; the edge's
-    // direction only tells the layout a secondary actor from a primary one.
-    let mut join = |edges: &mut Vec<GraphEdge>, source_id: &str, target_id: &str| {
+    // direction only tells the layout a secondary actor from a primary one. It
+    // opens the `actor` or `subject` that draws it.
+    let mut join = |edges: &mut Vec<GraphEdge>, source_id: &str, target_id: &str, element: NodeId| {
         if joined.insert((source_id.to_string(), target_id.to_string())) {
             let id = format!("e{}", edges.len());
-            edges.push(GraphEdge::new(id, EdgeKind::Association, source_id.to_string(), target_id.to_string()));
+            let mut edge = GraphEdge::new(id, EdgeKind::Association, source_id.to_string(), target_id.to_string());
+            edge.element = Some(element);
+            edges.push(edge);
         }
     };
 
@@ -173,7 +177,7 @@ fn graph_of(ast: &Ast, use_cases: &[NodeId], rendered: &[NodeId]) -> DiagramGrap
                 }
             };
             let subject_id = nodes[at].id.clone();
-            join(&mut edges, &node_id, &subject_id);
+            join(&mut edges, &node_id, &subject_id, *first);
         }
 
         for actor in members.iter().copied().filter(is_actor) {
@@ -188,9 +192,9 @@ fn graph_of(ast: &Ast, use_cases: &[NodeId], rendered: &[NodeId]) -> DiagramGrap
             };
             let actor_id = nodes[at].id.clone();
             if is_secondary(&key) {
-                join(&mut edges, &node_id, &actor_id);
+                join(&mut edges, &node_id, &actor_id, actor);
             } else {
-                join(&mut edges, &actor_id, &node_id);
+                join(&mut edges, &actor_id, &node_id, actor);
             }
         }
     }
@@ -213,6 +217,7 @@ fn graph_of(ast: &Ast, use_cases: &[NodeId], rendered: &[NodeId]) -> DiagramGrap
                 let id = format!("e{}", edges.len());
                 let mut edge = GraphEdge::new(id, EdgeKind::Include, nodes[i].id.clone(), nodes[target].id.clone());
                 edge.label = Some("«include»".to_string());
+                edge.element = Some(include);
                 edges.push(edge);
             }
         }

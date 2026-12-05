@@ -1,5 +1,5 @@
-<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="715.072" height="445"
-     viewBox="0 0 715.072 445" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="715.072" height="437"
+     viewBox="0 0 715.072 437" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Implementation view — Services (generated from examples/survey-drone/implementation.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,23 +11,23 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="715.072" height="445" fill="white" />
-  <rect x="8" y="8" width="699.072" height="429" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="715.072" height="437" fill="white" />
+  <rect x="8" y="8" width="699.072" height="421" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L271.82399999999996,8 L271.82399999999996,22 A8,8 0 0 1 263.82399999999996,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Services</tspan></text>
-  <path d="M481.57,437 L481.57,428 A6,6 0 0 1 487.57,422 L707.072,422 L707.072,427 A10,10 0 0 1 697.072,437 Z"
+  <path d="M481.57,429 L481.57,420 A6,6 0 0 1 487.57,414 L707.072,414 L707.072,419 A10,10 0 0 1 697.072,429 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="699.072" y="433" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
+  <text x="699.072" y="425" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
   
     <g data-file="examples/survey-drone/implementation.sysml" data-line="158"><rect x="36" y="60" width="68.27199999999999" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="36" y="78" width="643.072" height="325"
+      <rect x="36" y="78" width="643.072" height="317"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Services</text></g>
     <g data-file="examples/survey-drone/implementation.sysml" data-line="162"><rect x="64.618" y="120" width="115.242" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="64.618" y="138" width="158.264" height="86"
+      <rect x="64.618" y="138" width="158.264" height="82"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="72.618" y="133" font-size="11" font-weight="600" fill="#1a1a1a">MissionServices</text>
       <text x="143.75" y="149" text-anchor="middle"
@@ -38,14 +38,12 @@
           font-size="11" fill="#1a1a1a">FlightLinePlanner</text>
       <text x="72.618" y="193"
           font-size="11" fill="#1a1a1a">OperatorConsole</text><a href="implementation-view-mission-services.svg"><title>Open Implementation view — Mission services</title>
-        <rect x="107.73" y="200" width="115.152" height="24" fill="#000" fill-opacity="0" />
-        <text x="188.882" y="216" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Mission services</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="193.882" y="209.5" width="8" height="7" rx="2" />
-          <rect x="209.882" y="209.5" width="8" height="7" rx="2" />
-          <line x1="201.882" y1="213" x2="209.882" y2="213" /></g></a></g>
+        <rect x="128.73000000000002" y="200" width="90.152" height="18" fill="#000" fill-opacity="0" />
+        <text x="132.73000000000002" y="212" font-size="9" font-style="italic" fill="#40657e">Mission services</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M210.382,205 L214.382,209 L210.382,213" /></g></a></g>
     <g data-file="examples/survey-drone/implementation.sysml" data-line="206"><rect x="286.756" y="105" width="104.297" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="286.756" y="123" width="146.324" height="116"
+      <rect x="286.756" y="123" width="146.324" height="112"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="294.756" y="118" font-size="11" font-weight="600" fill="#1a1a1a">FlightServices</text>
       <text x="359.918" y="134" text-anchor="middle"
@@ -60,14 +58,12 @@
           font-size="11" fill="#1a1a1a">Geofence</text>
       <text x="294.756" y="208"
           font-size="11" fill="#1a1a1a">ObstacleAvoidance</text><a href="implementation-view-flight-services.svg"><title>Open Implementation view — Flight services</title>
-        <rect x="325.839" y="215" width="107.241" height="24" fill="#000" fill-opacity="0" />
-        <text x="399.08" y="231" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Flight services</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="404.08" y="224.5" width="8" height="7" rx="2" />
-          <rect x="420.08" y="224.5" width="8" height="7" rx="2" />
-          <line x1="412.08" y1="228" x2="420.08" y2="228" /></g></a></g>
+        <rect x="346.839" y="215" width="82.241" height="18" fill="#000" fill-opacity="0" />
+        <text x="350.839" y="227" font-size="9" font-style="italic" fill="#40657e">Flight services</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M420.58,220 L424.58,224 L420.58,228" /></g></a></g>
     <g data-file="examples/survey-drone/implementation.sysml" data-line="281"><rect x="493.336" y="112.5" width="117.508" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="493.336" y="130.5" width="160.736" height="101"
+      <rect x="493.336" y="130.5" width="160.736" height="97"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="501.336" y="125.5" font-size="11" font-weight="600" fill="#1a1a1a">SensingServices</text>
       <text x="573.704" y="141.5" text-anchor="middle"
@@ -80,46 +76,40 @@
           font-size="11" fill="#1a1a1a">Georeferencer</text>
       <text x="501.336" y="200.5"
           font-size="11" fill="#1a1a1a">DataRecorder</text><a href="implementation-view-sensing-services.svg"><title>Open Implementation view — Sensing services</title>
-        <rect x="536.427" y="207.5" width="117.645" height="24" fill="#000" fill-opacity="0" />
-        <text x="620.072" y="223.5" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Sensing services</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="625.072" y="217" width="8" height="7" rx="2" />
-          <rect x="641.072" y="217" width="8" height="7" rx="2" />
-          <line x1="633.072" y1="220.5" x2="641.072" y2="220.5" /></g></a></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="326"><rect x="61" y="259" width="121.875" height="18"
+        <rect x="557.427" y="207.5" width="92.645" height="18" fill="#000" fill-opacity="0" />
+        <text x="561.427" y="219.5" font-size="9" font-style="italic" fill="#40657e">Sensing services</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M641.572,212.5 L645.572,216.5 L641.572,220.5" /></g></a></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="326"><rect x="61" y="255" width="121.875" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="61" y="277" width="165.5" height="101"
+      <rect x="61" y="273" width="165.5" height="97"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="69" y="272" font-size="11" font-weight="600" fill="#1a1a1a">MappingServices</text>
-      <text x="143.75" y="288" text-anchor="middle"
+      <text x="69" y="268" font-size="11" font-weight="600" fill="#1a1a1a">MappingServices</text>
+      <text x="143.75" y="284" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">members</text>
-      <text x="69" y="302"
+      <text x="69" y="298"
           font-size="11" fill="#1a1a1a">SceneReconstruction</text>
-      <text x="69" y="317"
+      <text x="69" y="313"
           font-size="11" fill="#1a1a1a">ObjectRecognition</text>
-      <text x="69" y="332"
+      <text x="69" y="328"
           font-size="11" fill="#1a1a1a">LayerBuilder</text>
-      <text x="69" y="347"
+      <text x="69" y="343"
           font-size="11" fill="#1a1a1a">MapServer</text><a href="implementation-view-mapping-services.svg"><title>Open Implementation view — Mapping services</title>
-        <rect x="106.074" y="354" width="120.426" height="24" fill="#000" fill-opacity="0" />
-        <text x="192.5" y="370" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Mapping services</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="197.5" y="363.5" width="8" height="7" rx="2" />
-          <rect x="213.5" y="363.5" width="8" height="7" rx="2" />
-          <line x1="205.5" y1="367" x2="213.5" y2="367" /></g></a></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="379"><rect x="266.5" y="274" width="141.433" height="18"
+        <rect x="127.07400000000001" y="350" width="95.426" height="18" fill="#000" fill-opacity="0" />
+        <text x="131.074" y="362" font-size="9" font-style="italic" fill="#40657e">Mapping services</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M214,355 L218,359 L214,363" /></g></a></g>
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="379"><rect x="266.5" y="270" width="141.433" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="266.5" y="292" width="186.836" height="71"
+      <rect x="266.5" y="288" width="186.836" height="67"
           fill="white" stroke="#40657e" stroke-width="1.25" />
-      <text x="274.5" y="287" font-size="11" font-weight="600" fill="#1a1a1a">SupervisionServices</text>
-      <text x="359.918" y="303" text-anchor="middle"
+      <text x="274.5" y="283" font-size="11" font-weight="600" fill="#1a1a1a">SupervisionServices</text>
+      <text x="359.918" y="299" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">members</text>
-      <text x="274.5" y="317"
+      <text x="274.5" y="313"
           font-size="11" fill="#1a1a1a">HealthMonitor</text>
-      <text x="274.5" y="332"
+      <text x="274.5" y="328"
           font-size="11" fill="#1a1a1a">FlightRecorder</text><a href="implementation-view-supervision-services.svg"><title>Open Implementation view — Supervision services</title>
-        <rect x="318.654" y="339" width="134.68200000000002" height="24" fill="#000" fill-opacity="0" />
-        <text x="419.336" y="355" text-anchor="end" font-size="9" font-style="italic" fill="#40657e">Supervision services</text>
-        <g fill="none" stroke="#40657e" stroke-width="1.5"><rect x="424.336" y="348.5" width="8" height="7" rx="2" />
-          <rect x="440.336" y="348.5" width="8" height="7" rx="2" />
-          <line x1="432.336" y1="352" x2="440.336" y2="352" /></g></a></g>
+        <rect x="339.654" y="335" width="109.682" height="18" fill="#000" fill-opacity="0" />
+        <text x="343.654" y="347" font-size="9" font-style="italic" fill="#40657e">Supervision services</text>
+        <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M440.836,340 L444.836,344 L440.836,348" /></g></a></g>
   
 </svg>

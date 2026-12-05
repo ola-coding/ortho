@@ -111,18 +111,60 @@
       <text x="698.856" y="278" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">notifyCustomer</text></g>
   
-    <polyline points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    <g data-file="examples/web-shop/logical.sysml" data-line="15">
+    <polyline class="hit" points="54,184 54,268 70,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="54,184 54,268 70,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="390.572,100 390.572,122 110.288,122 110.288,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="249.036,184 249.036,218 265.036,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="249.036,184 249.036,268 265.036,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="14">
+    <polyline class="hit" points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="21">
+    <polyline class="hit" points="249.036,184 249.036,318 265.036,318" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="249.036,184 249.036,318 265.036,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="390.572,100 390.572,122 286.036,122 286.036,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="428.628,184 428.628,218 444.628,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="428.628,184 428.628,268 444.628,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="20">
+    <polyline class="hit" points="249.036,184 249.036,268 265.036,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="249.036,184 249.036,268 265.036,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="19">
+    <polyline class="hit" points="249.036,184 249.036,218 265.036,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="249.036,184 249.036,218 265.036,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="29">
+    <polyline class="hit" points="428.628,184 428.628,318 444.628,318" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="428.628,184 428.628,318 444.628,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="390.572,100 390.572,122 465.628,122 465.628,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="616.5,184 616.5,218 632.5,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="28">
+    <polyline class="hit" points="428.628,184 428.628,268 444.628,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="428.628,184 428.628,268 444.628,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="27">
+    <polyline class="hit" points="428.628,184 428.628,218 444.628,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="428.628,184 428.628,218 444.628,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="34">
+    <polyline class="hit" points="616.5,184 616.5,268 632.5,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="616.5,184 616.5,268 632.5,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="33">
+    <polyline class="hit" points="616.5,184 616.5,218 632.5,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="616.5,184 616.5,218 632.5,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="13">
+    <polyline class="hit" points="390.572,100 390.572,122 110.288,122 110.288,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="390.572,100 390.572,122 110.288,122 110.288,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="32">
+    <polyline class="hit" points="390.572,100 390.572,122 670.856,122 670.856,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="390.572,100 390.572,122 670.856,122 670.856,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="18">
+    <polyline class="hit" points="390.572,100 390.572,122 286.036,122 286.036,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="390.572,100 390.572,122 286.036,122 286.036,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="examples/web-shop/logical.sysml" data-line="26">
+    <polyline class="hit" points="390.572,100 390.572,122 465.628,122 465.628,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="390.572,100 390.572,122 465.628,122 465.628,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
 </svg>

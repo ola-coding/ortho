@@ -105,16 +105,52 @@
       <text x="653" y="90" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">Lonely</text></g>
   
-    <polyline points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="54,184 54,268 70,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    <g data-file="tests/views/views.sysml" data-line="39">
+    <polyline class="hit" points="54,184 54,318 70,318" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="54,184 54,318 70,318" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="38">
+    <polyline class="hit" points="54,184 54,268 70,268" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="54,184 54,268 70,268" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="37">
+    <polyline class="hit" points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="54,184 54,218 70,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="43">
+    <polyline class="hit" points="254,268 254,302 270,302" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="254,268 254,302 270,302" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
-    <polyline points="377,184 377,206 291,206 291,228" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="46">
+    <polyline class="hit" points="426,268 426,302 442,302" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="426,268 426,302 442,302" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="42">
+    <polyline class="hit" points="377,184 377,206 291,206 291,228" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
+    <polyline points="377,184 377,206 291,206 291,228" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="45">
+    <polyline class="hit" points="377,184 377,206 463,206 463,228" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="377,184 377,206 463,206 463,228" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="50">
+    <polyline class="hit" points="626,184 626,218 642,218" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="626,184 626,218 642,218" fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-start="url(#diamond)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="52">
+    <polyline class="hit" points="91,144 470,100" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="91,144 470,100" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="53">
+    <polyline class="hit" points="663,144 560,100" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="663,144 560,100" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="54">
+    <polyline class="hit" points="377,144 377,100" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="377,144 377,100" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    </g>
+    <g data-file="tests/views/views.sysml" data-line="55">
+    <polyline class="hit" points="91,184 377,144" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="91,184 377,144" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
+    </g>
 </svg>

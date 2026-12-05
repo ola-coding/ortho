@@ -13,6 +13,8 @@
 #           renderer changed without the diagrams being regenerated.
 # omg       Counts how many of OMG's models load. They are fetched, not committed,
 #           and kept in a cache until the release they are fetched at changes.
+# pilot     Checks the examples, LANGUAGE.md, the test fixtures and ai/MISTAKES.md
+#           with OMG's pilot implementation, cached as OMG's models are.
 # deck      On main only: builds the deck from those diagrams.
 # deploy    Publishes the deck to GitHub Pages. A stale diagram or a failing test
 #           blocks it.
@@ -171,6 +173,23 @@ jobs:
       - if: steps.models.outputs.cache-hit != 'true'
         run: cargo xtask omg-models
       - run: cargo test --locked -- --ignored
+
+  pilot:
+    name: OMG's pilot implementation reports nothing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: .pilot
+          key: pilot-${{ hashFiles('xtask/src/pilot_check.rs') }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo xtask pilot-check
 
   deck:
     name: Build pitch deck

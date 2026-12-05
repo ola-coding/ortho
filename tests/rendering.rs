@@ -47,6 +47,8 @@ fn use_cases() -> LaidOutDiagram {
             points: vec![Point { x: 0.0, y: 0.0 }, Point { x: 100.0, y: 0.0 }],
             label_box: None,
             flows: Vec::new(),
+            element: None,
+            source: None,
         }],
     }
 }

@@ -127,8 +127,13 @@ Variability, `variation` and `variant` (§7.6), is parsed but not yet read.
   diagram laid out again with ELK keeping room for every name.
 - **Sequence diagrams bypass ELK** (`src/render/sequence.rs`), with no
   activation bars, since SysML v2 draws none.
-- **Each box carries the file and line** that declare it, `data-file` and
-  `data-line`, so a viewer can open the line when the box is clicked.
+- **Each box, line, flow and port carries the file and line** that declare
+  it, `data-file` and `data-line`, so a viewer can open the line when it is
+  clicked: what draws a line, for a branch of the function tree the function
+  below, and for a port on a closed part's border the inner port. A line or
+  message is drawn over an unseen 8 px stroke (`class="hit"`) that catches the
+  click, and a port has an unseen square above every line, so it wins where a
+  line ends on it.
 - **Drawn for landscape A4** (`src/render/page.rs`): `ortho render` warns of a
   view whose 12 px names would print below 6 pt on A4 inside 10 mm margins,
   about 1570 × 1077 px.
@@ -150,9 +155,12 @@ line from outside reaches moved to its border as `radio.rf`
 (`extract_folded_physical_graph`); on the logical view a closed branch is its
 box alone (`extract_folded_logical_graph`); on the implementation view a
 closed package is a band or lists its members
-(`extract_folded_implementation_graph`). The view's name stands beside the
-mark, without the lead-in both names share (`name_seen_from`), its box widened
-for it (`mark_width`) and made `MARK_ROOM` taller where it holds nothing else.
+(`extract_folded_implementation_graph`). The view's name, without the
+lead-in both names share (`name_seen_from`), and a chevron stand on a line
+`MARK_ROOM` high: centred under a box's name, in its name compartment, or in a
+package's bottom-right corner. The graph node carries the view it opens, so
+the box is widened for the line (`mark_width`) and made taller, or a box
+holding others leaves the room above them (`padding_of`).
 Each SVG names its kind on its root, `data-kind="physical"`, and the previews
 give each kind one tab (`levels.js`), the top first and the level below in
 its place on a double-click, with a path back up.
@@ -167,10 +175,16 @@ an icon; SysON and Tom Sawyer expand boxes in place, which would make a saved
 SVG depend on what someone clicked. Decided with Ola on 2026-11-28 and 29,
 trying each step in the VS Code preview:
 
-- **The mark** is two small rounded boxes joined by a line, as UML marks a
-  composite state drawn elsewhere (UML 2.5, Fig. 14.8) and EA a composite
-  element. A double-click goes down a level and a single click still opens
-  the line; in the previews the mark is a sign, in an SVG on its own a link.
+- **The mark** is the view's name and a chevron, `Drone ›`, as a tree view
+  marks a node it can open, an iOS list a row that drills down, and the
+  previews' path a step down. A box carries it under its name, since ports
+  line its border; a package in its bottom-right corner, where UML and EA put
+  theirs. Compared on a sheet of specimens on 2026-12-05: UML's composite-state
+  mark, two boxes joined by a line, read as two ports and a connection;
+  Structurizr's magnifying glass also means search; SysML v2's ellipsis
+  (§8.2.3.2) says only that something is left out. A double-click goes down a
+  level and a single click still opens the line; in the previews the mark is a
+  sign, in an SVG on its own a link.
 - **Levels stay within one kind of view,** each about one concern. The
   deployment view draws the drone too, but opens no physical view.
 - **A connection into a closed part** ends at the path, `radio.rf`, since the
@@ -295,26 +309,21 @@ diagram. Vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
   counts how many load, now all 252. The standard library's names, generated
   from them into `src/model/library.rs`, let `validator.rs` tell a library
   name from a typo.
+- **OMG's pilot implementation**, the reference for SysML v2, also EPL-2.0,
+  is fetched into `.pilot/` by `cargo xtask pilot-check` (Java 21), which
+  checks every example, each block of LANGUAGE.md, each model in
+  `tests/fixtures/` and each right shape in `ai/MISTAKES.md`, and fails on
+  any error or warning but the library defect LANGUAGE.md names (accepted on
+  `satisfy` lines only), or if a broken model passes. It pins the release
+  OMG's models are fetched at: move the two together. `PilotCheck.java` gives
+  a model in one file to one shared session, left out of its index as the
+  Jupyter kernel leaves a cell, and each example a session of its own that
+  reads every file before validating any, so their order does not matter.
 - **The deck** inlines the committed diagrams, so render before `cargo xtask
   deck`; its table of the examples' sizes is typed by hand.
 - **ELK** is pinned to an exact version; after an update, `cargo xtask
   render-examples` shows what moved. `tests/elk.rs` checks two small graphs
   against what elkjs makes of them.
-
-**Repeating the OMG pilot implementation check** from
-[LANGUAGE.md](LANGUAGE.md#how-this-is-checked), without conda or Jupyter:
-download `jupyter-sysml-kernel` from conda-forge (a zip holding a `.tar.zst`
-with `share/jupyter/kernels/sysml/jupyter-sysml-kernel-<version>-all.jar` and
-the library in `sysml.library/`; it needs Java 21) and load the library with
-`SysMLInteractive.loadLibrary`. On Windows the library's folder names reach
-the file system still URL-encoded, so copy it with the spaces replaced and
-read its folders from `jshell` with `SysMLInteractive.readAll(folder, true,
-".kerml")`, and `".sysml"` for the other two. Give one
-`SysMLInteractive.process(text)` session each example's files in dependency
-order (use case, logical, requirements, implementation, physical, deployment,
-process), printing `getIssues()` after each, and each block of LANGUAGE.md
-and each test fixture `process(text, false)`, so none leans on another's
-names. Give it a broken model too: a check that cannot fail proves nothing.
 
 ## Releasing
 
@@ -405,24 +414,37 @@ Done:
 - [x] **[Levels](#levels):** a box with a view of its own drawn closed and
   linked to it, layers drawn as a stack, and the three examples split into
   levels that fit landscape A4.
+- [x] **OMG's pilot implementation in CI** (`cargo xtask pilot-check`), with
+  a standard library defect accepted on `satisfy` lines until
+  Systems-Modeling/SysML-v2-Pilot-Implementation#832 is fixed.
+- [x] **From every symbol to its line:** a click on a box, line, flow, port or
+  message opens what declares it, and a level below is marked with a chevron.
+  Highlighting a whole connection on hover was dropped (2026-12-05): a line
+  already runs port to port, and lights up under the mouse.
 
-Open, in priority order:
+Open, in priority order, the first four for 1.0 (decided with Ola on
+2026-12-05, after comparing Syside, SysON, OpenSysML, Tom Sawyer's viewer and
+CATIA Magic):
 
-- [ ] **From every symbol to its line,** as a box opens the line that
-  declares it (decided with Ola on 2026-11-28: a click opens the source and a
-  hover traces).
-  - [ ] **Clicking lines, flows and ports:** a line opens the `connect`,
-    `interface` or `connection` that draws it, a flow its `flow`, a port its
-    `port` declaration (on a closed part's border, the inner port's), and an
-    «include», «import» or `#refinement` arrow its declaration. Each line gets
-    an invisible wider stroke to catch the click, and `data-file` and
-    `data-line` as boxes have; the committed diagrams with lines change.
-  - [ ] **Highlighting on hover:** a port, line or flow highlights the whole
-    connection and the ports at both ends, so a cable can be followed through
-    a crowded diagram; the SVG records the ports each line joins. Later,
-    perhaps, the `connect` under the editor's cursor highlighted in the
-    preview.
-- [ ] **Publish the Zed extension:** zed-industries/extensions#8349, opened on
+- [ ] **The formal part of a requirement:** its `subject`, its attributes
+  with their units, its `require constraint` and the `requirement def` it is
+  typed by, all dropped today, shown in its box; and a line at the top
+  counting how many requirements are satisfied and verified.
+- [ ] **Behaviour in the six views:** states and action flows, which every
+  other text-first tool draws. REQ-1's *while the machine is in standby*
+  names a state no example declares. To decide first: state machines on the
+  process view beside its sequences (proposed), and whether action flows on
+  the logical view belong in 1.0.
+- [ ] **The editor basics in `ortho lsp`:** completion, hover, an outline,
+  find references and rename, after the behaviour so completion knows its
+  syntax.
+- [ ] **1.0:** write down what stays stable (the commands, the names of the
+  files `render` writes, the SysML v2 LANGUAGE.md describes), take a new
+  Marketplace screenshot, and release.
+- [ ] **After 1.0, perhaps:** attributes on part boxes (mass, power), which
+  needs the standard library loaded; reading `.kpar` and Sysand projects; PNG
+  and PDF; a formatter; ReqIF or CSV for DOORS and Polarion.
+- [ ] **Publish the Zed extension,** not needed for 1.0: zed-industries/extensions#8349, opened on
   2026-11-15, waits for review. Try it on macOS and on a Linux desktop. When
   Nomograph's grammar reads `dependency A::b to C;` without `from`
   (nomograph/tree-sitter-sysml#4) and `satisfy a.b;`

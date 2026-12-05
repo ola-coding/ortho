@@ -95,9 +95,12 @@ main svg {
   cursor: zoom-in;
 }
 main.actual-size svg { max-width: none; cursor: zoom-out; }
-/* A box opens the line that declares it. */
+/* A box opens the line that declares it, and a line, flow, message or port what
+   draws it; hovering one of these shows the unseen stroke or square that catches
+   the click. */
 main svg [data-line] { cursor: pointer; }
 main svg [data-line]:hover { filter: brightness(0.93); }
+main svg [data-line]:hover > .hit { stroke-opacity: 0.18; fill-opacity: 0.3; }
 /* A box with a view of its own opens it on a double-click; hovering it thickens its
    mark, a sign that it goes deeper. The mark is no link of its own here. */
 main svg a[href] { cursor: inherit; }

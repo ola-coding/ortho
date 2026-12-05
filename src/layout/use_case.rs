@@ -59,7 +59,7 @@ fn laid_out(n: &GraphNode, id: String, x: f64, y: f64) -> LaidOutNode {
         height: n.height,
         element: n.element,
         source: None,
-        opens: None,
+        opens: n.opens.clone(),
     }
 }
 
@@ -202,6 +202,8 @@ impl Group {
             points,
             label_box: None,
             flows: Vec::new(),
+            element: e.element,
+            source: None,
         });
     }
 

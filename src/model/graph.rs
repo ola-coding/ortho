@@ -26,9 +26,11 @@ pub const USAGE_RADIUS: f64 = 10.0;
 pub const COMPARTMENT_LINE_HEIGHT: f64 = 15.0;
 pub const COMPARTMENT_TITLE_HEIGHT: f64 = 13.0;
 pub const COMPARTMENT_PADDING: f64 = 8.0;
-/// Room kept at the bottom of a box that opens a view one level down, for the mark
-/// there, below whatever the box lists.
-pub const MARK_ROOM: f64 = 20.0;
+/// Room kept for the line holding the name of the view one level down a box opens
+/// and the chevron after it: under the name of a box, in its name compartment, as
+/// ports may line its border, and at the bottom of a package, whose bottom-right
+/// corner holds it.
+pub const MARK_ROOM: f64 = 16.0;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum EdgeKind {
@@ -55,6 +57,8 @@ pub fn compartments_height(compartments: &[Compartment]) -> f64 {
 pub struct GraphPort {
     pub id: String,
     pub label: String,
+    /// The `port` it stands for, which the SVG marks it with.
+    pub element: Option<NodeId>,
 }
 
 #[derive(Clone, Debug)]
@@ -72,6 +76,20 @@ pub struct GraphNode {
     pub height: f64,
     /// The element whose declaration the box stands for, which the SVG marks it with.
     pub element: Option<NodeId>,
+    /// The view one level down the box opens, when it has one, which the box keeps
+    /// room for under its name.
+    pub opens: Option<ViewLink>,
+}
+
+/// A view a box links to: the file it is rendered to, and its name.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct ViewLink {
+    pub file: String,
+    pub heading: String,
+    /// What the box names the view beside the mark, if it does: a box drawn closed
+    /// does, since what it holds is drawn only there, which a reader on paper has to
+    /// find.
+    pub name: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -86,6 +104,9 @@ pub struct GraphEdge {
     pub label: Option<String>,
     /// What flows along a connection (§8.2.3.16): an arrowhead on the line for each.
     pub flows: Vec<EdgeFlow>,
+    /// What draws the line, a `connect`, a `flow`, an `include` or an `import`, which
+    /// the SVG marks it with.
+    pub element: Option<NodeId>,
 }
 
 /// A flow drawn on a connection's line.
@@ -95,6 +116,8 @@ pub struct EdgeFlow {
     pub label: String,
     /// Whether it runs the way the line does, from its source to its target.
     pub forward: bool,
+    /// The `flow` it stands for, which the SVG marks it with.
+    pub element: Option<NodeId>,
 }
 
 impl GraphEdge {
@@ -108,6 +131,7 @@ impl GraphEdge {
             target_port_id: None,
             label: None,
             flows: Vec::new(),
+            element: None,
         }
     }
 }

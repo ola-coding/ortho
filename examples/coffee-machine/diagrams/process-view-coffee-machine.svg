@@ -64,50 +64,62 @@
           font-size="12" font-weight="600" fill="#1a1a1a">milk : MilkController</text>
       <line x1="1143.9959999999999" y1="84" x2="1143.9959999999999" y2="600"
           stroke="#1a1a1a" stroke-width="1" stroke-dasharray="4 4" /></g>
-    <g><line x1="72.912" y1="120" x2="211.252" y2="120"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="19">
+    <polyline class="hit" points="72.912,120 211.252,120" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="72.912" y1="120" x2="211.252" y2="120"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="142.082" y="114" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">selectCappuccino</text></g>
-    <g><line x1="211.252" y1="160" x2="430.332" y2="160"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="20">
+    <polyline class="hit" points="211.252,160 430.332,160" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="211.252" y1="160" x2="430.332" y2="160"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="320.79200000000003" y="154" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">startBeverage of BeverageRecipe</text></g>
-    <g><line x1="430.332" y1="200" x2="684.786" y2="200"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="21">
+    <polyline class="hit" points="430.332,200 684.786,200" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="430.332" y1="200" x2="684.786" y2="200"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="557.559" y="194" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">heatTo of TempSetpoint</text></g>
-    <g><line x1="684.786" y1="240" x2="430.332" y2="240"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="22">
+    <polyline class="hit" points="684.786,240 430.332,240" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="684.786" y1="240" x2="430.332" y2="240"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="557.559" y="234" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">atTemperature</text></g>
-    <g><line x1="430.332" y1="280" x2="940.3979999999999" y2="280"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="23">
+    <polyline class="hit" points="430.332,280 940.3979999999999,280" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="430.332" y1="280" x2="940.3979999999999" y2="280"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="685.365" y="274" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">grindAndBrew of DoseSetting</text></g>
-    <g><polyline points="940.3979999999999,320 980.3979999999999,320 980.3979999999999,336 940.3979999999999,336"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="24">
+    <polyline class="hit" points="940.3979999999999,320 980.3979999999999,320 980.3979999999999,336 940.3979999999999,336" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><polyline points="940.3979999999999,320 980.3979999999999,320 980.3979999999999,336 940.3979999999999,336"
           fill="none" stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="986.3979999999999" y="332" font-size="10" fill="#1a1a1a">extractShot</text></g>
-    <g><line x1="940.3979999999999" y1="360" x2="430.332" y2="360"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="25">
+    <polyline class="hit" points="940.3979999999999,360 430.332,360" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="940.3979999999999" y1="360" x2="430.332" y2="360"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="685.365" y="354" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">shotComplete</text></g>
-    <g><line x1="430.332" y1="400" x2="684.786" y2="400"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="26">
+    <polyline class="hit" points="430.332,400 684.786,400" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="430.332" y1="400" x2="684.786" y2="400"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="557.559" y="394" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">heatToSteam of TempSetpoint</text></g>
-    <g><line x1="684.786" y1="440" x2="430.332" y2="440"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="27">
+    <polyline class="hit" points="684.786,440 430.332,440" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="684.786" y1="440" x2="430.332" y2="440"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="557.559" y="434" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">atSteamTemperature</text></g>
-    <g><line x1="430.332" y1="480" x2="1143.9959999999999" y2="480"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="28">
+    <polyline class="hit" points="430.332,480 1143.9959999999999,480" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="430.332" y1="480" x2="1143.9959999999999" y2="480"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="787.164" y="474" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">frothMilk of MilkSetting</text></g>
-    <g><line x1="1143.9959999999999" y1="520" x2="430.332" y2="520"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="29">
+    <polyline class="hit" points="1143.9959999999999,520 430.332,520" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="1143.9959999999999" y1="520" x2="430.332" y2="520"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="787.164" y="514" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">milkFrothed</text></g>
-    <g><line x1="430.332" y1="560" x2="211.252" y2="560"
+    <g data-file="examples/coffee-machine/process.sysml" data-line="30">
+    <polyline class="hit" points="430.332,560 211.252,560" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" /><line x1="430.332" y1="560" x2="211.252" y2="560"
           stroke="#1a1a1a" stroke-width="1.25" marker-end="url(#msgArrow)" />
       <text x="320.79200000000003" y="554" text-anchor="middle" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">beverageReady</text></g>

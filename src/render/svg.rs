@@ -157,6 +157,33 @@ pub fn source_marks(source: Option<&SourceMark>) -> String {
     })
 }
 
+/// How wide the stroke is that catches a click on a line.
+const HIT_WIDTH: f64 = 8.0;
+
+/// An unseen stroke along `points`, as a polyline's are written, wider than the line,
+/// so a click near the line lands on it. A viewer may show it on hover.
+pub fn hit_stroke(points: &str, t: &Theme) -> String {
+    format!(
+        r#"
+    <polyline class="hit" points="{points}" fill="none" stroke="{stroke}" stroke-opacity="0" stroke-width="{width}" stroke-linejoin="round" />"#,
+        stroke = t.stroke,
+        width = Js(HIT_WIDTH),
+    )
+}
+
+/// `content` in a group marked with where `source` is declared, with an unseen
+/// stroke along `points` to catch a click; as it was, without a source.
+fn marked_line(content: String, source: Option<&SourceMark>, points: &str, t: &Theme) -> String {
+    match source {
+        Some(_) => format!(
+            "\n    <g{marks}>{hit}{content}\n    </g>",
+            marks = source_marks(source),
+            hit = hit_stroke(points, t),
+        ),
+        None => content,
+    }
+}
+
 fn render_actor_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
     let cx = n.x + PAD_X + n.width / 2.0;
     let top = n.y + PAD_TOP;
@@ -219,11 +246,16 @@ fn render_package_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
             r#"<text x="{x}" y="{y}" text-anchor="middle"
           font-size="12" font-weight="600" fill="{text}">{name}</text>"#,
             x = Js(x + n.width / 2.0),
-            y = Js(y + 12.0 + (n.height - 12.0 - mark_room(n)) / 2.0 + 4.0),
+            y = Js(y + tab_height + (n.height - tab_height - mark_room(n)) / 2.0 + 4.0),
             text = t.text,
             name = escape_xml(&n.name),
         )
     };
+    // A package has no ports, so its mark stands in the bottom-right corner, where
+    // UML and Enterprise Architect put theirs, clear of its name and members.
+    let mark = n.opens.as_ref().map_or_else(String::new, |opens| {
+        opens_mark(n, x + n.width - 8.0 - mark_line_width(opens), y + n.height - 11.0, t)
+    });
     format!(
         r#"
     <g{marks}><rect x="{x}" y="{y}" width="{tab_width}" height="{tab_height}"
@@ -231,7 +263,6 @@ fn render_package_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
       <rect x="{x}" y="{body_y}" width="{width}" height="{body_height}"
           fill="{body}" stroke="{stroke}" stroke-width="1.25" />{gloss}
       {name}{members}{mark}</g>"#,
-        mark = opens_mark(n, x + n.width, y + n.height, t),
         x = Js(x),
         y = Js(y),
         tab_width = Js(tab_width),
@@ -302,14 +333,14 @@ fn render_compartments(
     compartment_top
 }
 
-/// A name compartment's tint, up to the box's outline.
-fn name_band(x: f64, y: f64, width: f64, radius: f64, fill: &str) -> String {
+/// A name compartment's tint, `height` down from the box's top, up to its outline.
+fn name_band(x: f64, y: f64, width: f64, height: f64, radius: f64, fill: &str) -> String {
     let inset = 0.5;
     let r = (radius - inset).max(0.0);
     let left = x + inset;
     let right = x + width - inset;
     let top = y + inset;
-    let bottom = y + HEADER_HEIGHT;
+    let bottom = y + height;
     let corner = |to_x: f64, to_y: f64| {
         if r > 0.0 { format!("A{r},{r} 0 0 1 {},{} ", Js(to_x), Js(to_y), r = Js(r)) } else { String::new() }
     };
@@ -353,16 +384,25 @@ fn render_box_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
         stroke = t.box_stroke,
     ));
     if holds_more && let Some(name_fill) = t.name_fill {
-        parts.push(name_band(x, y, n.width, radius, name_fill));
+        parts.push(name_band(x, y, n.width, HEADER_HEIGHT + mark_room(n), radius, name_fill));
     }
     let gloss = t.gloss_over(x, y, n.width, n.height, radius);
     if !gloss.is_empty() {
         parts.push(gloss.trim().to_string());
     }
 
-    // The keyword and name are centred in the name compartment.
-    let header = if holds_more { HEADER_HEIGHT } else { n.height - mark_room(n) };
-    let top = y + (header - HEADER_HEIGHT) / 2.0;
+    // The keyword, the name and the mark's line under it are centred in the name
+    // compartment.
+    let room = mark_room(n);
+    let header = if holds_more { HEADER_HEIGHT + room } else { n.height };
+    let top = y + (header - HEADER_HEIGHT - room) / 2.0;
+    let baseline = if !n.keyword.is_empty() {
+        top + 26.0
+    } else if room > 0.0 {
+        top + 20.0
+    } else {
+        top + 21.0
+    };
     if !n.keyword.is_empty() {
         parts.push(format!(
             r#"<text x="{center}" y="{y}" text-anchor="middle"
@@ -371,22 +411,19 @@ fn render_box_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
             keyword = t.keyword,
             word = escape_xml(&n.keyword),
         ));
-        parts.push(format!(
-            r#"<text x="{center}" y="{y}" text-anchor="middle"
+    }
+    parts.push(format!(
+        r#"<text x="{center}" y="{y}" text-anchor="middle"
           font-size="12" font-weight="600" fill="{text}">{name}</text>"#,
-            y = Js(top + 26.0),
-            text = t.text,
-        ));
-    } else {
-        parts.push(format!(
-            r#"<text x="{center}" y="{y}" text-anchor="middle"
-          font-size="12" font-weight="600" fill="{text}">{name}</text>"#,
-            y = Js(top + 21.0),
-            text = t.text,
-        ));
+        y = Js(baseline),
+        text = t.text,
+    ));
+    let mark = centred_mark(n, x + n.width / 2.0, baseline + MARK_BELOW_NAME, t);
+    if !mark.is_empty() {
+        parts.push(mark);
     }
 
-    let compartment_top = render_compartments(n, x, y + HEADER_HEIGHT, true, &mut parts, t);
+    let compartment_top = render_compartments(n, x, y + HEADER_HEIGHT + room, true, &mut parts, t);
     if n.has_children {
         parts.push(divider(n, x, compartment_top, t));
     }
@@ -404,77 +441,83 @@ fn render_box_node(n: &LaidOutNode, marks: &str, t: &Theme) -> String {
         ));
     }
 
-    let mark = opens_mark(n, x + n.width, y + n.height, t);
-    if !mark.is_empty() {
-        parts.push(mark);
-    }
-
     format!("\n    <g{marks}>{}</g>", parts.join("\n      "))
 }
 
-/// The room kept at the bottom of a box holding nothing else for the mark there, so
-/// its name is centred above it; none for a box without a mark.
+/// The room a box keeps for its mark's line: under its name, or at the bottom of a
+/// package holding nothing drawn, where a package holding others has room below them
+/// already; none for a box without a mark.
 fn mark_room(n: &LaidOutNode) -> f64 {
-    if n.opens.is_some() && !n.has_children { MARK_ROOM } else { 0.0 }
+    let boxed = matches!(n.shape, NodeShape::Definition | NodeShape::Usage);
+    if n.opens.is_some() && (boxed || !n.has_children) { MARK_ROOM } else { 0.0 }
 }
 
-/// The area a box's mark takes, at its bottom right, as wide as it is.
-const MARK_AREA: f64 = 34.0;
+/// How wide the chevron is.
+const MARK_GLYPH: f64 = 5.0;
+/// The gap between the name of the view and the chevron after it.
+const MARK_GAP: f64 = 4.0;
 /// The size of the name of the view beside the mark.
 const MARK_NAME_FONT: f64 = 9.0;
+/// From the baseline of a box's name to the middle of the mark's line under it.
+const MARK_BELOW_NAME: f64 = 11.0;
 
-/// How wide a box has to be for its mark and, when it names its view, the name
-/// beside it, clear of the box's left side.
-pub fn mark_width(link: &ViewLink) -> f64 {
-    let name = link.name.as_ref().map_or(0.0, |name| 8.0 + measure_text(name, MARK_NAME_FONT, Weight::Regular));
-    name + MARK_AREA
+/// How wide the line is that holds a box's mark and, when it names its view, the name.
+fn mark_line_width(link: &ViewLink) -> f64 {
+    MARK_GLYPH + link.name.as_ref().map_or(0.0, |name| MARK_GAP + measure_text(name, MARK_NAME_FONT, Weight::Regular))
 }
 
-/// The mark in the bottom-right corner of a box with a view of its own, one level
-/// down: two small rounded boxes joined by a line, as UML marks a composite state
-/// whose insides are drawn elsewhere and Enterprise Architect a composite element.
-/// A box drawn closed names the view beside it too, small, for a reader on paper.
-/// Mark and name are a link to that view's file, beside this one's, the way down
-/// in a browser, where the link's area reaches past them so it is easy to hit; the
-/// previews read the levels from it, and open one on a double-click on the box. A
-/// box that opens no view has none.
-fn opens_mark(n: &LaidOutNode, right: f64, bottom: f64, t: &Theme) -> String {
+/// How wide a box has to be for its mark's line, clear of both its sides.
+pub fn mark_width(link: &ViewLink) -> f64 {
+    mark_line_width(link) + 16.0
+}
+
+/// A box's mark centred on `centre`, its line's middle at `middle`.
+fn centred_mark(n: &LaidOutNode, centre: f64, middle: f64, t: &Theme) -> String {
+    let width = n.opens.as_ref().map_or(0.0, mark_line_width);
+    opens_mark(n, centre - width / 2.0, middle, t)
+}
+
+/// The mark of a box with a view of its own, one level down, from `left`, its
+/// middle at `middle`: the name of that view, small, for a reader on paper, where
+/// the box is drawn closed, and a chevron, as a tree marks a node it can open and
+/// the previews' path steps from one level to the next. Mark and name are a link to
+/// that view's file, beside this one's, the way down in a browser, where the link's
+/// area reaches past them so it is easy to hit; the previews read the levels from
+/// it, and open one on a double-click on the box. A box that opens no view has none.
+fn opens_mark(n: &LaidOutNode, left: f64, middle: f64, t: &Theme) -> String {
     let Some(opens) = &n.opens else {
         return String::new();
     };
-    let (x, y) = (right - 17.0, bottom - 11.0);
-    let area = mark_width(opens);
-    let name = if let Some(name) = &opens.name {
-        format!(
-            r#"
-        <text x="{at}" y="{baseline}" text-anchor="end" font-size="{size}" font-style="italic" fill="{keyword}">{heading}</text>"#,
-            at = Js(right - MARK_AREA),
-            baseline = Js(y + 3.0),
-            size = Js(MARK_NAME_FONT),
-            keyword = t.keyword,
-            heading = escape_xml(name),
-        )
-    } else {
-        String::new()
+    let (name, chevron) = match &opens.name {
+        Some(name) => (
+            format!(
+                r#"
+        <text x="{left}" y="{baseline}" font-size="{size}" font-style="italic" fill="{keyword}">{heading}</text>"#,
+                left = Js(left),
+                baseline = Js(middle + 3.0),
+                size = Js(MARK_NAME_FONT),
+                keyword = t.keyword,
+                heading = escape_xml(name),
+            ),
+            left + measure_text(name, MARK_NAME_FONT, Weight::Regular) + MARK_GAP,
+        ),
+        None => (String::new(), left),
     };
     format!(
         r##"<a href="{file}"><title>Open {heading}</title>
-        <rect x="{area_x}" y="{area_y}" width="{area}" height="24" fill="#000" fill-opacity="0" />{name}
-        <g fill="none" stroke="{stroke}" stroke-width="1.5"><rect x="{left}" y="{top}" width="8" height="7" rx="2" />
-          <rect x="{right}" y="{top}" width="8" height="7" rx="2" />
-          <line x1="{from}" y1="{y}" x2="{to}" y2="{y}" /></g></a>"##,
+        <rect x="{area_x}" y="{area_y}" width="{area}" height="18" fill="#000" fill-opacity="0" />{name}
+        <g fill="none" stroke="{stroke}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M{back},{top} L{tip},{middle} L{back},{bottom}" /></g></a>"##,
         file = escape_xml(&opens.file),
         heading = escape_xml(&opens.heading),
-        area_x = Js(right - area),
-        area_y = Js(bottom - 24.0),
-        area = Js(area),
+        area_x = Js(left - 4.0),
+        area_y = Js(middle - 9.0),
+        area = Js(mark_line_width(opens) + 8.0),
         stroke = t.box_stroke,
-        left = Js(x - 12.0),
-        right = Js(x + 4.0),
-        top = Js(y - 3.5),
-        from = Js(x - 4.0),
-        to = Js(x + 4.0),
-        y = Js(y),
+        back = Js(chevron + 0.5),
+        tip = Js(chevron + 4.5),
+        top = Js(middle - 4.0),
+        bottom = Js(middle + 4.0),
+        middle = Js(middle),
     )
 }
 
@@ -496,22 +539,38 @@ fn render_port_labels(n: &LaidOutNode, t: &Theme) -> String {
         let px = x + port.x;
         let py = y + port.y;
         let label = escape_xml(&port.label);
-        if let Some((label_x, label_y)) = port.label_at {
-            labels.push_str(&format!(
+        let text = if let Some((label_x, label_y)) = port.label_at {
+            format!(
                 "\n    <text x=\"{}\" y=\"{}\" {halo}>{label}</text>",
                 Js(px + label_x),
                 Js(py + label_y + PORT_LABEL_FONT),
-            ));
+            )
         } else {
             let label_width = measure_text(&port.label, PORT_LABEL_FONT, Weight::Regular);
             let rightwards = port.x + PORT_SIZE + 6.0 + label_width <= n.width;
             let label_x = if rightwards { px + PORT_SIZE + 4.0 } else { px - 4.0 };
-            labels.push_str(&format!(
+            format!(
                 "\n    <text x=\"{}\" y=\"{}\"{anchor} {halo}>{label}</text>",
                 Js(label_x),
                 Js(py + PORT_SIZE / 2.0 + 3.0),
                 anchor = if rightwards { "" } else { " text-anchor=\"end\"" },
-            ));
+            )
+        };
+        // A port opens its `port`: an unseen square over it, drawn above the lines
+        // that end at it, catches the click, with its label.
+        match &port.source {
+            Some(source) => labels.push_str(&format!(
+                r#"
+    <g{marks}>
+    <rect class="hit" x="{x}" y="{y}" width="{size}" height="{size}" fill="{fill}" fill-opacity="0" />{text}
+    </g>"#,
+                marks = source_marks(Some(source)),
+                x = Js(px),
+                y = Js(py),
+                size = Js(PORT_SIZE),
+                fill = t.box_stroke,
+            )),
+            None => labels.push_str(&text),
         }
     }
     labels
@@ -538,6 +597,7 @@ fn render_edge(e: &LaidOutEdge, t: &Theme) -> String {
         return String::new();
     }
     let points: Vec<String> = e.points.iter().map(|p| format!("{},{}", Js(p.x + PAD_X), Js(p.y + PAD_TOP))).collect();
+    let points = points.join(" ");
     // «include», «import» and a dependency carry an open arrowhead; the last two are
     // dashed (§8.2.3.3, §8.2.3.5), an «include» solid (§8.2.3.25). A branch of the
     // function tree is owned by its parent: a filled diamond at the parent's end
@@ -555,7 +615,6 @@ fn render_edge(e: &LaidOutEdge, t: &Theme) -> String {
     let mut svg = format!(
         r#"
     <polyline points="{points}" fill="none" stroke="{stroke}" stroke-width="1.25"{dash}{markers} />"#,
-        points = points.join(" "),
         stroke = t.stroke,
     );
     if let Some(label) = &e.label {
@@ -591,9 +650,13 @@ fn render_edge(e: &LaidOutEdge, t: &Theme) -> String {
         svg.push_str(&arrowhead(at, way, t));
     }
     for (i, flow) in e.flows.iter().enumerate() {
-        svg.push_str(&render_flow(e, i, flow, t));
+        let drawn = render_flow(e, i, flow, t);
+        match &flow.source {
+            Some(source) => svg.push_str(&format!("\n    <g{}>{drawn}\n    </g>", source_marks(Some(source)))),
+            None => svg.push_str(&drawn),
+        }
     }
-    svg
+    marked_line(svg, e.source.as_ref(), &points, t)
 }
 
 /// A filled arrowhead centred on `at`, pointing along `way`.

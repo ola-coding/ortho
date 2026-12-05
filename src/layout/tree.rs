@@ -55,7 +55,7 @@ fn laid_out(node: &GraphNode, x: f64, y: f64) -> LaidOutNode {
         height: node.height,
         element: node.element,
         source: None,
-        opens: None,
+        opens: node.opens.clone(),
     }
 }
 
@@ -69,6 +69,8 @@ fn edge_along(edge: &GraphEdge, points: Vec<Point>) -> LaidOutEdge {
         points,
         label_box: None,
         flows: Vec::new(),
+        element: edge.element,
+        source: None,
     }
 }
 
@@ -173,6 +175,7 @@ impl<'a> Tree<'a> {
         if m.listed {
             let spine_x = x + SPINE_INSET;
             let mut y = bottom + LIST_TOP_GAP;
+            let mut branches = Vec::with_capacity(list.len());
             for leaf_id in list {
                 let leaf = self.node(leaf_id);
                 self.place(leaf_id, spine_x + BRANCH, y);
@@ -182,8 +185,14 @@ impl<'a> Tree<'a> {
                     Point { x: spine_x, y: middle },
                     Point { x: spine_x + BRANCH, y: middle },
                 ];
-                self.branch(leaf_id, points);
+                branches.push((leaf_id, points));
                 y += leaf.height + LIST_GAP;
+            }
+            // Each branch runs down the spine from the parent, the farther over the
+            // nearer's part of it; drawn nearest last, the nearest is the one a
+            // click on the spine opens.
+            for (leaf_id, points) in branches.into_iter().rev() {
+                self.branch(leaf_id, points);
             }
         } else if !list.is_empty() {
             let bus_y = bottom + LEVEL_GAP / 2.0;
@@ -202,6 +211,12 @@ impl<'a> Tree<'a> {
             let stem_x = if list.len() % 2 == 1 { centre_of(self, (list.len() - 1) / 2) } else { x + node.width / 2.0 };
             for (i, child_id) in list.iter().enumerate() {
                 self.place(child_id, lefts[i], row_top);
+            }
+            // Every branch takes the stem and the bus as far as its child, so a
+            // click on them opens the nearest branch only when it is drawn last.
+            let mut order: Vec<usize> = (0..list.len()).collect();
+            order.sort_by(|&a, &b| (centre_of(self, b) - stem_x).abs().total_cmp(&(centre_of(self, a) - stem_x).abs()));
+            for i in order {
                 let child_x = centre_of(self, i);
                 let points = vec![
                     Point { x: stem_x, y: bottom },
@@ -209,7 +224,7 @@ impl<'a> Tree<'a> {
                     Point { x: child_x, y: bus_y },
                     Point { x: child_x, y: row_top },
                 ];
-                self.branch(child_id, points);
+                self.branch(list[i], points);
             }
         }
     }
