@@ -6,7 +6,7 @@ notation: use case, logical, implementation, physical, deployment and
 process, and writes its requirements as a specification. It shows them beside
 the text and draws them again as you type.
 
-![The coffee machine example in VS Code: the model on the left, its physical view in the preview on the right](https://raw.githubusercontent.com/ola-coding/ortho/2252c5cdcf405c49d01f5bfcff55f77a0f5777cc/editors/vscode/images/preview.png)
+![A tour of the coffee machine example in VS Code: switching views in the preview, drilling down, and clicking a box to jump to its line in the model](https://raw.githubusercontent.com/ola-coding/ortho/3632b1eb60209a74dbf8f350d8c95963f13ce298/editors/vscode/images/preview.gif)
 
 It is made for models that AI agents write and people review. ortho's checks
 land in the Problems panel, and an agent working in VS Code's terminal checks
