@@ -152,6 +152,76 @@ fn reports_unresolved_references_as_errors() {
     assert_eq!(errors_of("package P { part def A :> Missing; }"), [unresolved("Definition", "Missing")]);
 }
 
+// One wrong name is one error, as a compiler gives it: a name reached through
+// something that already failed, and was reported, is not reported again.
+#[test]
+fn reports_a_wrong_type_once_not_every_port_reached_through_it() {
+    let errors = errors_of(
+        "package P {
+            port def Pw;
+            part def Battery { port outlet : Pw; }
+            part def Fc { port in_ : Pw; }
+            part def Drone {
+                part battery : Batery;
+                part fc : Fc;
+                connect battery.outlet to fc.in_;
+                flow battery.outlet to fc.in_;
+            }
+        }",
+    );
+    assert_eq!(errors, [unresolved("Definition", "Batery")]);
+}
+
+#[test]
+fn reports_a_wrong_segment_of_a_chain_once_not_those_after_it() {
+    let errors = errors_of(
+        "package P {
+            port def Pw { attribute volts : Real; }
+            part def Battery { port outlet : Pw; }
+            part def Drone {
+                part battery : Battery;
+                part sensor { attribute volts : Real; }
+                connect battery.outlett.volts to sensor.volts;
+            }
+        }",
+    );
+    assert_eq!(errors, [format!("{} Did you mean 'outlet'?", unresolved("Feature", "outlett"))]);
+}
+
+#[test]
+fn reports_a_wrong_supertype_once_not_the_features_it_would_give() {
+    let errors = errors_of(
+        "package P {
+            port def Pw;
+            part def Battery :> PowerSorce;
+            part def Fc { port in_ : Pw; }
+            part def Drone {
+                part battery : Battery;
+                part fc : Fc;
+                connect battery.outlet to fc.in_;
+            }
+        }",
+    );
+    assert_eq!(errors, [unresolved("Definition", "PowerSorce")]);
+}
+
+#[test]
+fn still_reports_a_wrong_port_on_a_part_whose_type_resolves() {
+    let errors = errors_of(
+        "package P {
+            port def Pw;
+            part def Battery { port outlet : Pw; }
+            part def Fc { port in_ : Pw; }
+            part def Drone {
+                part battery : Battery;
+                part fc : Fc;
+                connect battery.outlit to fc.in_;
+            }
+        }",
+    );
+    assert_eq!(errors, [format!("{} Did you mean 'outlet'?", unresolved("Feature", "outlit"))]);
+}
+
 // A realization connects its internals to the ports it inherits from the block it
 // specializes, so those names must resolve without redeclaring them.
 #[test]

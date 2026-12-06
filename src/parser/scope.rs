@@ -109,6 +109,8 @@ pub struct Linker<'a> {
     /// resolving it by itself: a usage's type is not looked for among the features
     /// that type gives it.
     linking: HashSet<RefId>,
+    /// References that named nothing and were reported for it.
+    reported: HashSet<RefId>,
 }
 
 impl<'a> Linker<'a> {
@@ -123,6 +125,7 @@ impl<'a> Linker<'a> {
             following_aliases: HashSet::new(),
             gatherings: vec![HashSet::new()],
             linking: HashSet::new(),
+            reported: HashSet::new(),
         }
     }
 
@@ -152,6 +155,7 @@ impl<'a> Linker<'a> {
         let (link, error) = match found {
             Ok(Some(target)) => (Link::To(target), None),
             Ok(None) if self.on_an_action_in_a_flow(reference, index) => (Link::Failed, None),
+            Ok(None) if self.after_a_reported_failure(reference, index) => (Link::Failed, None),
             Ok(None) => {
                 let kind = Kind::of(self.ast[reference.node].ty, self.prop_of(reference));
                 let hint = self.chain_hint(reference, index, text);
@@ -162,6 +166,9 @@ impl<'a> Linker<'a> {
             }
         };
         self.links.insert(reference, link);
+        if error.is_some() {
+            self.reported.insert(reference);
+        }
         let root = self.ast.root_of(reference.node);
         let file = self.roots.iter().position(|candidate| *candidate == root).unwrap();
         self.logs[file].push(Logged { reference, index, error });
@@ -184,6 +191,80 @@ impl<'a> Linker<'a> {
         }
         let previous = self.target_of(segments[index - 1]).ok().flatten();
         !previous.is_some_and(|previous| matches!(self.ast[previous].ty, Type::PartUsage | Type::PortUsage))
+    }
+
+    /// Whether a chain's later segment names nothing only because what it is looked
+    /// up in failed already, and was reported: the segment before it, or what gives
+    /// that segment its features, such as its type. In `heater.waterIn`, with `part
+    /// heater : Thermoblockz;`, only the type is reported; one wrong name is one
+    /// error, as a compiler gives it. Nothing is resolved here that was not already.
+    fn after_a_reported_failure(&self, reference: RefId, index: Option<usize>) -> bool {
+        let end = reference.node;
+        if self.ast[end].ty != Type::ConnectorEnd {
+            return false;
+        }
+        let segments = self.ast.references_of(end, Prop::Segments);
+        let index = index.or_else(|| segments.iter().position(|segment| *segment == reference)).unwrap_or(0);
+        if index == 0 {
+            return false;
+        }
+        let previous = segments[index - 1];
+        if self.reported.contains(&previous) {
+            return true;
+        }
+        match self.links.get(&previous) {
+            Some(Link::To(feature)) => self.features_rest_on_a_reported_failure(*feature, &mut HashSet::new()),
+            _ => false,
+        }
+    }
+
+    /// Whether what gives a feature its features named nothing and was reported: its
+    /// type, a supertype of that, or what a perform or a connector's end names.
+    fn features_rest_on_a_reported_failure(&self, feature: NodeId, seen: &mut HashSet<NodeId>) -> bool {
+        if !seen.insert(feature) {
+            return false;
+        }
+        let ast = self.ast;
+        let mut followed = Vec::new();
+        followed.extend(ast.reference_of(feature, Prop::Type));
+        if matches!(ast[feature].ty, Type::PerformUsage | Type::ConnectorEnd) {
+            let end =
+                if ast[feature].ty == Type::PerformUsage { ast.child(feature, Prop::Target) } else { Some(feature) };
+            followed.extend(end.and_then(|end| ast.references_of(end, Prop::Segments).pop()));
+        }
+        for reference in followed {
+            if self.reported.contains(&reference) {
+                return true;
+            }
+            if let Some(Link::To(target)) = self.links.get(&reference)
+                && self.supertypes_rest_on_a_reported_failure(*target, seen)
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Whether a definition, or a feature, gets features from a supertype that named
+    /// nothing and was reported.
+    fn supertypes_rest_on_a_reported_failure(&self, node: NodeId, seen: &mut HashSet<NodeId>) -> bool {
+        if self.ast[node].ty.is_feature() {
+            return self.features_rest_on_a_reported_failure(node, seen);
+        }
+        if !seen.insert(node) {
+            return false;
+        }
+        for supertype in self.ast.references_of(node, Prop::Supertypes) {
+            if self.reported.contains(&supertype) {
+                return true;
+            }
+            if let Some(Link::To(resolved)) = self.links.get(&supertype)
+                && self.supertypes_rest_on_a_reported_failure(*resolved, seen)
+            {
+                return true;
+            }
+        }
+        false
     }
 
     /// For a chain's later segment that names nothing, what the segment before it
