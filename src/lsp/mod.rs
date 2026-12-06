@@ -1,10 +1,12 @@
 //! `ortho lsp`: ortho as a language server, over stdin and stdout, for any editor that
 //! speaks the Language Server Protocol. The `.sysml` files in a folder are one model,
 //! as for `ortho render`: the server reports the problems of every file in the folder
-//! of each file the editor opens, as it is typed, goes to what a name names, and shows
-//! the model's diagrams and table of requirements in a page in the browser, drawn
-//! again as it is typed. It completes and renames nothing: it helps check and review a
-//! model.
+//! of each file the editor opens, as it is typed; goes to what a name names, shows it
+//! on hover, finds every place it is used and renames it; outlines each file;
+//! completes keywords and names; and shows the model's diagrams and table of
+//! requirements in a page in the browser, drawn again as it is typed.
+mod complete;
+mod names;
 mod preview;
 mod protocol;
 
@@ -274,6 +276,33 @@ impl Server {
             }
             "textDocument/definition" => Some(self.definition(&params)),
             "textDocument/codeAction" => Some(self.code_actions(&params)),
+            "textDocument/documentSymbol" => Some(self.outline(&params)),
+            "textDocument/hover" => {
+                Some(self.at_file(&params).map_or(Value::Null, |(w, file, at)| names::hover(w, file, at)))
+            }
+            "textDocument/references" => {
+                let with_declaration = params["context"]["includeDeclaration"].as_bool().unwrap_or(false);
+                let found = self.at_file(&params).map(|(w, file, at)| names::references(w, file, at, with_declaration));
+                Some(found.unwrap_or(Value::Null))
+            }
+            "textDocument/prepareRename" => {
+                Some(self.at_file(&params).map_or(Value::Null, |(w, file, at)| names::prepare_rename(w, file, at)))
+            }
+            "textDocument/rename" => {
+                let new_name = params["newName"].as_str().unwrap_or_default();
+                let renamed = match self.at_file(&params) {
+                    Some((workspace, file, at)) => names::rename(workspace, file, at, new_name),
+                    None => Err("ortho can rename only in a model that loads; fix its syntax errors first.".into()),
+                };
+                match renamed {
+                    Ok(edit) => Some(edit),
+                    Err(message) => {
+                        let error = json!({ "code": -32803, "message": message });
+                        return self.send(json!({ "jsonrpc": "2.0", "id": id, "error": error }));
+                    }
+                }
+            }
+            "textDocument/completion" => Some(self.complete(&params)),
             "workspace/executeCommand" => Some(self.execute(&params)?),
             _ if id.is_some() => {
                 let error = json!({ "code": -32601, "message": format!("ortho does not answer {method}") });
@@ -315,6 +344,11 @@ impl Server {
             "capabilities": {
                 "textDocumentSync": { "openClose": true, "change": 1, "save": { "includeText": false } },
                 "definitionProvider": true,
+                "hoverProvider": true,
+                "documentSymbolProvider": true,
+                "referencesProvider": true,
+                "renameProvider": { "prepareProvider": true },
+                "completionProvider": { "triggerCharacters": [".", ":"] },
                 "codeActionProvider": self.preview.is_some(),
                 "executeCommandProvider": { "commands": commands },
             },
@@ -584,6 +618,37 @@ impl Server {
             }
         }
         Ok(Value::Null)
+    }
+
+    /// The outline of a file, as the editor holds it.
+    fn outline(&self, params: &Value) -> Value {
+        let Some(path) = document_path(params) else { return Value::Null };
+        let text = match self.open.get(&path) {
+            Some(text) => text.clone(),
+            None => String::from_utf8_lossy(&std::fs::read(&path).unwrap_or_default()).into_owned(),
+        };
+        names::symbols(&text)
+    }
+
+    /// The completions at a position, from the model as the editor holds it.
+    fn complete(&self, params: &Value) -> Value {
+        let Some(path) = document_path(params) else { return json!([]) };
+        let Some(folder) = path.parent() else { return json!([]) };
+        let sources = self.sources(folder);
+        let Some((_, text)) = sources.iter().find(|(file, _)| *file == path) else { return json!([]) };
+        let position = &params["position"];
+        let line = position["line"].as_u64().unwrap_or(0) as usize;
+        let character = position["character"].as_u64().unwrap_or(0) as usize;
+        let offset = offset_at(text, line, character);
+        complete::complete(&sources, &path, offset)
+    }
+
+    /// The checked model a request's position is in, which of its documents, and the
+    /// byte offset there.
+    fn at_file(&self, params: &Value) -> Option<(&Workspace, usize, usize)> {
+        let (workspace, document, offset) = self.at(params)?;
+        let file = workspace.documents.iter().position(|d| std::ptr::eq(d, document))?;
+        Some((workspace, file, offset))
     }
 
     /// The checked model, document and byte offset a request's position is in.

@@ -292,9 +292,23 @@ diagram. Vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
   linked at the commit that added it, so a new one needs the URL moved.
 - **`ortho lsp`** (`src/lsp/`) is a language server over stdio, its JSON-RPC
   written by hand. A folder's `.sysml` files are one model, checked on every
-  change with the open files as typed; it offers go to definition. An editor
-  with a preview and problems of its own, as the VS Code extension, starts it
-  with the `initializationOptions` `page` and `problems` set to `false`.
+  change with the open files as typed. It goes to definition and, in
+  `names.rs`, outlines a file, hovers, finds references and renames. All of
+  these read names through the linker's editor API (`names_in_chain`,
+  `named_in`, `member_of`, `features_after`), so a name means what it means
+  for the views, including the names the AST keeps as text. Outline and
+  completion icons show what KerML says an element is (`Shown`): a definition
+  as a type (Class, Struct, Enum, Function) and a usage as a member (Field,
+  Property, EnumMember, Method). Port and interface definitions show as
+  Interface, by Ola's choice; SysML v2 gives no icons. The outline leaves out
+  relationships (imports, dependencies) and an annotation's features. A rename is
+  refused when the model renamed would report more errors. `complete.rs` asks
+  the parser what may come where the text breaks off (`continuation`), offers
+  `declaration_starts` where a declaration may begin, and offers names only
+  where SysML v2 writes a referring name. It looks them up in the model with
+  the half-typed name cut out, or else with its line blanked. An editor with
+  a preview and problems of its own, as the VS Code extension, starts it with
+  the `initializationOptions` `page` and `problems` set to `false`.
   `tests/lsp.rs` drives it as an editor and a browser would.
 - **The live preview** (`src/lsp/preview.rs`, `preview.html`) is a page `ortho
   lsp` serves on `127.0.0.1`, as Tinymist does, since Zed gives an extension
@@ -447,7 +461,7 @@ Done:
   from SysML v2's Table 17, Kruchten's state charts and Capella's modes): a
   `StateTransitionView` of a `state def` beside the trees, a level below for a
   state holding states, and *exhibit states* on the part that runs it.
-- [ ] **The editor basics in `ortho lsp`:** completion, hover, an outline,
+- [x] **The editor basics in `ortho lsp`:** completion, hover, an outline,
   find references and rename.
 - [ ] **1.0:** write down what stays stable (the commands, the names of the
   files `render` writes, the SysML v2 LANGUAGE.md describes), and release.

@@ -132,6 +132,11 @@ fn starts_and_shuts_down() {
     assert!(clean);
     let capabilities = &response(&sent, 0)["capabilities"];
     assert_eq!(capabilities["definitionProvider"], true);
+    for provider in ["hoverProvider", "documentSymbolProvider", "referencesProvider"] {
+        assert_eq!(capabilities[provider], true, "{provider}");
+    }
+    assert_eq!(capabilities["renameProvider"]["prepareProvider"], true);
+    assert_eq!(capabilities["completionProvider"]["triggerCharacters"], json!([".", ":"]));
     assert_eq!(response(&sent, 0)["serverInfo"]["name"], "ortho");
 }
 
@@ -214,6 +219,180 @@ fn serves_no_page_and_reports_no_problems_when_asked_not_to() {
     assert_eq!(response(&sent, 1)["uri"], uri(&folder.join("logical.sysml")));
     assert!(sent.iter().all(|message| message["method"] != "textDocument/publishDiagnostics"), "{sent:?}");
     assert!(sent.iter().all(|message| message["method"] != "window/showDocument"), "{sent:?}");
+}
+
+/// The line and character of the first `marker` in `text`, removed, as an editor
+/// counts them in a line of ASCII.
+fn marked(text: &str, marker: &str) -> (String, u64, u64) {
+    let at = text.find(marker).unwrap();
+    let before = &text[..at];
+    let line = before.matches('\n').count() as u64;
+    let character = (at - before.rfind('\n').map_or(0, |i| i + 1)) as u64;
+    (text.replacen(marker, "", 1), line, character)
+}
+
+/// Where `word` is first written on a line holding `on`, as `(line, character)`.
+fn find(text: &str, on: &str, word: &str) -> (u64, u64) {
+    let (line, written) = text.lines().enumerate().find(|(_, line)| line.contains(on)).unwrap();
+    (line as u64, written.find(word).unwrap() as u64)
+}
+
+fn file_name(location: &Value) -> String {
+    location["uri"].as_str().unwrap().rsplit('/').next().unwrap().to_string()
+}
+
+#[test]
+fn outlines_a_file_with_what_each_element_holds() {
+    let folder = example("coffee-machine", "outline");
+    let physical = folder.join("physical.sysml");
+    let text = std::fs::read_to_string(&physical).unwrap();
+    let outline = json!({ "textDocument": { "uri": uri(&physical) } });
+    let (sent, _) = session(&folder, &[open(&physical, &text), request(1, "textDocument/documentSymbol", outline)]);
+    let symbols = response(&sent, 1).as_array().unwrap();
+    assert_eq!((symbols[0]["name"].as_str(), symbols[0]["kind"].as_u64()), (Some("Hardware"), Some(4)));
+    let held = symbols[0]["children"].as_array().unwrap();
+    let thermoblock = held.iter().find(|symbol| symbol["name"] == "Thermoblock").unwrap();
+    assert_eq!(thermoblock["detail"], "part def");
+    let (line, _) = find(&text, "part def Thermoblock", "Thermoblock");
+    assert_eq!(thermoblock["selectionRange"]["start"]["line"], line);
+    let parts: Vec<&str> =
+        thermoblock["children"].as_array().unwrap().iter().map(|s| s["name"].as_str().unwrap()).collect();
+    // A perform usage is named after the action it performs.
+    assert_eq!(parts, ["heatWater", "targetTemperature", "waterIn", "hotWaterOut", "steamOut", "ctrlIn"]);
+    let heater = held.iter().find(|s| s["name"] == "WaterSystem").unwrap()["children"][2].clone();
+    assert_eq!((heater["name"].as_str(), heater["detail"].as_str()), (Some("heater"), Some("part : Thermoblock")));
+
+    // An annotation's features, `@Rationale { text = "…"; }`, are not its owner's.
+    let requirements = folder.join("requirements.sysml");
+    let text = std::fs::read_to_string(&requirements).unwrap();
+    let outline = json!({ "textDocument": { "uri": uri(&requirements) } });
+    let (sent, _) = session(&folder, &[open(&requirements, &text), request(1, "textDocument/documentSymbol", outline)]);
+    let held = response(&sent, 1)[0]["children"].as_array().unwrap().clone();
+    let espresso = held.iter().find(|symbol| symbol["name"] == "Espresso time").unwrap();
+    let features: Vec<&str> =
+        espresso["children"].as_array().unwrap().iter().map(|s| s["name"].as_str().unwrap()).collect();
+    assert_eq!(features, ["machine", "limit", "Heat-up time", "Brew temperature", "Brew pressure"]);
+}
+
+#[test]
+fn shows_finds_and_renames_a_name_across_the_files_of_the_model() {
+    let folder = example("coffee-machine", "names");
+    let physical = folder.join("physical.sysml");
+    let text = std::fs::read_to_string(&physical).unwrap();
+    let (line, character) = find(&text, "perform beverage.prepareCoffee.grindBeans", "grindBeans");
+    let (requirement_line, requirement) = find(&text, "satisfy 'Freshly ground coffee'", "Freshly");
+    let (heater_line, heater) = find(&text, "part heater : Thermoblock", "Thermoblock");
+    let mut references = at(&physical, line, character + 2);
+    references["context"] = json!({ "includeDeclaration": true });
+    let mut renamed = at(&physical, line, character + 2);
+    renamed["newName"] = json!("mill beans");
+    let mut refused = at(&physical, heater_line, heater);
+    refused["newName"] = json!("WaterPump");
+    let (sent, _) = session(
+        &folder,
+        &[
+            open(&physical, &text),
+            request(1, "textDocument/hover", at(&physical, requirement_line, requirement)),
+            request(2, "textDocument/references", references),
+            request(3, "textDocument/prepareRename", at(&physical, line, character + 2)),
+            request(4, "textDocument/rename", renamed),
+            request(5, "textDocument/rename", refused),
+        ],
+    );
+
+    let hover = response(&sent, 1)["contents"]["value"].as_str().unwrap();
+    assert!(hover.starts_with("```sysml\nrequirement <'REQ-2'> 'Freshly ground coffee'\n```"), "{hover}");
+    assert!(hover.contains("`SystemRequirements::'Freshly ground coffee'`"), "{hover}");
+    assert!(hover.contains("shall first grind whole beans"), "{hover}");
+
+    let found: Vec<(String, u64)> = response(&sent, 2)
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|location| (file_name(location), location["range"]["start"]["line"].as_u64().unwrap()))
+        .collect();
+    let logical = std::fs::read_to_string(folder.join("logical.sysml")).unwrap();
+    let declared = find(&logical, "action grindBeans;", "grindBeans").0;
+    let done = find(&logical, "do beverage.prepareCoffee.grindBeans", "grindBeans").0;
+    let expected = [
+        ("logical.sysml".to_string(), declared),
+        ("logical.sysml".to_string(), done),
+        ("physical.sysml".to_string(), line),
+    ];
+    assert_eq!(found, expected);
+
+    assert_eq!(response(&sent, 3)["placeholder"], "grindBeans");
+    let changes = response(&sent, 4)["changes"].as_object().unwrap();
+    let edits: Vec<(String, &Value)> = changes
+        .iter()
+        .flat_map(|(file, edits)| {
+            edits.as_array().unwrap().iter().map(move |edit| (file.rsplit('/').next().unwrap().to_string(), edit))
+        })
+        .collect();
+    assert_eq!(edits.len(), 3);
+    assert!(edits.iter().all(|(_, edit)| edit["newText"] == "'mill beans'"));
+
+    // A name that is taken would leave references naming the wrong element.
+    let error = &sent.iter().find(|message| message["id"] == 5).unwrap()["error"];
+    assert_eq!(error["code"], -32803);
+    assert!(error["message"].as_str().unwrap().contains("more error"), "{error}");
+}
+
+#[test]
+fn completes_the_definitions_features_members_and_keywords_that_may_come_next() {
+    let folder = example("coffee-machine", "completion");
+    let physical = folder.join("physical.sysml");
+    let text = std::fs::read_to_string(&physical).unwrap();
+    let complete = |typed: &str, replacing: &str| -> Vec<(String, String)> {
+        let (edited, line, character) = marked(&text.replacen(replacing, typed, 1), "§");
+        let (sent, _) = session(
+            &folder,
+            &[open(&physical, &edited), request(1, "textDocument/completion", at(&physical, line, character))],
+        );
+        let items = response(&sent, 1).as_array().unwrap().clone();
+        let written =
+            |item: &Value| item["textEdit"]["newText"].as_str().or(item["label"].as_str()).unwrap().to_string();
+        items.iter().map(|item| (item["label"].as_str().unwrap().to_string(), written(item))).collect()
+    };
+    let labels = |items: &[(String, String)]| -> Vec<String> { items.iter().map(|(label, _)| label.clone()).collect() };
+
+    // After `:`, a definition: by its name where that names it, else by its qualified name.
+    let typed = complete("part heater : Ther§", "part heater : Thermoblock;");
+    assert!(typed.contains(&("Thermoblock".into(), "Thermoblock".into())), "{typed:?}");
+    assert!(typed.contains(&("BrewApi".into(), "Apis::BrewApi".into())), "{typed:?}");
+    assert!(!labels(&typed).contains(&"heater".to_string()));
+
+    // After `.`, the features of what the chain names.
+    let mut features = labels(&complete("connect pump.§", "connect pump.waterOut to heater.waterIn;"));
+    features.sort();
+    assert_eq!(features, ["ctrlIn", "maxPressure", "waterIn", "waterOut"]);
+    let steps = labels(&complete("perform beverage.prepareCoffee.§;", "perform beverage.prepareCoffee.grindBeans;"));
+    assert_eq!(steps, ["storeBeans", "grindBeans", "extractShot"]);
+
+    // A quoted name replaces what is typed of it, quotes and all.
+    let satisfied = complete("satisfy 'Fresh§';", "satisfy 'Freshly ground coffee';");
+    assert!(satisfied.contains(&("Freshly ground coffee".into(), "'Freshly ground coffee'".into())), "{satisfied:?}");
+
+    // Where a declaration starts, its keywords, and no names: a name there declares one.
+    let started = labels(&complete("part heater : Thermoblock;\n        §", "part heater : Thermoblock;"));
+    for keyword in ["part", "part def", "attribute", "port", "use case def", "private import"] {
+        assert!(started.contains(&keyword.to_string()), "{keyword}: {started:?}");
+    }
+    assert!(!started.contains(&"Thermoblock".to_string()));
+    assert!(complete("// part heater : §", "part heater : Thermoblock;").is_empty());
+}
+
+#[test]
+fn completes_what_an_element_inherits_in_its_body() {
+    let folder = scratch("completion-inherited");
+    let model = folder.join("model.sysml");
+    let text = "package P {\n    part def Base { part engine; }\n    part def Car :> Base {\n        §\n    }\n}\n";
+    let (text, line, character) = marked(&text.replace('§', "connect §"), "§");
+    let (sent, _) =
+        session(&folder, &[open(&model, &text), request(1, "textDocument/completion", at(&model, line, character))]);
+    let labels: Vec<&str> =
+        response(&sent, 1).as_array().unwrap().iter().map(|item| item["label"].as_str().unwrap()).collect();
+    assert!(labels.contains(&"engine"), "{labels:?}");
 }
 
 /// A session kept open, to talk with the server as an editor does while its preview

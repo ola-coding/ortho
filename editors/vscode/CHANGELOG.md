@@ -7,6 +7,20 @@ The extension has the version of the ortho it carries.
 - **Go to definition:** F12, or Ctrl+click, on a name opens the line that
   declares it, in whichever file of the model it is. The extension runs
   `ortho lsp` for it beside the preview, and needs VS Code 1.91.
+- **Hover** over a name to see its declaration, its qualified name and its
+  documentation.
+- **Find all references** (Shift+F12) to a name, across the model's files,
+  each segment of a chain such as `beverage.prepareCoffee.grindBeans`
+  included.
+- **Rename** (F2) a name where it is declared and everywhere it is used. A
+  name that would leave the model with more errors, such as one already
+  taken, is refused, with why.
+- **An outline** of each file in the Outline view, the breadcrumbs and Go to
+  Symbol (Ctrl+Shift+O).
+- **Completion** of the keywords that may come next, the definitions after
+  `:`, the features after `.`, the members after `::`, and the elements a
+  `perform`, `satisfy`, `connect` or the like may name. A name from a package
+  not imported is written with its qualified name.
 - **Add AI Instructions asks where they go,** naming each folder: the open
   folder first, where every agent working in the window reads them, then the
   folder of the model you are working on, or any other. It had written into

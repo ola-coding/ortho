@@ -51,6 +51,13 @@ to install.
   underlined and listed in the Problems panel as you type.
 - **Go to definition.** F12, or Ctrl+click, on a name opens the line that
   declares it, in whichever file of the model it is.
+- **Hover, references and rename.** Hover over a name for its declaration and
+  documentation; Shift+F12 lists every place it is used; F2 renames it in
+  every file, and refuses a name that would break the model.
+- **An outline and completion.** The Outline view and the breadcrumbs show
+  each file's packages, definitions and usages. Completion offers the keywords
+  that may come next, the definitions after `:`, the features after `.` and
+  the members after `::`.
 - **SVG and Markdown for documents and slides.** *Save SVG…* saves the
   diagram shown, *Save Markdown…* the table of requirements, and *Save all…*
   every view into a folder, exactly as `ortho render` writes them there.

@@ -1,6 +1,6 @@
 //! What parsing alone decides.
 use ortho::parser::ast::{Ast, NodeId, Prop, Type};
-use ortho::parser::{parse, position};
+use ortho::parser::{Continuation, continuation, declaration_starts, parse, position};
 use std::path::Path;
 
 fn parse_ok(text: &str) -> (Ast, NodeId) {
@@ -328,4 +328,25 @@ fn reads_a_body_as_an_expression_of_its_own_as_in_a_guard() {
         ast.children(body, Prop::Annotations).map(|a| ast[a].ty).collect::<Vec<_>>(),
         [Type::TextualRepresentation]
     );
+}
+
+#[test]
+fn what_may_come_where_the_text_breaks_off() {
+    // Each word offered where a declaration may start begins one.
+    for start in declaration_starts() {
+        let text = match start.as_str() {
+            "standard" => "package P { standard library package ".to_string(),
+            "library" => "package P { library package ".to_string(),
+            _ => format!("package P {{ {start} "),
+        };
+        assert!(matches!(continuation(&text), Continuation::Expected(_)), "{start}");
+    }
+    let Continuation::Expected(expected) = continuation("package P { ") else { panic!() };
+    assert!(expected.contains(&"a declaration"));
+    let Continuation::Expected(expected) = continuation("package P { part heater : ") else { panic!() };
+    assert!(expected.contains(&"a name"));
+    assert_eq!(continuation("package P { } "), Continuation::Complete);
+    assert_eq!(continuation("package P { // part "), Continuation::Inside);
+    assert_eq!(continuation("package P { doc /* part "), Continuation::Inside);
+    assert_eq!(continuation("package P { part a : ; part "), Continuation::Broken);
 }

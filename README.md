@@ -180,8 +180,9 @@ ortho lsp
   instructions for GitHub Copilot and an `AGENTS.md` for other agents.
   `--example` also copies an example model.
 - **`lsp`** is a language server for Zed, Neovim, Helix, Emacs or any editor
-  that speaks LSP: problems as you type, go to definition, and a live preview
-  of the diagrams and the requirements in your browser, drawn as you type.
+  that speaks LSP: problems as you type; go to definition, hover, find
+  references and rename; an outline; completion; and a live preview of the
+  diagrams and the requirements in your browser, drawn as you type.
 
 ## In CI
 

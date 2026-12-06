@@ -443,12 +443,28 @@ impl<'a> Linker<'a> {
     }
 
     fn look_up(&mut self, from: NodeId, name: &str, kind: Option<Kind>, exclude: Option<NodeId>) -> R<Option<NodeId>> {
+        self.look_up_in(from, name, kind, exclude, false)
+    }
+
+    /// `look_up` for a name written on `from`, or in its body.
+    fn look_up_in(
+        &mut self,
+        from: NodeId,
+        name: &str,
+        kind: Option<Kind>,
+        exclude: Option<NodeId>,
+        in_body: bool,
+    ) -> R<Option<NodeId>> {
         // What an element inherits is visible in its body, not in its own
         // declaration: a part def's supertypes, a connection's ends.
-        let declaring = if self.ast[from].ty == Type::ConnectorEnd { self.ast[from].parent } else { Some(from) };
+        let declaring = match self.ast[from].ty {
+            _ if in_body => None,
+            Type::ConnectorEnd => self.ast[from].parent,
+            _ => Some(from),
+        };
         let mut namespace = Some(from);
         while let Some(current) = namespace {
-            let inherited = current != from && Some(current) != declaring;
+            let inherited = (in_body || current != from) && Some(current) != declaring;
             if let Some(found) = self.owned_member(current, name, kind, inherited, Some(from), exclude)? {
                 return Ok(Some(found));
             }
@@ -754,6 +770,57 @@ impl<'a> Linker<'a> {
         effective_name(self.ast, node) == Some(name) || self.ast.text(node, Prop::ShortName) == Some(name)
     }
 
+    // ------------------------------------------------------------ For an editor
+
+    /// What each name of a chain names, as SysML v2 reads it where it is written:
+    /// `Pkg::Engine.speed` names a package, a member of it and a feature of that. A
+    /// name after `::` is a member of the one before, after `.` a feature of it. The
+    /// first is never `exclude`, as `part :>> engine` names another engine, and the
+    /// last is a definition when one is asked for.
+    pub fn names_in_chain(
+        &mut self,
+        written: Written,
+        names: &[(bool, &str)],
+        exclude: Option<NodeId>,
+        definition: bool,
+    ) -> Vec<Option<NodeId>> {
+        let (from, in_body) = match written {
+            Written::On(element) => (element, false),
+            Written::In(element) => (element, true),
+        };
+        let mut found = Vec::with_capacity(names.len());
+        let mut current: Option<NodeId> = None;
+        for (i, (dotted, name)) in names.iter().enumerate() {
+            let kind = (definition && i == names.len() - 1).then_some(Kind::Definition);
+            let next = match current {
+                _ if i == 0 => self.look_up_in(from, name, kind, exclude, in_body).ok().flatten(),
+                Some(at) if *dotted => self.feature_named(Some(at), name).ok().flatten(),
+                Some(at) => self.visible_member(at, name, kind, &mut HashSet::new(), false).ok().flatten(),
+                None => None,
+            };
+            found.push(next);
+            current = next;
+        }
+        found
+    }
+
+    /// What a name written in the body of `namespace` names: a definition only, when
+    /// one is asked for.
+    pub fn named_in(&mut self, namespace: NodeId, name: &str, definition: bool) -> Option<NodeId> {
+        self.names_in_chain(Written::In(namespace), &[(false, name)], None, definition)[0]
+    }
+
+    /// What `name` names among what a namespace shows outside: `Pkg::name`.
+    pub fn member_of(&mut self, namespace: NodeId, name: &str) -> Option<NodeId> {
+        self.visible_member(namespace, name, None, &mut HashSet::new(), false).ok().flatten()
+    }
+
+    /// The features a chain may go on with after `feature`: its own, its type's and
+    /// those of what it subsets, references or redefines.
+    pub fn features_after(&mut self, feature: NodeId) -> Vec<NodeId> {
+        self.features_of(Some(feature), true).unwrap_or_default()
+    }
+
     fn top_level_elements(&mut self) -> &HashMap<&'a str, NodeId> {
         let (ast, roots) = (self.ast, self.roots);
         self.top_level.get_or_insert_with(|| {
@@ -771,6 +838,15 @@ impl<'a> Linker<'a> {
             elements
         })
     }
+}
+
+/// Where a name an editor asks about is written: on an element, as its type or what
+/// it subsets, where what the element inherits is not visible; or in an element's
+/// body, where it is.
+#[derive(Clone, Copy)]
+pub enum Written {
+    On(NodeId),
+    In(NodeId),
 }
 
 /// The path that names a requirement from anywhere: its package's qualified name,

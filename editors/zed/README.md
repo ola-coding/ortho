@@ -38,6 +38,11 @@ It is made for models that AI agents write and people review.
 - **Go to definition** (F12) from any name, in whichever file declares it,
   each segment of a chain such as `beverage.prepareCoffee.grindBeans`
   included.
+- **Hover, references and rename.** Hover over a name for its declaration and
+  documentation; find every place it is used; rename it in every file, which
+  is refused when the name would break the model.
+- **Completion** of the keywords that may come next, the definitions after
+  `:`, the features after `.` and the members after `::`.
 - **Nothing written until you ask.** *Save all* on the page writes the views,
   the SVGs and the table of requirements, into a `diagrams/` folder beside the
   model, exactly as `ortho render` does, and *Save SVG* or *Save Markdown*
