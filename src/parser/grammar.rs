@@ -30,6 +30,50 @@ pub fn parse(ast: &mut Ast, text: &str) -> Result<NodeId, SyntaxError> {
     })
 }
 
+/// What may come where a text breaks off, as an editor completing it asks.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Continuation {
+    /// Inside a comment, a note or a string, where nothing is completed.
+    Inside,
+    /// A syntax error comes before the end, so the grammar says nothing about it.
+    Broken,
+    /// What the grammar would take next: keywords and symbols, and descriptions such
+    /// as `a name` or `a declaration`.
+    Expected(Vec<&'static str>),
+    /// The text is a whole model as it is; another declaration may follow.
+    Complete,
+}
+
+pub fn continuation(text: &str) -> Continuation {
+    let Ok(tokens) = tokenize(text) else {
+        return Continuation::Inside;
+    };
+    // Notes are not tokens: what follows the last token is space and notes, and the
+    // text breaks off in a note if a `//` there has no line end after it.
+    let last = tokens.iter().rev().find(|token| token.kind != Kind::Eof);
+    let rest = last.map_or(text, |token| &text[token.start + token.text.len()..]);
+    if rest.rfind("//").is_some_and(|note| !rest[note..].contains(['\n', '\r'])) {
+        return Continuation::Inside;
+    }
+    // A `/*` with no `*/` after it is no comment yet, but `/` and `*`: the text breaks
+    // off in the comment it begins.
+    let open_comment =
+        |pair: &[Token]| pair[0].text == "/" && pair[1].text.starts_with('*') && pair[1].start == pair[0].start + 1;
+    if tokens.windows(2).any(open_comment) {
+        return Continuation::Inside;
+    }
+    let mut ast = Ast::default();
+    let mut parser = Parser { ast: &mut ast, tokens, pos: 0, farthest: 0, expected: Vec::new() };
+    if parser.model().is_ok() {
+        return Continuation::Complete;
+    }
+    if parser.tokens[parser.farthest].kind == Kind::Eof {
+        Continuation::Expected(parser.expected)
+    } else {
+        Continuation::Broken
+    }
+}
+
 const VISIBILITIES: &[&str] = &["private", "protected", "public"];
 #[rustfmt::skip]
 const DEFINITION_KINDS: &[&str] = &[
@@ -41,6 +85,39 @@ const USAGE_KINDS: &[&str] = &[
     "item", "occurrence", "enum", "calc", "constraint", "state", "requirement", "concern", "case", "analysis",
     "verification", "viewpoint", "rendering",
 ];
+/// What may come before an element's keyword, in the order `element` reads them.
+#[rustfmt::skip]
+const ELEMENT_PREFIXES: &[&str] = &[
+    "variant", "then", "return", "end", "in", "out", "inout", "derived", "abstract", "variation", "constant", "ref",
+    "individual", "snapshot", "timeslice",
+];
+/// The keywords `alternatives` takes a usage by, besides the kinds in `USAGE_KINDS`.
+#[rustfmt::skip]
+const USAGE_KEYWORDS: &[&str] = &[
+    "part", "attribute", "port", "action", "actor", "subject", "include", "perform", "connection", "interface",
+    "connect", "allocation", "allocate", "message", "view", "assert", "satisfy", "binding", "bind", "flow",
+    "succession", "first", "metadata", "dependency", "event", "exhibit", "render", "frame", "verify", "require",
+    "assume", "objective", "stakeholder", "merge", "decide", "join", "fork", "if", "else", "transition", "entry", "do",
+    "exit", "accept", "send", "assign", "terminate", "while", "loop", "for",
+];
+
+/// What a declaration may start with, for an editor to offer where one may begin:
+/// a visibility, a package, an import with its visibility, an alias, a comment, an
+/// element's prefixes, and each kind of definition and usage, as `part def` and
+/// `use case`.
+pub fn declaration_starts() -> Vec<String> {
+    let others: &[&str] = &["package", "library", "standard", "alias", "comment", "doc", "rep", "expose", "filter"];
+    let words = [VISIBILITIES, others, ELEMENT_PREFIXES, USAGE_KEYWORDS, USAGE_KINDS].concat();
+    let mut starts: Vec<String> = words.iter().map(|word| word.to_string()).collect();
+    starts.extend(VISIBILITIES.iter().map(|visibility| format!("{visibility} import")));
+    starts.push("use case".to_string());
+    let defined = ["part", "port", "interface", "attribute", "action", "use case"];
+    starts.extend(defined.iter().chain(DEFINITION_KINDS).map(|kind| format!("{kind} def")));
+    starts.sort();
+    starts.dedup();
+    starts
+}
+
 /// The operators by precedence, tightest first; `^` and `**` associate to the right.
 const OPERATORS: &[&[&str]] = &[
     &["^", "**"],

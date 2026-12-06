@@ -49,8 +49,8 @@ enum Command {
         force: bool,
     },
     /// Serve editors as a language server over stdin and stdout: the problems of each
-    /// model folder as it is typed, go to definition, and a live preview of the diagrams
-    /// in the browser
+    /// model folder as it is typed, go to definition, hover, references, rename, an
+    /// outline, completion, and a live preview of the diagrams in the browser
     Lsp {
         /// Accepted and ignored: editors pass it to say the server talks over stdio
         #[arg(long, hide = true)]

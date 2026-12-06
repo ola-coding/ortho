@@ -3,7 +3,7 @@ pub mod ast;
 mod grammar;
 mod lexer;
 pub use lexer::KEYWORDS;
-mod scope;
+pub mod scope;
 mod validator;
 pub mod workspace;
 
@@ -20,6 +20,14 @@ pub struct SyntaxError {
 /// Adds a file's tree to `ast` and returns its root. A file that does not parse adds nothing.
 pub fn parse(ast: &mut Ast, text: &str) -> Result<NodeId, SyntaxError> {
     grammar::parse(ast, text)
+}
+
+pub use grammar::{Continuation, declaration_starts};
+
+/// What may come where `text` breaks off: what the grammar would take next, for an
+/// editor to complete.
+pub fn continuation(text: &str) -> Continuation {
+    grammar::continuation(text)
 }
 
 /// The line and character of `offset`, from 1, as an editor counts them: a character
