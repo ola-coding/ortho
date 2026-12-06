@@ -140,7 +140,8 @@ jobs:
       - name: Package
         working-directory: editors/vscode
         run: |
-          npx --yes @vscode/vsce@4 package --no-dependencies --target ${{ matrix.vscode }} \
+          npm ci --omit=dev
+          npx --yes @vscode/vsce@4 package --target ${{ matrix.vscode }} \
             -o ortho-vscode-${{ matrix.vscode }}.vsix
       - name: The package carries ortho
         run: unzip -l editors/vscode/ortho-vscode-${{ matrix.vscode }}.vsix | grep -E 'extension/bin/ortho(\.exe)?$'

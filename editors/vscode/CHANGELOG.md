@@ -4,6 +4,9 @@ The extension has the version of the ortho it carries.
 
 ## Unreleased
 
+- **Go to definition:** F12, or Ctrl+click, on a name opens the line that
+  declares it, in whichever file of the model it is. The extension runs
+  `ortho lsp` for it beside the preview, and needs VS Code 1.91.
 - **Add AI Instructions asks where they go,** naming each folder: the open
   folder first, where every agent working in the window reads them, then the
   folder of the model you are working on, or any other. It had written into

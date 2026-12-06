@@ -14,7 +14,7 @@
   },
   "homepage": "https://github.com/ola-coding/ortho/tree/main/editors/vscode",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.91.0"
   },
   "categories": [
     "Programming Languages",
@@ -180,5 +180,8 @@
         }
       }
     }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
   }
 }

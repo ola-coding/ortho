@@ -1,7 +1,7 @@
 // @ts-check
 // The live preview: a panel beside a SysML v2 model showing every view ortho draws from
 // it, and its table of requirements, rendered again as the model is typed, with ortho's
-// problems in the Problems panel.
+// problems in the Problems panel; and `ortho lsp` for going to what a name names.
 'use strict';
 
 const vscode = require('vscode');
@@ -25,6 +25,7 @@ const {
 const fs = require('node:fs');
 const { instructionFiles, targetFolders } = require('./instructions');
 const { EXAMPLES, freeName, firstFile } = require('./examples');
+const { Server } = require('./server');
 
 const INSTALL_URL = 'https://github.com/ola-coding/ortho#install';
 /** The file of an example just copied into a folder another window opens, to open there. */
@@ -34,10 +35,14 @@ const SAVE_FOLDERS = 'ortho.saveFolders';
 /** How long typing pauses before the model is rendered again, in milliseconds. */
 const TYPING_PAUSE = 500;
 
+/** The language server, started with the ortho the preview runs. */
+const server = new Server();
+
 /** @param {vscode.ExtensionContext} context */
 function activate(context) {
   makeExecutable(bundledOrtho(context.extensionPath));
   putOnTerminalPath(context);
+  server.start(orthoOf(context));
   const problems = vscode.languages.createDiagnosticCollection('ortho');
   const preview = new Preview(context, problems);
   context.subscriptions.push(
@@ -52,12 +57,15 @@ function activate(context) {
     vscode.commands.registerCommand('ortho.addAiInstructions', () => addAiInstructions(context, preview)),
     vscode.commands.registerCommand('ortho.openExample', () => openExample(context)),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration('ortho.path')) putOnTerminalPath(context);
+      if (!event.affectsConfiguration('ortho.path')) return;
+      putOnTerminalPath(context);
+      server.start(orthoOf(context));
     }),
     // In a folder VS Code does not trust, its own `ortho.path` is ignored, as
     // package.json asks; once trusted, the ortho it names takes over.
     vscode.workspace.onDidGrantWorkspaceTrust(() => {
       putOnTerminalPath(context);
+      server.start(orthoOf(context));
       preview.render();
     }),
     // A preview open when VS Code closed opens again on the same model.
@@ -70,7 +78,9 @@ function activate(context) {
   openCopiedExample(context);
 }
 
-function deactivate() {}
+function deactivate() {
+  return server.stop();
+}
 
 /**
  * The ortho the preview runs: the one `ortho.path` names, else the one the extension

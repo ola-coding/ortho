@@ -2,3 +2,5 @@
 bin/
 # The extension, packaged
 *.vsix
+# The language client and what it needs, installed by npm ci
+node_modules/
