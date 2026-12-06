@@ -170,6 +170,9 @@ struct Server {
     /// Whether the page is opened in the browser when a model file is opened and no
     /// page is open.
     opens_preview: bool,
+    /// Whether problems are reported, which an editor that finds them itself, as the
+    /// VS Code extension does, turns off.
+    reports_problems: bool,
     /// The folder of the model the page shows.
     shown: Option<PathBuf>,
     /// The folders of the models worked on, the one opened, edited or saved last at
@@ -194,6 +197,7 @@ impl Server {
             reported: HashMap::new(),
             preview: None,
             opens_preview: true,
+            reports_problems: true,
             shown: None,
             recent: Vec::new(),
             theme: &LIGHT,
@@ -296,13 +300,16 @@ impl Server {
             self.theme = theme;
         }
         self.opens_preview = options["preview"].as_bool().unwrap_or(true);
+        self.reports_problems = options["problems"].as_bool().unwrap_or(true);
         let shows = params["capabilities"]["window"]["showDocument"]["support"].as_bool().unwrap_or(false);
         self.editor.shows_documents.store(shows, Ordering::Relaxed);
         let save_to = options["diagrams"].as_str().map(str::trim).filter(|folder| !folder.is_empty());
         self.diagrams = save_to.unwrap_or("diagrams").to_string();
         let root = std::env::current_dir().unwrap_or_default();
-        // Without the page, as when the machine lends it no port, the rest still serves.
-        self.preview = Preview::start(&root, &self.diagrams, self.editor.clone()).ok();
+        // Without the page, as when the machine lends it no port or an editor with a
+        // preview of its own asks for none, the rest still serves.
+        let serves_page = options["page"].as_bool().unwrap_or(true);
+        self.preview = serves_page.then(|| Preview::start(&root, &self.diagrams, self.editor.clone()).ok()).flatten();
         let commands = if self.preview.is_some() { vec![SHOW_IN_PREVIEW] } else { vec![] };
         json!({
             "capabilities": {
@@ -425,6 +432,9 @@ impl Server {
             let notes = found.flat_map(|(path, (found, text))| found.iter().map(move |problem| (path, text, problem)));
             let (errors, notes) = notes.partition(|(_, _, problem)| problem.severity == Severity::Error);
             self.draw(&folder, errors, notes);
+        }
+        if !self.reports_problems {
+            return Ok(());
         }
         let model = &self.models[&folder];
         let mut reports = Vec::new();

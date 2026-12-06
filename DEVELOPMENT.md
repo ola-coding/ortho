@@ -268,11 +268,14 @@ diagram. Vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
 - **A new keyword** goes in `KEYWORDS` in `lexer.rs`, and is then reserved;
   run `cargo xtask vscode-grammar` and `cargo xtask zed-grammar` after.
 - **The VS Code extension** (`editors/vscode/`) helps people check and review
-  models, which agents will mostly write, so it has no rename or completion.
-  Its [README](editors/vscode/README.md) is its Marketplace page, and its
+  models, which agents will mostly write. Its
+  [README](editors/vscode/README.md) is its Marketplace page, and its
   version ortho's, which a test checks. It is plain JavaScript with no build
   step: `src/extension.js` holds the commands, the preview and the Problems;
-  `media/` the preview's page, `media/markdown.js` reading the table of
+  `src/server.js` starts `ortho lsp` for what the editor does with names,
+  through Microsoft's `vscode-languageclient`, its one dependency (run `npm
+  ci` in its folder before F5; the release runs `npm ci --omit=dev` before
+  `vsce` packs it); `media/` the preview's page, `media/markdown.js` reading the table of
   requirements and `media/levels.js` sorting the views into tabs. Its
   grammar, `ai/`, `examples/`, LICENSE and icon are copies made by `cargo
   xtask vscode-grammar`, since `vsce` packs only its folder; its CHANGELOG is
@@ -286,7 +289,9 @@ diagram. Vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
   linked at the commit that added it, so a new one needs the URL moved.
 - **`ortho lsp`** (`src/lsp/`) is a language server over stdio, its JSON-RPC
   written by hand. A folder's `.sysml` files are one model, checked on every
-  change with the open files as typed; it offers go to definition.
+  change with the open files as typed; it offers go to definition. An editor
+  with a preview and problems of its own, as the VS Code extension, starts it
+  with the `initializationOptions` `page` and `problems` set to `false`.
   `tests/lsp.rs` drives it as an editor and a browser would.
 - **The live preview** (`src/lsp/preview.rs`, `preview.html`) is a page `ortho
   lsp` serves on `127.0.0.1`, as Tinymist does, since Zed gives an extension
@@ -439,19 +444,10 @@ Done:
   from SysML v2's Table 17, Kruchten's state charts and Capella's modes): a
   `StateTransitionView` of a `state def` beside the trees, a level below for a
   state holding states, and *exhibit states* on the part that runs it.
-
-Open, in priority order, the first three for 1.0 (decided with Ola on
-2026-12-05, after comparing Syside, SysON, OpenSysML, Tom Sawyer's viewer and
-CATIA Magic):
-
-- [ ] **Action flows,** which every other text-first tool draws: whether
-  they belong on the logical view, and in 1.0.
 - [ ] **The editor basics in `ortho lsp`:** completion, hover, an outline,
-  find references and rename, after the behaviour so completion knows its
-  syntax.
+  find references and rename.
 - [ ] **1.0:** write down what stays stable (the commands, the names of the
-  files `render` writes, the SysML v2 LANGUAGE.md describes), take a new
-  Marketplace screenshot, and release.
+  files `render` writes, the SysML v2 LANGUAGE.md describes), and release.
 - [ ] **After 1.0, perhaps:** attributes on part boxes (mass, power), which
   needs the standard library loaded; reading `.kpar` and Sysand projects; PNG
   and PDF; a formatter; ReqIF or CSV for DOORS and Polarion.

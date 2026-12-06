@@ -49,6 +49,8 @@ to install.
 - **Problems where you write.** A name that does not resolve, a syntax error,
   or two views that disagree, such as a function nothing performs, is
   underlined and listed in the Problems panel as you type.
+- **Go to definition.** F12, or Ctrl+click, on a name opens the line that
+  declares it, in whichever file of the model it is.
 - **SVG and Markdown for documents and slides.** *Save SVG…* saves the
   diagram shown, *Save Markdown…* the table of requirements, and *Save all…*
   every view into a folder, exactly as `ortho render` writes them there.

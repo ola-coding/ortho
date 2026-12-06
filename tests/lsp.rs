@@ -29,6 +29,11 @@ fn frame(message: &Value) -> String {
 /// Starts a session in `root`, sends `messages` after `initialize`, shuts down, and
 /// returns everything the server sent, with how it exited.
 fn session(root: &Path, messages: &[Value]) -> (Vec<Value>, bool) {
+    session_with(root, json!({}), messages)
+}
+
+/// A session whose `initialize` carries `options` as its `initializationOptions`.
+fn session_with(root: &Path, options: Value, messages: &[Value]) -> (Vec<Value>, bool) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_ortho"))
         .arg("lsp")
         .stdin(Stdio::piped())
@@ -37,7 +42,7 @@ fn session(root: &Path, messages: &[Value]) -> (Vec<Value>, bool) {
         .unwrap();
     let mut input = String::new();
     let initialize = json!({ "jsonrpc": "2.0", "id": 0, "method": "initialize",
-        "params": { "rootUri": uri(root), "capabilities": {} } });
+        "params": { "rootUri": uri(root), "capabilities": {}, "initializationOptions": options } });
     input.push_str(&frame(&initialize));
     input.push_str(&frame(&json!({ "jsonrpc": "2.0", "method": "initialized", "params": {} })));
     for message in messages {
@@ -177,6 +182,38 @@ fn goes_to_what_a_name_names_in_another_file() {
     assert_eq!(location["range"]["start"]["line"], declared as u64);
     let start = location["range"]["start"]["character"].as_u64().unwrap() as usize;
     assert_eq!(&logical.lines().nth(declared).unwrap()[start..start + 10], "grindBeans");
+}
+
+// The VS Code extension has a preview and finds problems of its own, so it asks for
+// neither, only for what the editor does with names.
+#[test]
+fn serves_no_page_and_reports_no_problems_when_asked_not_to() {
+    let folder = example("coffee-machine", "editor-only");
+    let physical = folder.join("physical.sysml");
+    let text = std::fs::read_to_string(&physical).unwrap();
+    let broken = text.replace("perform action", "perform actoin");
+    let (line, column) = text
+        .lines()
+        .enumerate()
+        .find_map(|(i, line)| line.find("grindBeans").filter(|_| line.contains("perform")).map(|c| (i, c)))
+        .unwrap();
+    let options = json!({ "page": false, "problems": false });
+    let (sent, clean) = session_with(
+        &folder,
+        options,
+        &[
+            open(&physical, &text),
+            request(1, "textDocument/definition", at(&physical, line as u64, column as u64 + 2)),
+            change(&physical, &broken),
+        ],
+    );
+    assert!(clean);
+    let capabilities = &response(&sent, 0)["capabilities"];
+    assert_eq!(capabilities["codeActionProvider"], false);
+    assert_eq!(capabilities["executeCommandProvider"]["commands"], json!([]));
+    assert_eq!(response(&sent, 1)["uri"], uri(&folder.join("logical.sysml")));
+    assert!(sent.iter().all(|message| message["method"] != "textDocument/publishDiagnostics"), "{sent:?}");
+    assert!(sent.iter().all(|message| message["method"] != "window/showDocument"), "{sent:?}");
 }
 
 /// A session kept open, to talk with the server as an editor does while its preview
