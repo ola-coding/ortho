@@ -439,19 +439,10 @@ Done:
   from SysML v2's Table 17, Kruchten's state charts and Capella's modes): a
   `StateTransitionView` of a `state def` beside the trees, a level below for a
   state holding states, and *exhibit states* on the part that runs it.
-
-Open, in priority order, the first three for 1.0 (decided with Ola on
-2026-12-05, after comparing Syside, SysON, OpenSysML, Tom Sawyer's viewer and
-CATIA Magic):
-
-- [ ] **Action flows,** which every other text-first tool draws: whether
-  they belong on the logical view, and in 1.0.
 - [ ] **The editor basics in `ortho lsp`:** completion, hover, an outline,
-  find references and rename, after the behaviour so completion knows its
-  syntax.
+  find references and rename.
 - [ ] **1.0:** write down what stays stable (the commands, the names of the
-  files `render` writes, the SysML v2 LANGUAGE.md describes), take a new
-  Marketplace screenshot, and release.
+  files `render` writes, the SysML v2 LANGUAGE.md describes), and release.
 - [ ] **After 1.0, perhaps:** attributes on part boxes (mass, power), which
   needs the standard library loaded; reading `.kpar` and Sysand projects; PNG
   and PDF; a formatter; ReqIF or CSV for DOORS and Polarion.
