@@ -52,9 +52,10 @@ to install.
 - **SVG and Markdown for documents and slides.** *Save SVG…* saves the
   diagram shown, *Save Markdown…* the table of requirements, and *Save all…*
   every view into a folder, exactly as `ortho render` writes them there.
-- **AI instructions.** *Ortho: Add AI Instructions* writes a skill for Claude
-  Code, instructions for GitHub Copilot and, unless the workspace has an
-  agent file already, an `AGENTS.md` for other agents. They carry the SysML v2
+- **AI instructions.** *Ortho: Add AI Instructions* asks which folder they go
+  in, the open folder first, then the model's, and writes a skill for Claude
+  Code, instructions for GitHub Copilot and, unless the folder has an agent
+  file already, an `AGENTS.md` for other agents. They carry the SysML v2
   ortho reads, and tell the agent to render after every change and fix what
   ortho reports. It asks before replacing a file.
 
