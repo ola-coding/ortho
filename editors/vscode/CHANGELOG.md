@@ -2,7 +2,7 @@
 
 The extension has the version of the ortho it carries.
 
-## Unreleased
+## 0.8.0 (2026-12-06)
 
 - **Click a line, a port or a flow** to open the line that declares it, as a
   box does: the `connect` or `flow` that draws a line, the `include`,
@@ -25,6 +25,11 @@ The extension has the version of the ortho it carries.
   has its states.
 - **Back up from a level below** in a tab with several views at its top: the
   top of the path is a button there, as in any other tab.
+
+It carries ortho 0.8.0, which since 0.7.0 also does all this in the SVGs it
+writes, so the browser preview of `ortho lsp` opens lines and ports and
+shows chevrons, formal parts and state machines too. CI now checks every
+example and test model with OMG's pilot implementation as well.
 
 ## 0.7.0 (2026-11-29)
 
