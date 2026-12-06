@@ -11,6 +11,9 @@ The extension has the version of the ortho it carries.
   folder first, where every agent working in the window reads them, then the
   folder of the model you are working on, or any other. It had written into
   the open folder without asking.
+- **One typo, one problem:** a part whose type is misspelled is reported
+  once, at the type, not again at every port a connection or a flow reaches
+  through it.
 
 ## 0.8.0 (2026-12-06)
 

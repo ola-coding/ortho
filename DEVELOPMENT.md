@@ -46,7 +46,10 @@ one it subsets, references or redefines. An unnamed element answers to the
 name it takes on, `part :>> engine` to `engine` and `perform a.b` to `b`
 (`effective_name`), and any element to its short name. Imports, dependency
 ends and flow ends are references the views follow, so a typo fails, with
-*did you mean* for a segment of a chain (`chain_hint`).
+*did you mean* for a segment of a chain (`chain_hint`). One typo is one
+error: a segment looked up in something that failed and was reported, such
+as a part whose type names nothing, is not reported again
+(`after_a_reported_failure`).
 
 **Grammar** (`src/parser/grammar.rs`, tokens in `lexer.rs`). What the views
 draw has rules of its own, close to the spec's; every other definition and
