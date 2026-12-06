@@ -1,5 +1,5 @@
 # What vsce leaves out of the package: what only working on the extension needs, and
-# the README's screenshot, which the Marketplace shows from GitHub.
+# the README's clip, which the Marketplace shows from GitHub.
 test/**
 .vscode/**
 .gitignore
