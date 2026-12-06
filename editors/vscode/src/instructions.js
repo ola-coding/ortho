@@ -1,5 +1,5 @@
 // @ts-check
-// The AI instructions the Add AI instructions command writes into a workspace: a skill
+// The AI instructions the Add AI instructions command writes into a folder: a skill
 // for Claude Code, instructions for GitHub Copilot, and an AGENTS.md for every other
 // agent, each telling an agent how to write a model ortho draws and to check its work
 // with ortho. What they say is written once, in ortho's ai/ folder and its LANGUAGE.md
@@ -7,6 +7,8 @@
 // together, and where this editor keeps ortho, is here. Nothing here needs VS Code, so
 // the tests run it with plain Node.
 'use strict';
+
+const path = require('node:path');
 
 const SKILL = 'sysml-v2-ortho';
 const SKILL_FOLDER = `.claude/skills/${SKILL}`;
@@ -109,4 +111,42 @@ ${nested(fromInstructions(body(ai.MISTAKES)))}`;
   ];
 }
 
-module.exports = { instructionFiles, DESCRIPTION, SKILL };
+/**
+ * @template {{ name: string, fsPath: string }} F
+ * @typedef {F & { description: string, detail?: string }} Target
+ * A folder offered for the AI instructions, with what it is.
+ */
+
+/**
+ * The folders the AI instructions are offered for, in order: each folder open in the
+ * window, at whose root every agent working there reads them, then the folder of the
+ * model being worked on, if it is not one of those. An agent reads that one once it is
+ * opened as a folder or the agent starts in it, so it is never first.
+ * @template {{ name: string, fsPath: string }} F
+ * @param {F[]} open the folders open in the window
+ * @param {F | undefined} model the folder of the model being worked on
+ * @returns {Target<F>[]}
+ */
+function targetFolders(open, model) {
+  /** @type {Target<F>[]} */
+  const targets = open.map((folder) => ({
+    ...folder,
+    description: folder.fsPath === model?.fsPath ? 'the open folder, where the model is' : 'the open folder',
+  }));
+  if (!model || open.some((folder) => folder.fsPath === model.fsPath)) return targets;
+  const within = open.find((folder) => {
+    const relative = path.relative(folder.fsPath, model.fsPath);
+    return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
+  });
+  const where = within
+    ? [within.name, ...path.relative(within.fsPath, model.fsPath).split(path.sep)].join('/')
+    : model.fsPath;
+  targets.push({
+    ...model,
+    description: `the model's folder, ${where}`,
+    detail: 'Agents read them here once this folder is opened, or an agent starts in it.',
+  });
+  return targets;
+}
+
+module.exports = { instructionFiles, targetFolders, DESCRIPTION, SKILL };

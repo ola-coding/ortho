@@ -23,7 +23,7 @@ const {
   relinkMarkdown,
 } = require('./ortho');
 const fs = require('node:fs');
-const { instructionFiles } = require('./instructions');
+const { instructionFiles, targetFolders } = require('./instructions');
 const { EXAMPLES, freeName, firstFile } = require('./examples');
 
 const INSTALL_URL = 'https://github.com/ola-coding/ortho#install';
@@ -49,7 +49,7 @@ function activate(context) {
     vscode.commands.registerCommand('ortho.renderAgain', () => preview.render()),
     vscode.commands.registerCommand('ortho.saveDiagram', () => preview.saveShown()),
     vscode.commands.registerCommand('ortho.saveDiagrams', () => preview.saveAll()),
-    vscode.commands.registerCommand('ortho.addAiInstructions', () => addAiInstructions(context)),
+    vscode.commands.registerCommand('ortho.addAiInstructions', () => addAiInstructions(context, preview)),
     vscode.commands.registerCommand('ortho.openExample', () => openExample(context)),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('ortho.path')) putOnTerminalPath(context);
@@ -160,22 +160,16 @@ async function showWithPreview(uri) {
 }
 
 /**
- * Writes the AI instructions into a workspace folder: a skill for Claude Code,
+ * Writes the AI instructions into a folder the user picks: a skill for Claude Code,
  * instructions for Copilot, and an AGENTS.md for other agents, from the files the
  * extension carries in ai/. Files that are already there are replaced only once the
  * user says so; AGENTS.md is never replaced, nor written beside another agent file.
  * @param {vscode.ExtensionContext} context
+ * @param {Preview} preview
  */
-async function addAiInstructions(context) {
-  const folders = vscode.workspace.workspaceFolders ?? [];
-  const folder =
-    folders.length > 1
-      ? await vscode.window.showWorkspaceFolderPick({ placeHolder: 'Where should the AI instructions go?' })
-      : folders[0];
-  if (!folder) {
-    if (folders.length === 0) vscode.window.showInformationMessage('Open a folder to add AI instructions to.');
-    return;
-  }
+async function addAiInstructions(context, preview) {
+  const folder = await pickInstructionsFolder(preview);
+  if (!folder) return;
   const ai = /** @type {import('./instructions').Sources} */ ({});
   for (const name of ['LANGUAGE', 'VIEWS', 'WORKFLOW', 'MISTAKES', 'AGENTS']) {
     const bytes = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(context.extensionUri, 'ai', `${name}.md`));
@@ -235,6 +229,49 @@ async function addAiInstructions(context) {
   if (answer === open) {
     await vscode.window.showTextDocument(vscode.Uri.joinPath(folder.uri, files[0].path));
   }
+}
+
+/**
+ * Asks where the AI instructions should go, always, naming each folder: the folders
+ * open in the window, then the folder of the model being worked on, the active .sysml
+ * file's or else the preview's, then any other folder.
+ * @param {Preview} preview
+ * @returns {Promise<{ uri: vscode.Uri, name: string } | undefined>}
+ */
+async function pickInstructionsFolder(preview) {
+  const title = 'Where should the AI instructions go?';
+  const document = vscode.window.activeTextEditor?.document;
+  const modelFolder =
+    document?.languageId === 'sysml' && document.uri.scheme === 'file' ? modelOf(document.uri) : preview.folder;
+  const model = modelFolder
+    ? { name: path.basename(modelFolder), fsPath: modelFolder, uri: vscode.Uri.file(modelFolder), open: false }
+    : undefined;
+  const open = (vscode.workspace.workspaceFolders ?? []).map((folder) => ({
+    name: folder.name,
+    fsPath: folder.uri.fsPath,
+    uri: folder.uri,
+    open: true,
+  }));
+  /** @type {(vscode.QuickPickItem & { folder?: { uri: vscode.Uri, name: string } })[]} */
+  const items = targetFolders(open, model).map((folder) => ({
+    label: `$(${folder.open ? 'root-folder' : 'folder'}) ${folder.name}`,
+    description: folder.description,
+    detail: folder.detail,
+    folder,
+  }));
+  items.push({ label: '$(folder-opened) Choose another folder…' });
+  const picked = await vscode.window.showQuickPick(items, { placeHolder: title });
+  if (!picked) return undefined;
+  if (picked.folder) return picked.folder;
+  const chosen = await vscode.window.showOpenDialog({
+    canSelectFiles: false,
+    canSelectFolders: true,
+    canSelectMany: false,
+    openLabel: 'Add Here',
+    title,
+    defaultUri: items[0].folder?.uri,
+  });
+  return chosen?.[0] && { uri: chosen[0], name: path.basename(chosen[0].fsPath) };
 }
 
 /** @param {vscode.Uri} uri */

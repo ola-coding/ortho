@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { instructionFiles, DESCRIPTION, SKILL } = require('../src/instructions');
+const { instructionFiles, targetFolders, DESCRIPTION, SKILL } = require('../src/instructions');
 
 const repository = path.join(__dirname, '..', '..', '..');
 const read = (name) => fs.readFileSync(path.join(__dirname, '..', 'ai', `${name}.md`), 'utf8');
@@ -98,4 +98,50 @@ test('carries current copies of the files it is written from', () => {
     const strip = (text) => text.replace(/\]\([^)]*\)/g, '](…)');
     assert.equal(strip(ai[name].replace(/^<!--.*?-->\n\n/, '')), strip(original), name);
   }
+});
+
+// Where Add AI Instructions offers to write: the open folders first, where every agent
+// working in the window reads them, then the model's folder, if it is another.
+const root = path.join(path.sep, 'home', 'ola', 'ortho');
+const folder = (...parts) => ({ name: parts.at(-1), fsPath: path.join(root, ...parts) });
+const ortho = { name: 'ortho', fsPath: root };
+
+test('offers the open folder alone when the model is there', () => {
+  assert.deepEqual(targetFolders([ortho], ortho), [{ ...ortho, description: 'the open folder, where the model is' }]);
+});
+
+test("offers the model's folder after the open folder it is in", () => {
+  const coffee = folder('examples', 'coffee-machine');
+  assert.deepEqual(targetFolders([ortho], coffee), [
+    { ...ortho, description: 'the open folder' },
+    {
+      ...coffee,
+      description: "the model's folder, ortho/examples/coffee-machine",
+      detail: 'Agents read them here once this folder is opened, or an agent starts in it.',
+    },
+  ]);
+});
+
+test("names a model's folder outside the open folders by its whole path", () => {
+  const elsewhere = { name: 'drone', fsPath: path.join(path.sep, 'tmp', 'drone') };
+  const targets = targetFolders([ortho], elsewhere);
+  assert.deepEqual(
+    targets.map((target) => target.description),
+    ['the open folder', `the model's folder, ${elsewhere.fsPath}`],
+  );
+  // A folder beside the open one, whose name only starts like it, is not in it.
+  const beside = { name: 'orthodox', fsPath: path.join(path.sep, 'home', 'ola', 'orthodox') };
+  assert.equal(targetFolders([ortho], beside).at(-1)?.description, `the model's folder, ${beside.fsPath}`);
+});
+
+test('offers every open folder, and the model with no folder open', () => {
+  const docs = { name: 'docs', fsPath: path.join(path.sep, 'home', 'ola', 'docs') };
+  assert.deepEqual(
+    targetFolders([ortho, docs], undefined).map((target) => target.name),
+    ['ortho', 'docs'],
+  );
+  assert.deepEqual(
+    targetFolders([], ortho).map((target) => target.description),
+    [`the model's folder, ${root}`],
+  );
 });

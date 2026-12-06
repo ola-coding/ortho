@@ -2,6 +2,13 @@
 
 The extension has the version of the ortho it carries.
 
+## Unreleased
+
+- **Add AI Instructions asks where they go,** naming each folder: the open
+  folder first, where every agent working in the window reads them, then the
+  folder of the model you are working on, or any other. It had written into
+  the open folder without asking.
+
 ## 0.8.0 (2026-12-06)
 
 - **Click a line, a port or a flow** to open the line that declares it, as a
