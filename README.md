@@ -197,7 +197,7 @@ deterministic, so CI can render again and fail if anything changed. In GitHub Ac
     test -z "$(git status --porcelain diagrams)" || { git status diagrams; exit 1; }
 ```
 
-To stay on one version, use `releases/download/v0.8.0/` in place of
+To stay on one version, use `releases/download/v0.9.0/` in place of
 `releases/latest/download/`.
 
 ## Examples
@@ -228,7 +228,7 @@ the first two beside the model source.
 - **No standard library.** ortho knows the library's names, so a model may
   use them, but does not load it.
 
-ortho is young, at version 0.8. The [backlog](DEVELOPMENT.md#backlog) lists
+ortho is young, at version 0.9. The [backlog](DEVELOPMENT.md#backlog) lists
 what comes next, [DEVELOPMENT.md](DEVELOPMENT.md) how ortho works inside, and
 issues are welcome.
 
