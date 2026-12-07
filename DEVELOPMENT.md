@@ -371,8 +371,8 @@ the merged commit, or run the Release workflow on `main` with *publish*
 ticked, which tags it itself:
 
 ```sh
-git tag v0.8.0
-git push origin v0.8.0
+git tag v0.9.0
+git push origin v0.9.0
 ```
 
 Each archive is named after its target alone, such as
@@ -426,7 +426,7 @@ every reply. A pull request left unanswered for three weeks is closed.
 
 Done:
 
-- [x] **One Rust binary**, released from 0.1.0 to 0.8.0 on GitHub, crates.io,
+- [x] **One Rust binary**, released from 0.1.0 to 0.9.0 on GitHub, crates.io,
   the VS Code Marketplace and Open VSX.
 - [x] **SysML v2 as the spec writes it:** a grammar from the spec, all 252 of
   OMG's models, the spec's view definitions and graphical notation, imports,

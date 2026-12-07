@@ -2,7 +2,7 @@
 
 The extension has the version of the ortho it carries.
 
-## Unreleased
+## 0.9.0 (2026-12-07)
 
 - **Go to definition:** F12, or Ctrl+click, on a name opens the line that
   declares it, in whichever file of the model it is. The extension runs
@@ -28,6 +28,11 @@ The extension has the version of the ortho it carries.
 - **One typo, one problem:** a part whose type is misspelled is reported
   once, at the type, not again at every port a connection or a flow reaches
   through it.
+
+It carries ortho 0.9.0. Its `ortho lsp` now answers go to definition, hover,
+references, rename, the outline and completion for any editor that runs it,
+not only VS Code. The extension's page shows a short clip of it at work in
+place of a screenshot.
 
 ## 0.8.0 (2026-12-06)
 
