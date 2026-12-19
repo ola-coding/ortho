@@ -2,6 +2,15 @@
 
 The extension has the version of the ortho it carries.
 
+## Unreleased
+
+- **Zoom in the preview** (#71): a diagram opens at Fit, the whole of it in
+  the panel, a small one enlarged up to 150%, where it was never drawn
+  larger than its actual size. A picker in the header offers Fit or a size
+  from 50% to 400%, and Ctrl+mouse wheel, or a pinch on a touchpad, zooms
+  around the pointer. A click on the background still switches between Fit
+  and actual size, and each view keeps its zoom while the model is edited.
+
 ## 0.9.0 (2026-12-07)
 
 - **Go to definition:** F12, or Ctrl+click, on a name opens the line that

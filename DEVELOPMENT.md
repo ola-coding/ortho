@@ -279,13 +279,18 @@ diagram. Vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
   through Microsoft's `vscode-languageclient`, its one dependency (run `npm
   ci` in its folder before F5; the release runs `npm ci --omit=dev` before
   `vsce` packs it); `media/` the preview's page, `media/markdown.js` reading the table of
-  requirements and `media/levels.js` sorting the views into tabs. Its
+  requirements, `media/levels.js` sorting the views into tabs and
+  `media/zoom.js` sizing a diagram to its zoom. Its
   grammar, `ai/`, `examples/`, LICENSE and icon are copies made by `cargo
   xtask vscode-grammar`, since `vsce` packs only its folder; its CHANGELOG is
   written by hand. The preview runs ortho on a copy of the model's files, as
   the editors hold them, laid out as in the workspace, so it names each file
-  and writes the table as `ortho render -o diagrams` would. Press F5 for a second
-  window with the extension loaded and set **Ortho: Path** to
+  and writes the table as `ortho render -o diagrams` would. A diagram opens
+  at Fit, the whole of it in the panel, enlarged no further than 150%, where
+  ortho's smallest text, 9 px, is as large as VS Code's 13 px; the page
+  scrolls as one, the header sticky, with no pane of its own for the diagram,
+  and has no drag-to-pan, which would clash with clicking a box. Press F5 for
+  a second window with the extension loaded and set **Ortho: Path** to
   `target/debug/ortho`. `npm test`, with `ORTHO_BIN` set, tests what needs no
   VS Code, including how `ortho render`'s `Wrote` lines and `file line n:
   message` problems are read, so keep those stable. The README's screenshot is
@@ -463,6 +468,9 @@ Done:
   state holding states, and *exhibit states* on the part that runs it.
 - [x] **The editor basics in `ortho lsp`:** completion, hover, an outline,
   find references and rename.
+- [x] **Zoom in the VS Code preview** (#71 came from an outside request):
+  Fit, a zoom picker in the header, and Ctrl+wheel or a pinch, decided with
+  Ola on 2026-12-19 from drawn mock-ups.
 - [ ] **1.0:** write down what stays stable (the commands, the names of the
   files `render` writes, the SysML v2 LANGUAGE.md describes), and release.
 - [ ] **After 1.0, perhaps:** attributes on part boxes (mass, power), which

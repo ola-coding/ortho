@@ -12,6 +12,8 @@
   const messages = /** @type {HTMLElement} */ (document.getElementById('messages'));
   const diagram = /** @type {HTMLElement} */ (document.getElementById('diagram'));
   const actions = /** @type {HTMLElement} */ (document.getElementById('actions'));
+  const header = /** @type {HTMLElement} */ (document.querySelector('header'));
+  const picker = /** @type {HTMLSelectElement} */ (document.getElementById('zoom'));
   const saveOne = /** @type {HTMLButtonElement} */ (document.getElementById('save-one'));
   const saveAll = /** @type {HTMLButtonElement} */ (document.getElementById('save-all'));
   saveOne.addEventListener('click', () => vscode.postMessage({ type: 'save' }));
@@ -21,9 +23,10 @@
   let shown = 'none';
 
   /**
-   * The save buttons: hidden with no views, and disabled while the model does not
-   * load, since the views shown then no longer match it. The first saves the view
-   * shown: a diagram as SVG, or the table of requirements as Markdown.
+   * The zoom picker and the save buttons: hidden with no views, the picker hidden for
+   * the table of requirements, and the buttons disabled while the model does not load,
+   * since the views shown then no longer match it. The first saves the view shown: a
+   * diagram as SVG, or the table of requirements as Markdown.
    * @param {'none' | 'current' | 'stale'} [state]
    */
   function showActions(state = shown) {
@@ -31,6 +34,7 @@
     actions.hidden = state === 'none';
     const why = state === 'stale' ? 'The model does not load now: fix its problems to save its views' : '';
     const markdown = Boolean(selectedView()?.markdown);
+    picker.hidden = markdown;
     saveOne.textContent = markdown ? 'Save Markdown…' : 'Save SVG…';
     saveOne.disabled = saveAll.disabled = state === 'stale';
     saveOne.title = why || (markdown ? 'Save the table shown as a Markdown file' : 'Save the view shown as an SVG file');
@@ -42,11 +46,27 @@
   /** How long a first click on a box with a level below waits for a second, in ms. */
   const DOUBLE_CLICK = 250;
 
+  // @ts-ignore zoom.js, loaded before this script, sets it
+  const zoom = window.orthoZoom;
+
   /**
-   * The tab chosen, where each tab stands, as the files from its top down, and the size.
-   * @type {{ folder?: string, tab?: string, paths?: Record<string, string[]>, actualSize?: boolean }}
+   * The tab chosen, where each tab stands, as the files from its top down, and the zoom
+   * of each view zoomed, by its file.
+   * @type {{ folder?: string, tab?: string, paths?: Record<string, string[]>, zoom?: Record<string, 'fit' | number> }}
    */
   const state = vscode.getState() || {};
+  /**
+   * The diagram on screen: its SVG, the file of its view, and the size it is written at.
+   * @type {{ svg: SVGSVGElement, file: string, size: { width: number, height: number } } | undefined}
+   */
+  let drawn;
+  /**
+   * The scale each view was last drawn at, by its file. A render draws a view at it
+   * before fitting it, so the page keeps its length, and where it is scrolled to, while
+   * the model is edited.
+   * @type {Record<string, number>}
+   */
+  const drawnAt = {};
   /** @type {{ file: string, title: string, heading: string, summary: string, svg: string, markdown: string }[]} */
   let views = [];
   /**
@@ -109,7 +129,7 @@
       button.setAttribute('aria-selected', String(button.getAttribute('data-key') === group?.key));
     }
     diagram.replaceChildren();
-    diagram.classList.toggle('actual-size', Boolean(state.actualSize) && !view?.markdown);
+    drawn = undefined;
     showActions();
     if (!group || !view) return;
     // The extension saves the view on screen.
@@ -128,6 +148,8 @@
     const svg = /** @type {SVGSVGElement} */ (document.importNode(parsed, true));
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', view.heading);
+    drawn = { svg, file: view.file, size: writtenSize(svg) };
+    drawAt(drawnAt[view.file] ?? 1);
     for (const box of svg.querySelectorAll('[data-line]')) {
       const file = box.getAttribute('data-file') || '';
       const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
@@ -145,8 +167,8 @@
     /** The line a box with a level below opens, held until a second click could come. */
     let pending = 0;
     svg.addEventListener('click', (event) => {
-      // A box opens the line that declares it; anywhere else switches between fitting
-      // the panel and actual size.
+      // A box opens the line that declares it; anywhere else switches between Fit and
+      // actual size.
       const box = /** @type {Element} */ (event.target).closest('[data-line]');
       if (box) {
         // VS Code would open the mark's link itself, as a file.
@@ -160,9 +182,7 @@
         else open();
         return;
       }
-      state.actualSize = !state.actualSize;
-      save();
-      diagram.classList.toggle('actual-size', state.actualSize);
+      zoomTo(zoom.toggled(zoomOf(view.file)), { x: event.clientX, y: event.clientY });
     });
     svg.addEventListener('dblclick', (event) => {
       // A box with a view of its own opens it, one level down, in this tab.
@@ -176,7 +196,132 @@
       if (event.detail > 1 && /** @type {Element} */ (event.target).closest('[data-line]')) event.preventDefault();
     });
     diagram.append(svg, element('p', { class: 'summary' }, view.summary));
+    showZoom();
   }
+
+  /**
+   * The size an SVG is written at, its actual size.
+   * @param {SVGSVGElement} svg
+   */
+  function writtenSize(svg) {
+    const box = svg.viewBox.baseVal;
+    return {
+      width: parseFloat(svg.getAttribute('width') ?? '') || box?.width || 0,
+      height: parseFloat(svg.getAttribute('height') ?? '') || box?.height || 0,
+    };
+  }
+
+  /**
+   * A view's zoom: Fit unless it was zoomed.
+   * @param {string} file
+   * @returns {'fit' | number}
+   */
+  function zoomOf(file) {
+    return state.zoom?.[file] ?? 'fit';
+  }
+
+  /**
+   * Draws the diagram on screen at `scale`, its SVG redrawn at that size, sharp.
+   * @param {number} scale
+   */
+  function drawAt(scale) {
+    if (!drawn || !(drawn.size.width > 0 && drawn.size.height > 0)) return;
+    drawn.svg.style.width = `${drawn.size.width * scale}px`;
+    drawn.svg.style.height = `${drawn.size.height * scale}px`;
+    drawnAt[drawn.file] = scale;
+  }
+
+  /**
+   * The room Fit fills: the panel's width, and its height under the header, less what
+   * the view shows besides its diagram (the way back up, the summary, the padding), and
+   * a pixel or two, so that no scroll bar comes and goes.
+   */
+  function room() {
+    if (!drawn) return { width: 0, height: 0 };
+    const style = getComputedStyle(diagram);
+    const rest = diagram.getBoundingClientRect().height - drawn.svg.getBoundingClientRect().height;
+    return {
+      width: diagram.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 2,
+      height: window.innerHeight - header.offsetHeight - rest - 2,
+    };
+  }
+
+  /**
+   * The scale a zoom draws the diagram on screen at.
+   * @param {'fit' | number} at
+   * @returns {number}
+   */
+  function scaleOf(at) {
+    if (at !== 'fit') return at;
+    return drawn ? zoom.fit(drawn.size, room()) : 1;
+  }
+
+  /**
+   * Draws the diagram on screen at its view's zoom, and shows the zoom in the picker.
+   * With `point`, the point of the diagram under it, in the window, stays under it.
+   * @param {{ x: number, y: number }} [point]
+   */
+  function showZoom(point) {
+    if (!drawn) return;
+    const at = zoomOf(drawn.file);
+    const before = drawn.svg.getBoundingClientRect();
+    const scale = scaleOf(at);
+    drawAt(scale);
+    if (point) {
+      const by = zoom.keep(point, before, drawn.svg.getBoundingClientRect());
+      window.scrollBy(by.x, by.y);
+    }
+    // A click on the background zooms in or out, to Fit or to actual size.
+    diagram.classList.toggle('zooms-out', scaleOf(zoom.toggled(at)) < scale);
+    picker.replaceChildren(
+      ...zoom.choices(at).map((/** @type {{ value: string, label: string, selected: boolean }} */ choice) => {
+        const option = /** @type {HTMLOptionElement} */ (element('option', { value: choice.value }, choice.label));
+        option.selected = choice.selected;
+        return option;
+      }),
+    );
+    const now = at === 'fit' ? `Fit, the whole diagram, at ${zoom.label(scale)}` : `${zoom.label(scale)}, 100% being actual size`;
+    picker.title = `Zoom: ${now}. Ctrl+wheel or a pinch zooms around the pointer.`;
+  }
+
+  /**
+   * Zooms the diagram on screen to `to`, keeping the point at `point` in the window, or
+   * else the middle of the panel, where it is; Fit shows the page from the top.
+   * @param {'fit' | number} to
+   * @param {{ x: number, y: number }} [point]
+   */
+  function zoomTo(to, point) {
+    if (!drawn) return;
+    state.zoom = { ...state.zoom, [drawn.file]: to };
+    save();
+    if (to === 'fit') {
+      showZoom();
+      window.scrollTo(0, 0);
+    } else {
+      showZoom(point ?? { x: window.innerWidth / 2, y: (header.offsetHeight + window.innerHeight) / 2 });
+    }
+  }
+
+  picker.addEventListener('change', () => zoomTo(picker.value === 'fit' ? 'fit' : Number(picker.value)));
+
+  // Ctrl+wheel zooms the diagram around the pointer; a pinch on a touchpad arrives as
+  // Ctrl+wheel too. The page itself never zooms.
+  window.addEventListener(
+    'wheel',
+    (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      if (!drawn || !diagram.contains(/** @type {Node} */ (event.target))) return;
+      const scale = drawnAt[drawn.file] ?? 1;
+      zoomTo(zoom.wheel(scale, event.deltaY, event.deltaMode), { x: event.clientX, y: event.clientY });
+    },
+    { passive: false },
+  );
+
+  // Fit fits the panel as it is resized.
+  window.addEventListener('resize', () => {
+    if (drawn && zoomOf(drawn.file) === 'fit') showZoom();
+  });
 
   /**
    * Puts a tab at `path`, the files from its top down, and shows it.

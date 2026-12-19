@@ -773,6 +773,7 @@ class Preview {
   <nav id="tabs" role="tablist"></nav>
   <span id="status" role="status"></span>
   <span id="actions" hidden>
+    <select id="zoom" aria-label="Zoom"></select>
     <button type="button" id="save-one" title="Save the view shown as an SVG file">Save SVG…</button>
     <button type="button" id="save-all" title="Save every view into a folder">Save all…</button>
   </span>
@@ -781,6 +782,7 @@ class Preview {
 <main id="diagram"></main>
 <script nonce="${nonce}" src="${media('markdown.js')}"></script>
 <script nonce="${nonce}" src="${media('levels.js')}"></script>
+<script nonce="${nonce}" src="${media('zoom.js')}"></script>
 <script nonce="${nonce}" src="${media('preview.js')}"></script>
 </body>
 </html>`;

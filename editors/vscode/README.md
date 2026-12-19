@@ -32,8 +32,11 @@ to install.
   `#Safety`. The keywords are exactly the ones ortho reads. Ctrl+/ comments a
   line.
 - **The diagrams beside the model,** a tab for each kind of view. Click a box,
-  a line, a port or a flow to open the line that declares it; click elsewhere
-  to switch between fitting the panel and actual size.
+  a line, a port or a flow to open the line that declares it.
+- **Zoom.** A diagram opens at Fit, the whole of it in the panel, a small one
+  enlarged up to 150%. Pick a size in the header, or zoom around the pointer
+  with Ctrl+mouse wheel or a pinch on the touchpad; click the background to
+  switch between Fit and actual size.
 - **Level by level.** A subsystem, a branch of functions or a layer of
   software that has a view of its own is drawn closed, marked with the name of
   its view and a chevron, `Drone ›`; layers that stack are drawn as a stack.
