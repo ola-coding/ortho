@@ -52,7 +52,18 @@ nav button[aria-selected='true'] {
   color: var(--vscode-button-foreground);
   background: var(--vscode-button-background);
 }
+/* The zoom picker, set as the picker of views at the top of a tab is. */
+#actions select {
+  margin-right: 8px;
+  padding: 3px 4px;
+  border: 1px solid var(--vscode-dropdown-border, transparent);
+  border-radius: 2px;
+  color: var(--vscode-dropdown-foreground);
+  background: var(--vscode-dropdown-background);
+  font: inherit;
+}
 nav button:focus-visible,
+#actions select:focus-visible,
 #actions button:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: 1px;
@@ -94,15 +105,14 @@ main {
 main.stale svg {
   opacity: 0.45;
 }
+/* The script sizes the diagram to its zoom; a click on the background zooms in or
+   out, to Fit or to actual size. */
 main svg {
   display: block;
-  max-width: 100%;
-  height: auto;
   margin: 0 auto;
   cursor: zoom-in;
 }
-main.actual-size svg {
-  max-width: none;
+main.zooms-out svg {
   cursor: zoom-out;
 }
 /* A box opens the line that declares it, and a line, flow, message or port what
