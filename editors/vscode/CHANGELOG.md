@@ -2,7 +2,7 @@
 
 The extension has the version of the ortho it carries.
 
-## Unreleased
+## 1.0.0 (2026-12-20)
 
 - **Zoom in the preview** (#71): a diagram opens at Fit, the whole of it in
   the panel, a small one enlarged up to 150%, where it was never drawn
@@ -16,6 +16,10 @@ The extension has the version of the ortho it carries.
   one row. The panel's title names the model, and a model that does not load
   fades its views and shows why. The zoom picker and the save buttons take
   the line's place at the right.
+
+It carries ortho 1.0.0, the first release that promises what stays stable
+([STABILITY.md](https://github.com/ola-coding/ortho/blob/main/STABILITY.md)),
+with `ortho check`, a pass or fail for CI and agents.
 
 ## 0.9.0 (2026-12-07)
 

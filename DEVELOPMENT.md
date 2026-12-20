@@ -328,7 +328,8 @@ licence, and packs the VS Code extension for each system VS Code names, each
 carrying that system's ortho, testing the Linux package and, on Mac runners,
 both Mac ones. A pull request that changes the build builds everything
 without publishing. Set the version in `Cargo.toml` and
-`editors/vscode/package.json` by a pull request, then tag the merged commit,
+`editors/vscode/package.json` by a pull request, with the release's notes in
+`.github/release-notes.md` under a first line naming the version, then tag the merged commit,
 or run the Release workflow on `main` with *publish* ticked, which tags it
 itself:
 
@@ -377,7 +378,7 @@ every reply. A pull request left unanswered for three weeks is closed.
 
 Done:
 
-- [x] **One Rust binary**, released from 0.1.0 to 0.9.0 on GitHub, crates.io,
+- [x] **One Rust binary**, released from 0.1.0 to 1.0.0 on GitHub, crates.io,
   the VS Code Marketplace and Open VSX.
 - [x] **SysML v2 as the spec writes it:** a grammar from the spec, all 252 of
   OMG's models, the spec's view definitions and graphical notation, and *did
@@ -422,10 +423,8 @@ Done:
   and says each thing once (2026-12-20).
 - [x] **The pitch deck** shows all three examples, the web shop on a sheet of
   its own, and `ortho check` in the steps and in CI (2026-12-20).
-
-Open for 1.0 (decided with Ola on 2026-12-19):
-
-- [ ] **1.0:** release. What stays stable is in [STABILITY.md](STABILITY.md).
+- [x] **1.0.0** (2026-12-20): what stays stable is in
+  [STABILITY.md](STABILITY.md).
 
 After 1.0, perhaps, the first two first, being the most *as code*:
 
