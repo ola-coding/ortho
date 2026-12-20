@@ -1,4 +1,4 @@
-//! `ortho render`, run as a user runs it.
+//! `ortho render`, `ortho check` and `ortho init`, run as a user runs them.
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -206,6 +206,114 @@ fn refuses_two_views_for_one_file() {
         "{}",
         stderr(&output)
     );
+}
+
+#[test]
+fn check_passes_the_examples_and_writes_nothing() {
+    for example in ["coffee-machine", "survey-drone", "web-shop"] {
+        let output = ortho(&["check", &format!("examples/{example}")]);
+        assert!(output.status.success(), "{example}: {}", stdout(&output));
+        assert!(stdout(&output).starts_with("No problems in "), "{}", stdout(&output));
+        assert_eq!(stderr(&output), "");
+    }
+}
+
+#[test]
+fn check_fails_on_a_warning_and_says_where_it_is() {
+    let folder = model(
+        "check-warned",
+        "package ScalarValues {\n    action def A;\n    view v : GeneralView { expose A; }\n    view flows : ActionFlowView { expose A; }\n}\n",
+    );
+    let file = folder.join("model.sysml").to_string_lossy().replace('\\', "/");
+    let output = ortho(&["check", path(&folder)]);
+    assert_eq!(output.status.code(), Some(1));
+    let said = stdout(&output);
+    let lines: Vec<&str> = said.lines().collect();
+    assert_eq!(lines.len(), 3, "{said}");
+    assert!(lines[0].starts_with(&format!("Warning: {file} line 1: Package 'ScalarValues'")), "{said}");
+    assert!(lines[0].ends_with(" Rename it. [library-package-name]"), "{said}");
+    assert!(lines[1].starts_with(&format!("Note: {file} line 4: ortho does not draw 'flows'")), "{said}");
+    assert!(lines[1].ends_with(" [view-kind-not-drawn]"), "{said}");
+    assert_eq!(lines[2], "1 warning and 1 note in 1 file.");
+    assert!(!folder.join("v.svg").exists() && !folder.join("diagrams").exists());
+}
+
+#[test]
+fn check_passes_a_model_with_only_notes_on_its_drawing() {
+    let folder = model(
+        "check-noted",
+        "package P {\n    action def A;\n    view v : GeneralView { expose A; }\n    view flows : ActionFlowView { expose A; }\n}\n",
+    );
+    let file = folder.join("model.sysml").to_string_lossy().replace('\\', "/");
+    let output = ortho(&["check", path(&folder)]);
+    assert!(output.status.success(), "{}", stdout(&output));
+    let said = stdout(&output);
+    let lines: Vec<&str> = said.lines().collect();
+    assert_eq!(lines.len(), 2, "{said}");
+    assert!(lines[0].starts_with(&format!("Note: {file} line 4: ortho does not draw 'flows'")), "{said}");
+    assert_eq!(lines[1], "1 note in 1 file.");
+
+    let output = ortho(&["check", path(&folder), "--format", "json"]);
+    assert!(output.status.success());
+    let said: serde_json::Value = serde_json::from_str(&stdout(&output)).unwrap();
+    assert_eq!((said["passed"].clone(), said["notes"].clone()), (serde_json::json!(true), serde_json::json!(1)));
+    assert_eq!(said["problems"][0]["severity"], "note");
+    assert_eq!(said["problems"][0]["code"], "view-kind-not-drawn");
+
+    let output = ortho(&["check", path(&folder), "--format", "github"]);
+    assert!(output.status.success());
+    assert!(stdout(&output).starts_with("::notice file="), "{}", stdout(&output));
+}
+
+#[test]
+fn check_says_the_problems_as_json() {
+    let folder = model("check-json", "package P {\n    part a : Missing;\n}\n");
+    let file = folder.join("model.sysml").to_string_lossy().replace('\\', "/");
+    let output = ortho(&["check", path(&folder), "--format", "json"]);
+    assert_eq!(output.status.code(), Some(1));
+    let said: serde_json::Value = serde_json::from_str(&stdout(&output)).unwrap();
+    assert_eq!(
+        said,
+        serde_json::json!({
+            "format": 1, "ortho": env!("CARGO_PKG_VERSION"),
+            "passed": false, "files": 1, "errors": 1, "warnings": 0, "notes": 0,
+            "problems": [{
+                "severity": "error", "code": "unresolved-name", "file": file, "line": 2, "column": 14,
+                "message": "Could not resolve reference to Definition named 'Missing'.",
+            }],
+        })
+    );
+
+    let output = ortho(&["check", "examples/coffee-machine", "--format", "json"]);
+    assert!(output.status.success());
+    let said: serde_json::Value = serde_json::from_str(&stdout(&output)).unwrap();
+    assert_eq!(said["passed"], true);
+    assert_eq!(said["problems"], serde_json::json!([]));
+}
+
+#[test]
+fn check_annotates_the_lines_of_a_pull_request() {
+    let folder = model("check-github", "package P {\n    part a : Missing;\n}\n");
+    let file = folder.join("model.sysml").to_string_lossy().replace('\\', "/").replace(':', "%3A");
+    let output = ortho(&["check", path(&folder), "--format", "github"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(
+        stdout(&output),
+        format!(
+            "::error file={file},line=2,col=14,title=ortho unresolved-name::Could not resolve reference to Definition named 'Missing'.\n\
+             1 error in 1 file.\n"
+        )
+    );
+}
+
+#[test]
+fn check_tells_a_model_it_cannot_read_from_one_with_problems() {
+    let output = ortho(&["check", "examples/no-such-model.sysml"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(stderr(&output).starts_with("examples/no-such-model.sysml: "), "{}", stderr(&output));
+    let output = ortho(&["check", path(&scratch("check-empty"))]);
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(stderr(&output), "No .sysml files found in the given inputs.\n");
 }
 
 /// ortho run with `--watch` on `folder`, writing to its `diagrams/`, stopped when dropped.

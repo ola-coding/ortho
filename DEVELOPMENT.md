@@ -15,9 +15,9 @@ How ortho works inside, and why. For using it, see [README.md](README.md).
 ```
 
 ortho is one Rust binary with no runtime, reached only through the commands in
-`src/main.rs`: `ortho render`, `ortho lsp` (`src/lsp/`) and `ortho init`
-(`src/init/`). The library in `src/lib.rs` serves the tests and `xtask/`; it
-is not a public API. `src/model/views.rs` says which diagram a view is and
+`src/main.rs`: `ortho render`, `ortho check` (`src/check.rs`), `ortho lsp`
+(`src/lsp/`) and `ortho init` (`src/init/`). The library in `src/lib.rs`
+serves the tests and `xtask/`; it is not a public API. `src/model/views.rs` says which diagram a view is and
 names its file, and `src/pipeline.rs` runs that diagram's extractor, layout
 and renderer on what the view exposes. A `GridView` of requirements is
 written as Markdown, with no layout (`src/diagrams/requirements.rs`,
@@ -471,15 +471,21 @@ Done:
 - [x] **Zoom in the VS Code preview** (#71 came from an outside request):
   Fit, a zoom picker in the header, and Ctrl+wheel or a pinch, decided with
   Ola on 2026-12-19 from drawn mock-ups.
+- [x] **A pass or fail for CI and agents:** `ortho check` prints every
+  problem `render` and `lsp` find, with its file, line and column, and exits
+  1 on any error or warning, and 2 when the files cannot be read; a note on
+  the drawing (too big for A4, a view kind ortho does not draw) passes,
+  decided with Ola on 2026-12-20. Each problem has a stable code, the
+  standard's constraint name where it has one (`CODES` in `src/check.rs`,
+  listed in the README, kept in step by `tests/check.rs`), and the JSON a
+  `format` version. `--format
+  json` for agents, `--format github` for annotations on a pull request. The
+  AI instructions check with it. Before 1.0, since a new exit code after it
+  breaks pipelines.
 
-Open, in priority order, the first three for 1.0 (decided with Ola on
+Open, in priority order, the first two for 1.0 (decided with Ola on
 2026-12-19):
 
-- [ ] **A pass or fail for CI and agents:** `ortho render` exits 0 even when
-  the model has warnings, so CI can only check whether the diagrams changed,
-  and an agent has to read stderr. Add `ortho check` (or `--deny-warnings`),
-  which fails on any warning, with JSON output for agents and CI
-  annotations. Before 1.0, since a new exit code after it breaks pipelines.
 - [ ] **Docs brought up to date:** the README's Limits still says no view
   draws states (they are drawn since 0.8.0) and that ortho is young, at
   version 0.9; the pitch deck shows two of the three examples.

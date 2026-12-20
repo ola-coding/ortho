@@ -51,7 +51,7 @@ test('every relative link in what is written leads to a file that is written', (
 
 test('tells the agent to check its work with ortho and to fix the cause, not the line', () => {
   for (const content of [skill, copilot]) {
-    assert.match(content, /ortho render <model folder> -o <a temporary folder>/);
+    assert.match(content, /ortho check <model folder>/);
     assert.match(content, /Fix every error and every warning before you finish/);
     assert.match(content, /Never delete or comment out the line a problem points at/);
   }
