@@ -287,9 +287,11 @@ diagram. Vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
   the editors hold them, laid out as in the workspace, so it names each file
   and writes the table as `ortho render -o diagrams` would. A diagram opens
   at Fit, the whole of it in the panel, enlarged no further than 150%, where
-  ortho's smallest text, 9 px, is as large as VS Code's 13 px; the page
-  scrolls as one, the header sticky, with no pane of its own for the diagram,
-  and has no drag-to-pan, which would clash with clicking a box. Press F5 for
+  ortho's smallest text, 9 px, is as large as VS Code's 13 px. Only what is
+  below the header scrolls (`#page`), so the tabs and the zoom picker stay in
+  view however far a zoomed diagram is scrolled to the side (a follow-up on
+  #71); the page has no drag-to-pan, which would clash with clicking a box.
+  Press F5 for
   a second window with the extension loaded and set **Ortho: Path** to
   `target/debug/ortho`. `npm test`, with `ORTHO_BIN` set, tests what needs no
   VS Code, including how `ortho render`'s `Wrote` lines and `file line n:

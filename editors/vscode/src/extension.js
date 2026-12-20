@@ -503,7 +503,6 @@ class Preview {
           const message = error instanceof Error ? error.message : String(error);
           this.post({
             type: 'rendered',
-            model: path.basename(folder),
             folder,
             views: [],
             requirements: { byId: {}, byName: {} },
@@ -527,7 +526,6 @@ class Preview {
     // worked stay on screen while the model does not load.
     const base = this.outFolder(folder);
     const stamp = `${Date.now()}`;
-    this.post({ type: 'busy' });
     // Each diagram names its model file relative to where ortho runs: from the
     // workspace folder, as `examples/survey-drone/logical.sysml`. ortho renders a copy
     // of the model's files, with what the editors hold, laid out under `root` as they
@@ -604,7 +602,6 @@ class Preview {
     const errors = report.problems.filter((problem) => problem.severity === 'error');
     this.post({
       type: 'rendered',
-      model: path.basename(folder),
       folder,
       views,
       requirements: requirementLines(sources),
@@ -771,15 +768,16 @@ class Preview {
 <body>
 <header>
   <nav id="tabs" role="tablist"></nav>
-  <span id="status" role="status"></span>
   <span id="actions" hidden>
     <select id="zoom" aria-label="Zoom"></select>
     <button type="button" id="save-one" title="Save the view shown as an SVG file">Save SVG…</button>
     <button type="button" id="save-all" title="Save every view into a folder">Save all…</button>
   </span>
 </header>
+<div id="page">
 <section id="messages"></section>
 <main id="diagram"></main>
+</div>
 <script nonce="${nonce}" src="${media('markdown.js')}"></script>
 <script nonce="${nonce}" src="${media('levels.js')}"></script>
 <script nonce="${nonce}" src="${media('zoom.js')}"></script>
