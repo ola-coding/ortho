@@ -222,42 +222,42 @@ To stay on one version, use `releases/download/v0.9.0/` in place of
 
 ## Problem codes
 
-`ortho check` gives each problem a code that stays the same from release to
-release, so a pipeline or an agent can act on it without reading the message.
-Where the SysML v2 standard names the rule, the code is the standard's own
-name: a constraint of the language, as OMG's pilot implementation reports it,
-or of its library. The JSON of `--format json` has `"format": 1`, which goes
-up only if a field changes or goes away.
+`ortho check` gives each problem a short code that stays the same from release
+to release, so a pipeline or an agent can act on it without reading the
+message. Where the rule is the SysML v2 standard's own, the table gives the
+standard's name for it too: a constraint of the language, as OMG's pilot
+implementation reports it, or of its library. The JSON of `--format json`
+has it as `"rule"` beside `"code"`, and `"format": 1`, which goes up only if
+a field changes or goes away.
 
-| Code | Level | What it means |
-|---|---|---|
-| `syntax` | error | The file does not parse as SysML v2. |
-| `unresolved-name` | error | A name resolves to nothing. |
-| `feature-through-owner` | error | A qualified name reaches a feature through its owner, `A::B::c`; start at a usage and continue with dots. |
-| `validatePartUsagePartDefinition` | error | A part or actor is typed by something other than a part definition. |
-| `validatePerformActionUsageReference` | error | `perform` names something that is not an action. |
-| `validateSatisfyRequirementUsageReference` | error | `satisfy` names something that is not a requirement. |
-| `validateCaseDefinitionSubjectParameterPosition` | error | A use case definition declares an actor before its subject. |
-| `validateCaseUsageSubjectParameterPosition` | error | A use case declares an actor before its subject. |
-| `verify-not-requirement` | error | `verify` names something that is not a requirement. |
-| `derivation-end-not-requirement` | error | An end of a derivation is not a requirement. |
-| `derivation-one-original` | error | A derivation has no original requirement, or more than one. |
-| `derivation-none-derived` | error | A derivation has no derived requirement. |
-| `originalNotDerived` | error | A derivation's original requirement is derived in it too. |
-| `view-file-taken` | error | Two views would be written to the same file. |
-| `library-package-name` | warning | A top-level package has a standard library package's name and hides it. |
-| `duplicate-requirement-id` | warning | Two requirements in the tables have the same ID. |
-| `requirement-without-id` | warning | A requirement in a table has no ID. |
-| `unrefined-use-case` | warning | No function refines a use case. |
-| `unrefined-function-tree` | warning | A logical view draws a function tree beside use cases, and it refines none. |
-| `unperformed-function` | warning | No part or module performs a function. |
-| `unhosted-software` | warning | No deployment view allocates a module to a host. |
-| `allocated-module-not-drawn` | warning | A deployment allocates a module the implementation view does not draw. |
-| `allocated-part-not-drawn` | warning | A deployment allocates to a part the physical view does not draw. |
-| `unsatisfied-requirement` | warning | No part or module satisfies a requirement. |
-| `unverified-requirement` | warning | No verification case verifies a requirement. |
-| `view-too-big` | note | A view is too big to read on landscape A4. |
-| `view-kind-not-drawn` | note | A view is of a kind ortho does not draw. |
+| Code | Level | What it means | Standard's rule |
+|---|---|---|---|
+| `syntax` | error | The file does not parse as SysML v2. | |
+| `unresolved-name` | error | A name resolves to nothing. | |
+| `feature-through-owner` | error | A qualified name reaches a feature through its owner, `A::B::c`; start at a usage and continue with dots. | |
+| `part-type` | error | A part or actor is typed by something other than a part definition. | `validatePartUsagePartDefinition` |
+| `perform-target` | error | `perform` names something that is not an action. | `validatePerformActionUsageReference` |
+| `satisfy-target` | error | `satisfy` names something that is not a requirement. | `validateSatisfyRequirementUsageReference` |
+| `verify-target` | error | `verify` names something that is not a requirement. | |
+| `subject-first` | error | A use case, or its definition, declares an actor before its subject. | `validateCaseDefinitionSubjectParameterPosition`, `validateCaseUsageSubjectParameterPosition` |
+| `derivation-end-not-requirement` | error | An end of a derivation is not a requirement. | |
+| `derivation-one-original` | error | A derivation has no original requirement, or more than one. | |
+| `derivation-none-derived` | error | A derivation has no derived requirement. | |
+| `derivation-original-derived` | error | A derivation's original requirement is derived in it too. | `originalNotDerived` |
+| `view-file-taken` | error | Two views would be written to the same file. | |
+| `library-package-name` | warning | A top-level package has a standard library package's name and hides it. | |
+| `duplicate-requirement-id` | warning | Two requirements in the tables have the same ID. | |
+| `requirement-without-id` | warning | A requirement in a table has no ID. | |
+| `unrefined-use-case` | warning | No function refines a use case. | |
+| `unrefined-function-tree` | warning | A logical view draws a function tree beside use cases, and it refines none. | |
+| `unperformed-function` | warning | No part or module performs a function. | |
+| `unhosted-software` | warning | No deployment view allocates a module to a host. | |
+| `allocated-module-not-drawn` | warning | A deployment allocates a module the implementation view does not draw. | |
+| `allocated-part-not-drawn` | warning | A deployment allocates to a part the physical view does not draw. | |
+| `unsatisfied-requirement` | warning | No part or module satisfies a requirement. | |
+| `unverified-requirement` | warning | No verification case verifies a requirement. | |
+| `view-too-big` | note | A view is too big to read on landscape A4. | |
+| `view-kind-not-drawn` | note | A view is of a kind ortho does not draw. | |
 
 ## Examples
 

@@ -1,5 +1,5 @@
-//! The codes `ortho check` gives problems: each one listed in README.md, and each
-//! one the checks give listed in `CODES`.
+//! The codes `ortho check` gives problems, and the standard's rules: each one
+//! listed in README.md, and each one the checks give listed in `CODES`.
 use ortho::check::{CODES, Level, check};
 
 mod common;
@@ -16,16 +16,18 @@ fn level(level: Level) -> &'static str {
 #[test]
 fn the_readme_lists_every_code_with_its_level() {
     let readme = std::fs::read_to_string(repository().join("README.md")).unwrap();
-    let listed: Vec<(String, String)> = readme
+    let listed: Vec<(String, String, String)> = readme
         .lines()
         .filter_map(|line| {
             let cells: Vec<&str> = line.split('|').map(str::trim).collect();
             let code = cells.get(1)?.strip_prefix('`')?.strip_suffix('`')?;
-            Some((code.to_string(), cells.get(2)?.to_string()))
+            Some((code.to_string(), cells.get(2)?.to_string(), cells.get(4)?.replace('`', "")))
         })
         .collect();
-    let codes: Vec<(String, String)> =
-        CODES.iter().map(|(code, kind)| (code.to_string(), level(*kind).to_string())).collect();
+    let codes: Vec<(String, String, String)> = CODES
+        .iter()
+        .map(|(code, kind, rules)| (code.to_string(), level(*kind).to_string(), rules.join(", ")))
+        .collect();
     assert_eq!(listed, codes);
 }
 
@@ -33,7 +35,8 @@ fn the_readme_lists_every_code_with_its_level() {
 fn every_code_the_checks_give_is_listed() {
     // The codes written in the checks' sources, found as quoted words of letters and
     // hyphens that look like a code.
-    let listed: Vec<&str> = CODES.iter().map(|(code, _)| *code).collect();
+    let listed: Vec<&str> =
+        CODES.iter().flat_map(|(code, _, rules)| std::iter::once(*code).chain(rules.iter().copied())).collect();
     for file in ["src/parser/validator.rs", "src/check.rs"] {
         let source = std::fs::read_to_string(repository().join(file)).unwrap();
         for line in source.lines().filter(|line| !line.trim_start().starts_with("//")) {
@@ -43,7 +46,7 @@ fn every_code_the_checks_give_is_listed() {
                     && quoted.chars().all(|c| c.is_ascii_alphabetic() || c == '-')
                     && (quoted.contains('-') || quoted.starts_with("validate") || quoted == "originalNotDerived");
                 if is_code {
-                    assert!(listed.contains(&quoted), "{file}: '{quoted}' is not in CODES");
+                    assert!(listed.contains(&quoted), "{file}: '{quoted}' is not a code or rule in CODES");
                 }
             }
         }
@@ -51,9 +54,18 @@ fn every_code_the_checks_give_is_listed() {
 }
 
 #[test]
-fn a_standard_rule_has_the_standards_name() {
+fn a_rule_of_the_standard_is_named_as_the_standard_names_it() {
     let model = "package P {\n    action def Brew;\n    part def Machine;\n    part m : Brew;\n}\n";
     let checked = check(vec![("model.sysml".to_string(), model.to_string())]);
-    let codes: Vec<&str> = checked.problems.iter().map(|problem| problem.code).collect();
-    assert_eq!(codes, ["validatePartUsagePartDefinition"]);
+    let found: Vec<(&str, Option<&str>)> = checked.problems.iter().map(|p| (p.code, p.rule)).collect();
+    assert_eq!(found, [("part-type", Some("validatePartUsagePartDefinition"))]);
+    let json = checked.json();
+    assert_eq!(json["problems"][0]["rule"], "validatePartUsagePartDefinition");
+
+    // ortho's own rules have no rule of the standard, and no "rule" in the JSON.
+    let model = "package P {\n    requirement def R;\n    requirement r : R;\n    view t : GridView { expose r; }\n}\n";
+    let checked = check(vec![("model.sysml".to_string(), model.to_string())]);
+    let problem = &checked.problems[0];
+    assert_eq!((problem.code, problem.rule), ("requirement-without-id", None));
+    assert!(checked.json()["problems"][0].get("rule").is_none());
 }

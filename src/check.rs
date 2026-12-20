@@ -49,6 +49,9 @@ pub struct Problem {
     /// The rule broken, a name that stays the same from release to release; see
     /// the table in README.md.
     pub code: &'static str,
+    /// The standard's own name for the rule, when the rule is the standard's, such
+    /// as `validatePartUsagePartDefinition`.
+    pub rule: Option<&'static str>,
     /// The file as it was named, with forward slashes, and the line and column there,
     /// both counted from 1; none for a problem of the whole model.
     pub place: Option<(String, usize, usize)>,
@@ -58,7 +61,7 @@ pub struct Problem {
 impl Problem {
     fn at(level: Level, code: &'static str, path: &str, text: &str, offset: usize, message: String) -> Problem {
         let (line, column) = position(text, offset.min(text.len()));
-        Problem { level, code, place: Some((path.to_string(), line, column)), message }
+        Problem { level, code, rule: None, place: Some((path.to_string(), line, column)), message }
     }
 
     /// `Warning: file line n: message [code]`, as `ortho render` warns with the code
@@ -96,7 +99,12 @@ impl Problem {
             Some((file, line, column)) => (json!(file), json!(line), json!(column)),
             None => (Value::Null, Value::Null, Value::Null),
         };
-        json!({ "severity": severity, "code": self.code, "file": file, "line": line, "column": column, "message": self.message })
+        let mut json = json!({ "severity": severity, "code": self.code, "file": file, "line": line, "column": column, "message": self.message });
+        // Only for a rule of the standard.
+        if let Some(rule) = self.rule {
+            json["rule"] = json!(rule);
+        }
+        json
     }
 }
 
@@ -110,41 +118,46 @@ fn property(text: &str) -> String {
     data(text).replace(':', "%3A").replace(',', "%2C")
 }
 
-/// Every code a problem may have, with its level, as README.md lists them. A code
-/// stays once released: a rule that changes gets a new one.
-pub const CODES: &[(&str, Level)] = &[
-    // What SysML v2 forbids. The standard's own name where it has one: a constraint
-    // of the language (`validate…`) or of its library (`originalNotDerived`).
-    ("syntax", Level::Error),
-    ("unresolved-name", Level::Error),
-    ("feature-through-owner", Level::Error),
-    ("validatePartUsagePartDefinition", Level::Error),
-    ("validatePerformActionUsageReference", Level::Error),
-    ("validateSatisfyRequirementUsageReference", Level::Error),
-    ("validateCaseDefinitionSubjectParameterPosition", Level::Error),
-    ("validateCaseUsageSubjectParameterPosition", Level::Error),
-    ("verify-not-requirement", Level::Error),
-    ("derivation-end-not-requirement", Level::Error),
-    ("derivation-one-original", Level::Error),
-    ("derivation-none-derived", Level::Error),
-    ("originalNotDerived", Level::Error),
+/// Every code a problem may have, with its level and, for a rule of the standard,
+/// the standard's names for it, as README.md lists them. A code stays once
+/// released: a rule that changes gets a new one.
+pub const CODES: &[(&str, Level, &[&str])] = &[
+    // What SysML v2 forbids. Where the standard names the rule, as a constraint of
+    // the language that OMG's pilot implementation reports, or of its library,
+    // that name is the problem's rule.
+    ("syntax", Level::Error, &[]),
+    ("unresolved-name", Level::Error, &[]),
+    ("feature-through-owner", Level::Error, &[]),
+    ("part-type", Level::Error, &["validatePartUsagePartDefinition"]),
+    ("perform-target", Level::Error, &["validatePerformActionUsageReference"]),
+    ("satisfy-target", Level::Error, &["validateSatisfyRequirementUsageReference"]),
+    ("verify-target", Level::Error, &[]),
+    (
+        "subject-first",
+        Level::Error,
+        &["validateCaseDefinitionSubjectParameterPosition", "validateCaseUsageSubjectParameterPosition"],
+    ),
+    ("derivation-end-not-requirement", Level::Error, &[]),
+    ("derivation-one-original", Level::Error, &[]),
+    ("derivation-none-derived", Level::Error, &[]),
+    ("derivation-original-derived", Level::Error, &["originalNotDerived"]),
     // What keeps ortho from writing the views.
-    ("view-file-taken", Level::Error),
+    ("view-file-taken", Level::Error, &[]),
     // Valid SysML v2, but not portable, consistent or finished.
-    ("library-package-name", Level::Warning),
-    ("duplicate-requirement-id", Level::Warning),
-    ("requirement-without-id", Level::Warning),
-    ("unrefined-use-case", Level::Warning),
-    ("unrefined-function-tree", Level::Warning),
-    ("unperformed-function", Level::Warning),
-    ("unhosted-software", Level::Warning),
-    ("allocated-module-not-drawn", Level::Warning),
-    ("allocated-part-not-drawn", Level::Warning),
-    ("unsatisfied-requirement", Level::Warning),
-    ("unverified-requirement", Level::Warning),
+    ("library-package-name", Level::Warning, &[]),
+    ("duplicate-requirement-id", Level::Warning, &[]),
+    ("requirement-without-id", Level::Warning, &[]),
+    ("unrefined-use-case", Level::Warning, &[]),
+    ("unrefined-function-tree", Level::Warning, &[]),
+    ("unperformed-function", Level::Warning, &[]),
+    ("unhosted-software", Level::Warning, &[]),
+    ("allocated-module-not-drawn", Level::Warning, &[]),
+    ("allocated-part-not-drawn", Level::Warning, &[]),
+    ("unsatisfied-requirement", Level::Warning, &[]),
+    ("unverified-requirement", Level::Warning, &[]),
     // About the drawing only.
-    ("view-too-big", Level::Note),
-    ("view-kind-not-drawn", Level::Note),
+    ("view-too-big", Level::Note, &[]),
+    ("view-kind-not-drawn", Level::Note, &[]),
 ];
 
 /// The version of the shape of `--format json`.
@@ -206,11 +219,15 @@ impl Checked {
 pub fn check(sources: Vec<(String, String)>) -> Checked {
     let checked = gather(sources);
     for problem in &checked.problems {
+        let listed = CODES.iter().find(|(code, _, _)| *code == problem.code);
         debug_assert!(
-            CODES.contains(&(problem.code, problem.level)),
-            "{} is not in CODES as a {:?}",
+            listed.is_some_and(|(_, level, rules)| *level == problem.level
+                && problem.rule.is_none_or(|rule| rules.contains(&rule))
+                && (problem.rule.is_some() || rules.is_empty())),
+            "{} is not in CODES as a {:?} with the rule {:?}",
             problem.code,
-            problem.level
+            problem.level,
+            problem.rule
         );
     }
     checked
@@ -237,14 +254,9 @@ fn gather(sources: Vec<(String, String)>) -> Checked {
         for diagnostic in &document.diagnostics {
             let message = diagnostic.message.clone();
             let level = Level::of(diagnostic.severity);
-            problems.push(Problem::at(
-                level,
-                diagnostic.code,
-                &document.path,
-                &document.text,
-                diagnostic.offset,
-                message,
-            ));
+            let (path, text, offset) = (&document.path, &document.text, diagnostic.offset);
+            let problem = Problem::at(level, diagnostic.code, path, text, offset, message);
+            problems.push(Problem { rule: diagnostic.rule, ..problem });
         }
     }
     if problems.iter().any(|problem| problem.level == Level::Error) {
@@ -274,7 +286,9 @@ fn gather(sources: Vec<(String, String)>) -> Checked {
             }
         }
         // Two views that would be written to one file.
-        Err(message) => problems.push(Problem { level: Level::Error, code: "view-file-taken", place: None, message }),
+        Err(message) => {
+            problems.push(Problem { level: Level::Error, code: "view-file-taken", rule: None, place: None, message })
+        }
     }
     Checked { problems, files }
 }
