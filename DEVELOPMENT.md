@@ -489,10 +489,11 @@ Open, in priority order, the first two for 1.0 (decided with Ola on
 - [ ] **Docs brought up to date:** the README's Limits still says no view
   draws states (they are drawn since 0.8.0) and that ortho is young, at
   version 0.9; the pitch deck shows two of the three examples.
-- [ ] **1.0:** write down what stays stable (the commands, the names of the
-  files `render` writes, the SysML v2 LANGUAGE.md describes, and the `file
-  line n: message` form of a problem, which the VS Code extension reads), and
-  release.
+- [ ] **1.0:** release. What stays stable is written down in
+  [STABILITY.md](STABILITY.md): the commands, exit codes, the names of the
+  files `render` writes, the SysML v2 LANGUAGE.md describes, and problems with
+  their `file line n: message` form and codes; how a view looks, messages'
+  wording and the Rust library are not.
 
 After 1.0, perhaps, the first two first, being the most *as code*:
 
