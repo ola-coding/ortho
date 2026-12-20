@@ -471,12 +471,46 @@ Done:
 - [x] **Zoom in the VS Code preview** (#71 came from an outside request):
   Fit, a zoom picker in the header, and Ctrl+wheel or a pinch, decided with
   Ola on 2026-12-19 from drawn mock-ups.
+
+Open, in priority order, the first three for 1.0 (decided with Ola on
+2026-12-19):
+
+- [ ] **A pass or fail for CI and agents:** `ortho render` exits 0 even when
+  the model has warnings, so CI can only check whether the diagrams changed,
+  and an agent has to read stderr. Add `ortho check` (or `--deny-warnings`),
+  which fails on any warning, with JSON output for agents and CI
+  annotations. Before 1.0, since a new exit code after it breaks pipelines.
+- [ ] **Docs brought up to date:** the README's Limits still says no view
+  draws states (they are drawn since 0.8.0) and that ortho is young, at
+  version 0.9; the pitch deck shows two of the three examples.
 - [ ] **1.0:** write down what stays stable (the commands, the names of the
-  files `render` writes, the SysML v2 LANGUAGE.md describes), and release.
-- [ ] **After 1.0, perhaps:** attributes on part boxes (mass, power), which
-  needs the standard library loaded; reading `.kpar` and Sysand projects; PNG
-  and PDF; a formatter; ReqIF or CSV for DOORS and Polarion.
-- [ ] **Publish the Zed extension,** not needed for 1.0: zed-industries/extensions#8349, opened on
+  files `render` writes, the SysML v2 LANGUAGE.md describes, and the `file
+  line n: message` form of a problem, which the VS Code extension reads), and
+  release.
+
+After 1.0, perhaps, the first two first, being the most *as code*:
+
+- [ ] **Test results as requirement status:** read the JUnit results CI
+  writes and mark each requirement passed or failed through the verification
+  case that verifies it.
+- [ ] **Diagrams in pull requests:** a GitHub Action that comments the views
+  a pull request changes, before and after, so a review need not picture the
+  change from the text.
+- [ ] **Questions an agent can ask:** `ortho mcp`, on the engine `ortho lsp`
+  uses, answering *what satisfies REQ-5?* or *what breaks if this part is
+  renamed?* without searching the text.
+- [ ] **Numbers that compute:** load the standard library so units and
+  constraints evaluate: attributes on part boxes (mass, power), budgets
+  that add up, and a `require constraint` such as REQ-5's `capacity >= 1.5
+  [L]` checked against the part that satisfies it.
+- [ ] **The model as a website:** one static site of every view, its levels
+  linked, and the requirements, for readers who never open an editor.
+- [ ] **Interop:** reading `.kpar` and Sysand projects, the SysML v2 API,
+  ReqIF or CSV for DOORS and Polarion; also PNG and PDF, and a formatter.
+
+Not needed for 1.0:
+
+- [ ] **Publish the Zed extension:** zed-industries/extensions#8349, opened on
   2026-11-15, waits for review. Try it on macOS and on a Linux desktop. When
   Nomograph's grammar reads `dependency A::b to C;` without `from`
   (nomograph/tree-sitter-sysml#4) and `satisfy a.b;`
