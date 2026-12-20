@@ -36,7 +36,12 @@ of its own as `<file> line <n>: <message>`, which editors and scripts read.
 code after it, such as `[unrefined-use-case]`, as the README's
 [Problem codes](README.md#problem-codes) table lists them. A code keeps
 its meaning and its level, error, warning or note, and is never reused for
-another problem; a 1.x release may add codes. `--format github` gives the
+another problem. A minor release may add codes, warnings among them, so a
+model that passed `check` may fail it after an upgrade: each new code is named
+in the release notes, and a pipeline that pins its version (see [Not
+stable](#not-stable)) upgrades when it chooses. A patch release adds no
+warning. New errors, for what SysML v2 forbids, may come in any release, as
+above. `--format github` gives the
 annotations GitHub Actions reads. The JSON of `--format json` keeps
 `"format": 1`, and the fields that version has, through 1.x; a new field may
 appear beside them.
@@ -70,6 +75,7 @@ These may change in any release, and the release notes say when they do.
 ## Support
 
 Fixes, security fixes too, go into the latest release only
-([SECURITY.md](SECURITY.md)). A model that passed with 1.0 should pass with
-the latest 1.x; if it does not, and this page says it should, that is a bug,
+([SECURITY.md](SECURITY.md)). A model that 1.0 reads with no errors should be
+read with no errors by the latest 1.x; if it is not, and this page says it
+should be, that is a bug,
 and an [issue](https://github.com/ola-coding/ortho/issues) is welcome.
