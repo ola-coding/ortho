@@ -166,6 +166,7 @@ and open `diagrams/logical-view-coffee-machine.svg` in a browser.
 
 ```text
 ortho render <models...> -o <folder> [--theme light|dark-glass] [--watch]
+ortho check <models...> [--format text|json|github]
 ortho init [--example coffee-machine|survey-drone|web-shop]
 ortho lsp
 ```
@@ -176,6 +177,11 @@ ortho lsp
   `logical.svg`. A `GridView` of requirements is written as `.md` instead.
   `--watch` renders again on every save. A view too big to read on its page
   is still drawn, with a warning: [split it into levels](VIEWS.md#levels-and-layers).
+- **`check`** reads the model as `render` does, writes nothing, and prints
+  every problem with its file and line, then how many there are. It exits 0
+  when there are none, 1 when there is any, even a warning, and 2 when the
+  files cannot be read. `--format json` gives the problems as JSON, for
+  agents; `--format github` as annotations on the lines of a pull request.
 - **`init`** writes AI instructions into the folder: a skill for Claude Code,
   instructions for GitHub Copilot and an `AGENTS.md` for other agents.
   `--example` also copies an example model.
@@ -186,16 +192,26 @@ ortho lsp
 
 ## In CI
 
-Commit the models and what ortho writes from them. Rendering is
-deterministic, so CI can render again and fail if anything changed. In GitHub Actions:
+Commit the models and what ortho writes from them. CI can then check the
+model, failing on any error or warning, and render again, failing if a
+diagram changed, since rendering is deterministic. In GitHub Actions:
 
 ```yaml
-- name: Diagrams are up to date
+- name: Install ortho
   run: |
     curl -sSL https://github.com/ola-coding/ortho/releases/latest/download/ortho-x86_64-unknown-linux-musl.tar.gz | tar xz -C "$RUNNER_TEMP"
-    "$RUNNER_TEMP/ortho-x86_64-unknown-linux-musl/ortho" render models -o diagrams
+    echo "$RUNNER_TEMP/ortho-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+- name: The model has no problems
+  run: ortho check models --format github
+- name: Diagrams are up to date
+  run: |
+    ortho render models -o diagrams
     test -z "$(git status --porcelain diagrams)" || { git status diagrams; exit 1; }
 ```
+
+`--format github` shows each problem on its line in the pull request. Give
+the models' path from the repository's root, as here, so the annotations
+find their files.
 
 To stay on one version, use `releases/download/v0.9.0/` in place of
 `releases/latest/download/`.

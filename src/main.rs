@@ -1,7 +1,7 @@
 //! `ortho render`: every view a model declares, one SVG each, or Markdown for a table
-//! of requirements, once or on every save;
-//! `ortho lsp`, the same checks for an editor; and `ortho init`, what a project starts with.
-use clap::{Parser, Subcommand};
+//! of requirements, once or on every save; `ortho check`, a pass or a fail for CI and
+//! agents; `ortho lsp`, the same checks for an editor; and `ortho init`, what a project starts with.
+use clap::{Parser, Subcommand, ValueEnum};
 use ortho::model::views::view_heading;
 use ortho::parser::workspace::parse_sysml_files;
 use ortho::pipeline::render_views;
@@ -34,6 +34,17 @@ enum Command {
         #[arg(short, long)]
         watch: bool,
     },
+    /// Check a model and say every problem it has, exiting 1 if it has any, even a
+    /// warning, and 2 if it cannot be read; nothing is written
+    Check {
+        /// One or more .sysml files or folders, read as one model
+        #[arg(required = true, value_name = "MODELS")]
+        models: Vec<String>,
+        /// How to say the problems: a line each, JSON for agents, or GitHub Actions
+        /// annotations on the lines of a pull request
+        #[arg(long, value_name = "FORMAT", default_value = "text")]
+        format: Format,
+    },
     /// Write AI instructions for Claude Code, GitHub Copilot and other agents into a
     /// folder, so an agent there knows the SysML v2 ortho reads and checks its work
     /// with ortho
@@ -58,9 +69,21 @@ enum Command {
     },
 }
 
+/// How `ortho check` says what it found.
+#[derive(Clone, Copy, ValueEnum)]
+enum Format {
+    /// `Warning: file line n: message`, then how many problems there are
+    Text,
+    /// One JSON object: passed, files, errors, warnings and the problems
+    Json,
+    /// `::warning file=…,line=…::message`, which GitHub Actions shows on the line
+    Github,
+}
+
 fn main() -> ExitCode {
     let (models, out, theme, watching) = match Cli::parse().command {
         Command::Render { models, out, theme, watch } => (models, out, theme, watch),
+        Command::Check { models, format } => return check(&models, format),
         Command::Init { folder, example, force } => {
             return match ortho::init::init(Path::new(&folder), example.as_deref(), force) {
                 Ok(done) => {
@@ -163,6 +186,44 @@ fn render(models: &[String], out: &str, theme: &Theme) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Checks a model and says what it found: exit 0 if nothing, 1 if any problem, a
+/// warning too, and 2 if the model's files cannot be read, so CI can tell a model
+/// with problems from a step set up wrong.
+fn check(models: &[String], format: Format) -> ExitCode {
+    let read = || -> Result<Vec<(String, String)>, String> {
+        let mut sources = Vec::new();
+        for file in model_files(models)? {
+            let bytes = std::fs::read(&file).map_err(|error| format!("{file}: {error}"))?;
+            sources.push((file, String::from_utf8_lossy(&bytes).into_owned()));
+        }
+        Ok(sources)
+    };
+    let sources = match read() {
+        Ok(sources) => sources,
+        Err(message) => {
+            eprintln!("{message}");
+            return ExitCode::from(2);
+        }
+    };
+    let checked = ortho::check::check(sources);
+    match format {
+        Format::Text => {
+            for problem in &checked.problems {
+                println!("{}", problem.line());
+            }
+            println!("{}", checked.summary());
+        }
+        Format::Json => println!("{}", checked.json()),
+        Format::Github => {
+            for problem in &checked.problems {
+                println!("{}", problem.github());
+            }
+            println!("{}", checked.summary());
+        }
+    }
+    if checked.passed() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }
 
 /// How often `--watch` looks at the model files.

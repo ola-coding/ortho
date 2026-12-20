@@ -39,35 +39,35 @@ Decide the breakdown before you write: the system into subsystems and parts, the
 
 ## Check your work with ortho
 
-After every change, render the model's folder and read everything ortho prints:
+After every change, check the model's folder:
 
 ```sh
-ortho render <model folder> -o <a temporary folder>
+ortho check <model folder>
 ```
 
-Write the diagrams into the model's own folder only when asked to update them.
+It writes nothing. It prints one line for each problem, then how many there are, and exits 0 only when there are none; add `--format json` to get them as JSON instead. To see the diagrams, render them into a temporary folder, `ortho render <model folder> -o <a temporary folder>`; write them into the model's own folder only when asked to update them.
 
-- **Errors**, under `Failed to parse:`, are what SysML v2 forbids, or a name that resolves to nothing. ortho draws nothing until they are fixed.
+- **Errors**, each starting `Error:`, are what SysML v2 forbids, or a name that resolves to nothing. ortho draws nothing until they are fixed, so the warnings of drawing wait for them too.
 - **Warnings**, each starting `Warning:`, are views of the model that disagree, or a requirement without an ID. The model draws, but it is not finished.
-- **A view too big for its page** warns too, `Warning: '<view>' is too wide for landscape A4`, or too tall, naming no line, since no line is wrong. Split the view into levels as above, or side by side. Never merge, shorten, rename or delete model elements to make it fit: the model is the truth, and a view is a window onto part of it.
-- **`Skipped`** names a view ortho does not draw, and why.
+- **A view too big for its page** warns too, `Warning: <file> line <n>: '<view>' is too wide for landscape A4`, or too tall, at the line that declares the view, since no line of the model is wrong. Split the view into levels as above, or side by side. Never merge, shorten, rename or delete model elements to make it fit: the model is the truth, and a view is a window onto part of it.
+- **`ortho does not draw`** names a view ortho does not draw, and why.
 
-Each error and model warning names its file and line. Fix every error and every warning before you finish. If you leave a warning, say which one and why.
+Each problem names its file and line. Fix every error and every warning before you finish. If you leave a warning, say which one and why.
 
 ## Fix the cause, not the line
 
-Never delete or comment out the line a problem points at to make it go away. A `perform`, a `satisfy`, a `#refinement dependency` or an `allocate` that no longer resolves means a name changed: find the new name, which the error suggests in a chain such as `beverage.prepareCoffee.storeBeans`, and update the reference. When you rename an element, update every reference to it in every file of the folder, then render again.
+Never delete or comment out the line a problem points at to make it go away. A `perform`, a `satisfy`, a `#refinement dependency` or an `allocate` that no longer resolves means a name changed: find the new name, which the error suggests in a chain such as `beverage.prepareCoffee.storeBeans`, and update the reference. When you rename an element, update every reference to it in every file of the folder, then check again.
 
 ## Say what you know and what you assumed
 
 - **Invent no figures.** Leave out a value the user did not give, or give an assumed one and say so in the element's `doc`, `doc /* Mass assumed: no figure given. */`. Mark a requirement's assumed figure `@StatusInfo { status = StatusKind::tbr; }`. Tell the user which values you assumed.
-- **Claim only checks you ran.** Say the model renders with no errors or warnings only after ortho has said so.
+- **Claim only checks you ran.** Say the model has no errors or warnings only after `ortho check` has said so.
 - **Say what ortho does not draw.** Write what no view draws, such as states or calculations, as LANGUAGE.md's *Parsed, not drawn* describes, and tell the user that no diagram shows it. Never bend it into the shape of a view that draws.
 
 ## Reviewing a model
 
 When asked to review a model rather than change it:
 
-1. Render it, and report every error and warning with its file and line.
+1. Check it with `ortho check`, and report every error and warning with its file and line.
 2. Look for what ortho cannot see: each mistake in MISTAKES.md for which ortho prints nothing; use cases that say how rather than what; requirements that say two things at once or have no figure to check; elements a reader needs explained that have no `doc`; views each about more than one concern or level; layers that import from a layer above.
 3. Report what you found, each with its file and line and the fix you suggest. Change the model only when asked.
