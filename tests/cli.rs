@@ -231,7 +231,9 @@ fn check_fails_on_a_warning_and_says_where_it_is() {
     let lines: Vec<&str> = said.lines().collect();
     assert_eq!(lines.len(), 3, "{said}");
     assert!(lines[0].starts_with(&format!("Warning: {file} line 1: Package 'ScalarValues'")), "{said}");
+    assert!(lines[0].ends_with(" Rename it. [library-package-name]"), "{said}");
     assert!(lines[1].starts_with(&format!("Note: {file} line 4: ortho does not draw 'flows'")), "{said}");
+    assert!(lines[1].ends_with(" [view-kind-not-drawn]"), "{said}");
     assert_eq!(lines[2], "1 warning and 1 note in 1 file.");
     assert!(!folder.join("v.svg").exists() && !folder.join("diagrams").exists());
 }
@@ -256,6 +258,7 @@ fn check_passes_a_model_with_only_notes_on_its_drawing() {
     let said: serde_json::Value = serde_json::from_str(&stdout(&output)).unwrap();
     assert_eq!((said["passed"].clone(), said["notes"].clone()), (serde_json::json!(true), serde_json::json!(1)));
     assert_eq!(said["problems"][0]["severity"], "note");
+    assert_eq!(said["problems"][0]["code"], "view-kind-not-drawn");
 
     let output = ortho(&["check", path(&folder), "--format", "github"]);
     assert!(output.status.success());
@@ -272,9 +275,10 @@ fn check_says_the_problems_as_json() {
     assert_eq!(
         said,
         serde_json::json!({
+            "format": 1, "ortho": env!("CARGO_PKG_VERSION"),
             "passed": false, "files": 1, "errors": 1, "warnings": 0, "notes": 0,
             "problems": [{
-                "severity": "error", "file": file, "line": 2, "column": 14,
+                "severity": "error", "code": "unresolved-name", "file": file, "line": 2, "column": 14,
                 "message": "Could not resolve reference to Definition named 'Missing'.",
             }],
         })
@@ -296,7 +300,7 @@ fn check_annotates_the_lines_of_a_pull_request() {
     assert_eq!(
         stdout(&output),
         format!(
-            "::error file={file},line=2,col=14,title=ortho::Could not resolve reference to Definition named 'Missing'.\n\
+            "::error file={file},line=2,col=14,title=ortho unresolved-name::Could not resolve reference to Definition named 'Missing'.\n\
              1 error in 1 file.\n"
         )
     );

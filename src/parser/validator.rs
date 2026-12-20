@@ -70,18 +70,25 @@ pub fn validate(ast: &Ast, root: NodeId, _text: &str, log: &[Logged], gaps: &Gap
             && !may_name_nothing(ast, logged)
         {
             let offset = ast[logged.reference.node].fields[logged.reference.field as usize].offset as usize;
-            diagnostics.push(Diagnostic { severity: Severity::Error, offset, message: message.clone() });
+            diagnostics.push(Diagnostic {
+                severity: Severity::Error,
+                code: "unresolved-name",
+                offset,
+                message: message.clone(),
+            });
         }
     }
     for node in ast.with_all_contents(root) {
         if gaps.foreign_software.contains(&node) {
-            warn_foreign_end(ast, node, "is not a module the implementation view draws", &mut diagnostics);
+            let problem = "is not a module the implementation view draws";
+            warn_foreign_end(ast, node, problem, "allocated-module-not-drawn", &mut diagnostics);
         }
         if gaps.unhosted.contains(&node) {
             warn_unhosted(ast, node, &mut diagnostics);
         }
         if gaps.foreign_hosts.contains(&node) {
-            warn_foreign_end(ast, node, "is not a part the physical view draws", &mut diagnostics);
+            let problem = "is not a part the physical view draws";
+            warn_foreign_end(ast, node, problem, "allocated-part-not-drawn", &mut diagnostics);
         }
         if gaps.unperformed.contains(&node) {
             warn_unperformed(ast, node, &mut diagnostics);
@@ -139,6 +146,7 @@ fn check_package_not_named_after_library(ast: &Ast, package: NodeId, diagnostics
     };
     if top_level && !ast.flag(package, Prop::IsLibrary) && !name.is_empty() && library_package(name).is_some() {
         diagnostics.push(Diagnostic {
+            code: "library-package-name",
             severity: Severity::Warning,
             offset: offset_of(ast, package, Prop::Name),
             message: format!(
@@ -161,6 +169,7 @@ fn check_end_starts_at_accessible_feature(ast: &Ast, end: NodeId, diagnostics: &
         && ast[target].parent.is_none_or(|owner| ast[owner].ty != Type::PackageDecl)
     {
         diagnostics.push(Diagnostic {
+            code: "feature-through-owner",
             severity: Severity::Error,
             offset: offset_of(ast, end, Prop::Segments),
             message: format!("'{text}' names a feature through its owner. Start at a usage and continue with dots."),
@@ -178,11 +187,18 @@ fn check_subject_before_actors(ast: &Ast, use_case: NodeId, diagnostics: &mut Ve
     if let Some(first) = first
         && ast[first].ty == Type::ActorUsage
     {
+        // The standard's constraint, a use case being a case.
+        let subject_code = if ast[use_case].ty == Type::UseCaseDef {
+            "validateCaseDefinitionSubjectParameterPosition"
+        } else {
+            "validateCaseUsageSubjectParameterPosition"
+        };
         let named = match effective_name(ast, use_case) {
             Some(name) => format!("the subject of '{name}'"),
             None => "the use case's subject".to_string(),
         };
         diagnostics.push(Diagnostic {
+            code: subject_code,
             severity: Severity::Error,
             offset: ast[first].offset as usize,
             message: format!("Declare {named} before its actors: the subject is a use case's first parameter."),
@@ -204,6 +220,7 @@ fn check_perform_target(ast: &Ast, perform: NodeId, diagnostics: &mut Vec<Diagno
     {
         let written: Vec<&str> = segments.iter().map(|segment| ast.reference_text(*segment)).collect();
         diagnostics.push(Diagnostic {
+            code: "validatePerformActionUsageReference",
             severity: Severity::Error,
             offset: offset_of(ast, perform, Prop::Target),
             message: format!("'{}' is not an action or a use case, so it cannot be performed.", written.join(".")),
@@ -214,13 +231,13 @@ fn check_perform_target(ast: &Ast, perform: NodeId, diagnostics: &mut Vec<Diagno
 /// `satisfy` names a requirement: a requirement usage, or one of its kinds, a
 /// concern or a viewpoint, or a requirement a `satisfy requirement` declares.
 fn check_satisfied_requirement(ast: &Ast, satisfy: NodeId, diagnostics: &mut Vec<Diagnostic>) {
-    check_names_requirement(ast, satisfy, "satisfied", diagnostics);
+    check_names_requirement(ast, satisfy, "satisfied", "validateSatisfyRequirementUsageReference", diagnostics);
 }
 
 /// A `verify` names a requirement too: the standard's `verify r;` is a requirement
 /// verification, whose `r` subsets a requirement.
 fn check_verified_requirement(ast: &Ast, verify: NodeId, diagnostics: &mut Vec<Diagnostic>) {
-    check_names_requirement(ast, verify, "verified", diagnostics);
+    check_names_requirement(ast, verify, "verified", "verify-not-requirement", diagnostics);
 }
 
 /// A derivation, as the standard library's DerivationConnections defines it: each
@@ -232,7 +249,8 @@ fn check_derivation(ast: &Ast, connection: NodeId, diagnostics: &mut Vec<Diagnos
     let ends: Vec<NodeId> =
         ast.children(connection, Prop::Members).filter(|member| ast.flag(*member, Prop::IsEnd)).collect();
     for end in &ends {
-        check_names_requirement_by(ast, *end, Prop::Referenced, "an end of a derivation", diagnostics);
+        let (done, code) = ("an end of a derivation", "derivation-end-not-requirement");
+        check_names_requirement_by(ast, *end, Prop::Referenced, done, code, diagnostics);
     }
     let typed_by_model = ast[connection].ty == Type::ConnectionUsage
         && ast.target(connection, Prop::Type).is_some()
@@ -242,24 +260,32 @@ fn check_derivation(ast: &Ast, connection: NodeId, diagnostics: &mut Vec<Diagnos
     }
     let originals: Vec<NodeId> = ends.iter().copied().filter(|end| derivation_role(ast, *end, "original")).collect();
     let derived: Vec<NodeId> = ends.iter().copied().filter(|end| derivation_role(ast, *end, "derive")).collect();
-    let mut problem = |message: String| {
-        diagnostics.push(Diagnostic { severity: Severity::Error, offset: ast[connection].offset as usize, message });
+    let offset = ast[connection].offset as usize;
+    let mut problem = |code: &'static str, message: String| {
+        diagnostics.push(Diagnostic { severity: Severity::Error, code, offset, message });
     };
     if originals.len() != 1 {
-        problem(format!(
-            "A derivation has one original requirement, its end tagged #original, but this one has {}.",
-            originals.len()
-        ));
+        problem(
+            "derivation-one-original",
+            format!(
+                "A derivation has one original requirement, its end tagged #original, but this one has {}.",
+                originals.len()
+            ),
+        );
     }
     if derived.is_empty() {
-        problem("A derivation has one or more requirements derived from the original, its ends tagged #derive, but this one has none.".to_string());
+        problem("derivation-none-derived", "A derivation has one or more requirements derived from the original, its ends tagged #derive, but this one has none.".to_string());
     }
     let named = |end: NodeId| ast.child(end, Prop::Referenced).and_then(|reference| chain_target(ast, reference));
     if let Some(original) = originals.first().and_then(|end| named(*end))
         && derived.iter().any(|end| named(*end) == Some(original))
     {
         let name = effective_name(ast, original).unwrap_or("The original requirement");
-        problem(format!("'{name}' is the original requirement of this derivation, so it cannot be derived in it too."));
+        // The standard library's own name for the rule, in DerivationConnections.
+        problem(
+            "originalNotDerived",
+            format!("'{name}' is the original requirement of this derivation, so it cannot be derived in it too."),
+        );
     }
 }
 
@@ -271,11 +297,24 @@ fn is_unchecked_end_reference(ast: &Ast, reference: NodeId) -> bool {
         .is_some_and(|end| ast.child(end, Prop::Referenced) == Some(reference) && !is_derivation_end(ast, end))
 }
 
-fn check_names_requirement(ast: &Ast, usage: NodeId, done: &str, diagnostics: &mut Vec<Diagnostic>) {
-    check_names_requirement_by(ast, usage, Prop::Requirement, done, diagnostics);
+fn check_names_requirement(
+    ast: &Ast,
+    usage: NodeId,
+    done: &str,
+    code: &'static str,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    check_names_requirement_by(ast, usage, Prop::Requirement, done, code, diagnostics);
 }
 
-fn check_names_requirement_by(ast: &Ast, usage: NodeId, prop: Prop, done: &str, diagnostics: &mut Vec<Diagnostic>) {
+fn check_names_requirement_by(
+    ast: &Ast,
+    usage: NodeId,
+    prop: Prop,
+    done: &str,
+    code: &'static str,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
     let Some(end) = ast.child(usage, prop) else {
         return;
     };
@@ -291,6 +330,7 @@ fn check_names_requirement_by(ast: &Ast, usage: NodeId, prop: Prop, done: &str, 
     };
     if !is_requirement {
         diagnostics.push(Diagnostic {
+            code,
             severity: Severity::Error,
             offset: offset_of(ast, usage, prop),
             message: format!("'{}' is not a requirement, so it cannot be {done}.", written_chain(ast, end)),
@@ -331,6 +371,7 @@ fn check_typed_by_part_definition(ast: &Ast, part: NodeId, diagnostics: &mut Vec
     let usage = if ast[part].ty == Type::ActorUsage { "An actor" } else { "A part" };
     let name = ast.text(definition, Prop::Name).unwrap_or("");
     diagnostics.push(Diagnostic {
+        code: "validatePartUsagePartDefinition",
         severity: Severity::Error,
         offset: offset_of(ast, part, Prop::Type),
         message: format!("'{name}' is {} {kind} definition. {usage} is typed by a part definition.", article(kind)),
@@ -508,6 +549,7 @@ fn unhosted_software(ast: &Ast, roots: &[NodeId]) -> HashSet<NodeId> {
 fn warn_unhosted(ast: &Ast, software: NodeId, diagnostics: &mut Vec<Diagnostic>) {
     let named = effective_name(ast, software).map_or("This software".to_string(), |name| format!("'{name}'"));
     diagnostics.push(Diagnostic {
+        code: "unhosted-software",
         severity: Severity::Warning,
         offset: offset_of(ast, software, Prop::Name),
         message: format!(
@@ -516,9 +558,10 @@ fn warn_unhosted(ast: &Ast, software: NodeId, diagnostics: &mut Vec<Diagnostic>)
     });
 }
 
-fn warn_foreign_end(ast: &Ast, end: NodeId, problem: &str, diagnostics: &mut Vec<Diagnostic>) {
+fn warn_foreign_end(ast: &Ast, end: NodeId, problem: &str, code: &'static str, diagnostics: &mut Vec<Diagnostic>) {
     let written: Vec<&str> = ast.texts(end, Prop::Segments).collect();
     diagnostics.push(Diagnostic {
+        code,
         severity: Severity::Warning,
         offset: ast[end].offset as usize,
         message: format!(
@@ -574,6 +617,7 @@ fn collect_leaves(ast: &Ast, function: NodeId, seen: &mut HashSet<NodeId>, leave
 fn warn_unperformed(ast: &Ast, function: NodeId, diagnostics: &mut Vec<Diagnostic>) {
     let named = effective_name(ast, function).map_or("this function".to_string(), |name| format!("'{name}'"));
     diagnostics.push(Diagnostic {
+        code: "unperformed-function",
         severity: Severity::Warning,
         offset: offset_of(ast, function, Prop::Name),
         message: format!(
@@ -639,6 +683,7 @@ fn unrefined_use_cases(ast: &Ast, roots: &[NodeId]) -> HashSet<NodeId> {
 fn warn_unrefined_use_case(ast: &Ast, use_case: NodeId, diagnostics: &mut Vec<Diagnostic>) {
     let named = effective_name(ast, use_case).map_or("this use case".to_string(), |name| format!("'{name}'"));
     diagnostics.push(Diagnostic {
+        code: "unrefined-use-case",
         severity: Severity::Warning,
         offset: offset_of(ast, use_case, Prop::Name),
         message: format!(
@@ -696,6 +741,7 @@ fn top_of_tree(ast: &Ast, function: NodeId) -> NodeId {
 fn warn_unrefined(ast: &Ast, tree: NodeId, diagnostics: &mut Vec<Diagnostic>) {
     let named = effective_name(ast, tree).map_or("This tree".to_string(), |name| format!("'{name}'"));
     diagnostics.push(Diagnostic {
+        code: "unrefined-function-tree",
         severity: Severity::Warning,
         offset: offset_of(ast, tree, Prop::Name),
         message: format!(
@@ -769,6 +815,7 @@ fn unidentified_requirements(ast: &Ast, roots: &[NodeId]) -> (HashSet<NodeId>, H
 fn warn_unsatisfied(ast: &Ast, requirement: NodeId, diagnostics: &mut Vec<Diagnostic>) {
     let named = effective_name(ast, requirement).map_or("this requirement".to_string(), |name| format!("'{name}'"));
     diagnostics.push(Diagnostic {
+        code: "unsatisfied-requirement",
         severity: Severity::Warning,
         offset: offset_of(ast, requirement, Prop::Name),
         message: format!(
@@ -780,6 +827,7 @@ fn warn_unsatisfied(ast: &Ast, requirement: NodeId, diagnostics: &mut Vec<Diagno
 fn warn_unverified(ast: &Ast, requirement: NodeId, diagnostics: &mut Vec<Diagnostic>) {
     let named = effective_name(ast, requirement).map_or("this requirement".to_string(), |name| format!("'{name}'"));
     diagnostics.push(Diagnostic {
+        code: "unverified-requirement",
         severity: Severity::Warning,
         offset: offset_of(ast, requirement, Prop::Name),
         message: format!(
@@ -793,6 +841,7 @@ fn warn_without_id(ast: &Ast, requirement: NodeId, diagnostics: &mut Vec<Diagnos
     let named = name.map_or("This requirement".to_string(), |name| format!("'{name}'"));
     let example = name.map_or("requirement <'REQ-1'>".to_string(), |name| format!("requirement <'REQ-1'> '{name}'"));
     diagnostics.push(Diagnostic {
+        code: "requirement-without-id",
         severity: Severity::Warning,
         offset: offset_of(ast, requirement, Prop::Name),
         message: format!(
@@ -805,6 +854,7 @@ fn warn_same_id(ast: &Ast, requirement: NodeId, first: NodeId, diagnostics: &mut
     let id = ast.text(requirement, Prop::ShortName).unwrap_or("");
     let other = effective_name(ast, first).map_or("another requirement".to_string(), |name| format!("'{name}'"));
     diagnostics.push(Diagnostic {
+        code: "duplicate-requirement-id",
         severity: Severity::Warning,
         offset: offset_of(ast, requirement, Prop::ShortName),
         message: format!("'{id}' is the ID of {other} too. Give each requirement an ID of its own."),

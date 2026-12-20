@@ -46,6 +46,9 @@ use serde_json::{Value, json};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem {
     pub level: Level,
+    /// The rule broken, a name that stays the same from release to release; see
+    /// the table in README.md.
+    pub code: &'static str,
     /// The file as it was named, with forward slashes, and the line and column there,
     /// both counted from 1; none for a problem of the whole model.
     pub place: Option<(String, usize, usize)>,
@@ -53,13 +56,13 @@ pub struct Problem {
 }
 
 impl Problem {
-    fn at(level: Level, path: &str, text: &str, offset: usize, message: String) -> Problem {
+    fn at(level: Level, code: &'static str, path: &str, text: &str, offset: usize, message: String) -> Problem {
         let (line, column) = position(text, offset.min(text.len()));
-        Problem { level, place: Some((path.to_string(), line, column)), message }
+        Problem { level, code, place: Some((path.to_string(), line, column)), message }
     }
 
-    /// `Warning: file line n: message`, as `ortho render` warns, or `Error: …` or
-    /// `Note: …`.
+    /// `Warning: file line n: message [code]`, as `ortho render` warns with the code
+    /// added, or `Error: …` or `Note: …`.
     pub fn line(&self) -> String {
         let severity = match self.level {
             Level::Error => "Error",
@@ -67,14 +70,14 @@ impl Problem {
             Level::Note => "Note",
         };
         match &self.place {
-            Some((file, line, _)) => format!("{severity}: {file} line {line}: {}", self.message),
-            None => format!("{severity}: {}", self.message),
+            Some((file, line, _)) => format!("{severity}: {file} line {line}: {} [{}]", self.message, self.code),
+            None => format!("{severity}: {} [{}]", self.message, self.code),
         }
     }
 
     /// A GitHub Actions workflow command, which shows the problem on the line of the
-    /// pull request it is about: `::warning file=…,line=…,col=…::message`, a note as
-    /// `::notice`.
+    /// pull request it is about: `::warning file=…,line=…,col=…,title=ortho code::message`,
+    /// a note as `::notice`.
     pub fn github(&self) -> String {
         let severity = match self.level {
             Level::Note => "notice",
@@ -84,7 +87,7 @@ impl Problem {
             Some((file, line, column)) => format!(" file={},line={line},col={column},", property(file)),
             None => " ".to_string(),
         };
-        format!("::{severity}{place}title=ortho::{}", data(&self.message))
+        format!("::{severity}{place}title=ortho {}::{}", property(self.code), data(&self.message))
     }
 
     pub fn json(&self) -> Value {
@@ -93,7 +96,7 @@ impl Problem {
             Some((file, line, column)) => (json!(file), json!(line), json!(column)),
             None => (Value::Null, Value::Null, Value::Null),
         };
-        json!({ "severity": severity, "file": file, "line": line, "column": column, "message": self.message })
+        json!({ "severity": severity, "code": self.code, "file": file, "line": line, "column": column, "message": self.message })
     }
 }
 
@@ -106,6 +109,46 @@ fn data(text: &str) -> String {
 fn property(text: &str) -> String {
     data(text).replace(':', "%3A").replace(',', "%2C")
 }
+
+/// Every code a problem may have, with its level, as README.md lists them. A code
+/// stays once released: a rule that changes gets a new one.
+pub const CODES: &[(&str, Level)] = &[
+    // What SysML v2 forbids. The standard's own name where it has one: a constraint
+    // of the language (`validate…`) or of its library (`originalNotDerived`).
+    ("syntax", Level::Error),
+    ("unresolved-name", Level::Error),
+    ("feature-through-owner", Level::Error),
+    ("validatePartUsagePartDefinition", Level::Error),
+    ("validatePerformActionUsageReference", Level::Error),
+    ("validateSatisfyRequirementUsageReference", Level::Error),
+    ("validateCaseDefinitionSubjectParameterPosition", Level::Error),
+    ("validateCaseUsageSubjectParameterPosition", Level::Error),
+    ("verify-not-requirement", Level::Error),
+    ("derivation-end-not-requirement", Level::Error),
+    ("derivation-one-original", Level::Error),
+    ("derivation-none-derived", Level::Error),
+    ("originalNotDerived", Level::Error),
+    // What keeps ortho from writing the views.
+    ("view-file-taken", Level::Error),
+    // Valid SysML v2, but not portable, consistent or finished.
+    ("library-package-name", Level::Warning),
+    ("duplicate-requirement-id", Level::Warning),
+    ("requirement-without-id", Level::Warning),
+    ("unrefined-use-case", Level::Warning),
+    ("unrefined-function-tree", Level::Warning),
+    ("unperformed-function", Level::Warning),
+    ("unhosted-software", Level::Warning),
+    ("allocated-module-not-drawn", Level::Warning),
+    ("allocated-part-not-drawn", Level::Warning),
+    ("unsatisfied-requirement", Level::Warning),
+    ("unverified-requirement", Level::Warning),
+    // About the drawing only.
+    ("view-too-big", Level::Note),
+    ("view-kind-not-drawn", Level::Note),
+];
+
+/// The version of the shape of `--format json`.
+pub const JSON_FORMAT: u32 = 1;
 
 /// What checking a model found.
 #[derive(Debug, Default)]
@@ -142,8 +185,12 @@ impl Checked {
         }
     }
 
+    /// What `--format json` writes. `format` is the version of this shape: it goes up
+    /// only when a field changes or goes, not when one is added.
     pub fn json(&self) -> Value {
         json!({
+            "format": JSON_FORMAT,
+            "ortho": env!("CARGO_PKG_VERSION"),
             "passed": self.passed(),
             "files": self.files,
             "errors": self.count(Level::Error),
@@ -157,6 +204,19 @@ impl Checked {
 /// Checks a model given as its files' paths and texts, read as one. A model with
 /// errors is not drawn, so what drawing it would warn of waits until they are fixed.
 pub fn check(sources: Vec<(String, String)>) -> Checked {
+    let checked = gather(sources);
+    for problem in &checked.problems {
+        debug_assert!(
+            CODES.contains(&(problem.code, problem.level)),
+            "{} is not in CODES as a {:?}",
+            problem.code,
+            problem.level
+        );
+    }
+    checked
+}
+
+fn gather(sources: Vec<(String, String)>) -> Checked {
     let files = sources.len();
     let texts = sources.clone();
     let workspace = match Workspace::load(sources) {
@@ -166,7 +226,7 @@ pub fn check(sources: Vec<(String, String)>) -> Checked {
                 .into_iter()
                 .map(|(index, error)| {
                     let (path, text) = &texts[index];
-                    Problem::at(Level::Error, path, text, error.offset, error.message)
+                    Problem::at(Level::Error, "syntax", path, text, error.offset, error.message)
                 })
                 .collect();
             return Checked { problems, files };
@@ -177,7 +237,14 @@ pub fn check(sources: Vec<(String, String)>) -> Checked {
         for diagnostic in &document.diagnostics {
             let message = diagnostic.message.clone();
             let level = Level::of(diagnostic.severity);
-            problems.push(Problem::at(level, &document.path, &document.text, diagnostic.offset, message));
+            problems.push(Problem::at(
+                level,
+                diagnostic.code,
+                &document.path,
+                &document.text,
+                diagnostic.offset,
+                message,
+            ));
         }
     }
     if problems.iter().any(|problem| problem.level == Level::Error) {
@@ -191,22 +258,23 @@ pub fn check(sources: Vec<(String, String)>) -> Checked {
             let mut found = Vec::new();
             for skipped in rendering.skipped {
                 let message = format!("ortho does not draw '{}': {}", view_heading(ast, skipped.view), skipped.reason);
-                found.push((skipped.view, message));
+                found.push((skipped.view, "view-kind-not-drawn", message));
             }
             for rendered in rendering.rendered {
                 if let Some(warning) = rendered.warning {
-                    found.push((rendered.view, warning));
+                    found.push((rendered.view, "view-too-big", warning));
                 }
             }
-            for (view, message) in found {
+            for (view, code, message) in found {
                 let root = ast.root_of(view);
                 if let Some(document) = workspace.documents.iter().find(|document| document.root == root) {
                     let offset = ast[view].offset as usize;
-                    problems.push(Problem::at(Level::Note, &document.path, &document.text, offset, message));
+                    problems.push(Problem::at(Level::Note, code, &document.path, &document.text, offset, message));
                 }
             }
         }
-        Err(message) => problems.push(Problem { level: Level::Error, place: None, message }),
+        // Two views that would be written to one file.
+        Err(message) => problems.push(Problem { level: Level::Error, code: "view-file-taken", place: None, message }),
     }
     Checked { problems, files }
 }

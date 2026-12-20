@@ -43,7 +43,7 @@ After every change, check the model's folder:
 ortho check <model folder>
 ```
 
-It writes nothing. It prints one line for each problem, then how many there are, and exits 0 only when there is no error or warning; add `--format json` to get them as JSON instead. To see the diagrams, render them into a temporary folder, `ortho render <model folder> -o <a temporary folder>`; write them into the model's own folder only when asked to update them.
+It writes nothing. It prints one line for each problem, then how many there are, and exits 0 only when there is no error or warning; add `--format json` to get them as JSON instead. Each problem ends with its code in brackets, such as `[unrefined-use-case]`, which stays the same from release to release; a code starting `validate` is the SysML v2 standard's own name for the rule. To see the diagrams, render them into a temporary folder, `ortho render <model folder> -o <a temporary folder>`; write them into the model's own folder only when asked to update them.
 
 - **Errors**, each starting `Error:`, are what SysML v2 forbids, or a name that resolves to nothing. ortho draws nothing until they are fixed, so the warnings of drawing wait for them too.
 - **Warnings**, each starting `Warning:`, are views of the model that disagree, or a requirement without an ID. The model draws, but it is not finished.
