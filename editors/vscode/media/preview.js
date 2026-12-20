@@ -8,11 +8,11 @@
   // @ts-ignore acquireVsCodeApi is given to webviews by VS Code
   const vscode = acquireVsCodeApi();
   const tabs = /** @type {HTMLElement} */ (document.getElementById('tabs'));
-  const status = /** @type {HTMLElement} */ (document.getElementById('status'));
   const messages = /** @type {HTMLElement} */ (document.getElementById('messages'));
   const diagram = /** @type {HTMLElement} */ (document.getElementById('diagram'));
   const actions = /** @type {HTMLElement} */ (document.getElementById('actions'));
-  const header = /** @type {HTMLElement} */ (document.querySelector('header'));
+  // What scrolls: all below the header, which stays put.
+  const page = /** @type {HTMLElement} */ (document.getElementById('page'));
   const picker = /** @type {HTMLSelectElement} */ (document.getElementById('zoom'));
   const saveOne = /** @type {HTMLButtonElement} */ (document.getElementById('save-one'));
   const saveAll = /** @type {HTMLButtonElement} */ (document.getElementById('save-all'));
@@ -234,7 +234,9 @@
   /**
    * The room Fit fills: the panel's width, and its height under the header, less what
    * the view shows besides its diagram (the way back up, the summary, the padding), and
-   * a pixel or two, so that no scroll bar comes and goes.
+   * a pixel or two, so that no scroll bar comes and goes. What ortho reported, above
+   * the view, is left out, so that a diagram does not shrink and grow as the model is
+   * typed and its problems come and go.
    */
   function room() {
     if (!drawn) return { width: 0, height: 0 };
@@ -242,7 +244,7 @@
     const rest = diagram.getBoundingClientRect().height - drawn.svg.getBoundingClientRect().height;
     return {
       width: diagram.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 2,
-      height: window.innerHeight - header.offsetHeight - rest - 2,
+      height: page.clientHeight - rest - 2,
     };
   }
 
@@ -269,7 +271,7 @@
     drawAt(scale);
     if (point) {
       const by = zoom.keep(point, before, drawn.svg.getBoundingClientRect());
-      window.scrollBy(by.x, by.y);
+      page.scrollBy(by.x, by.y);
     }
     // A click on the background zooms in or out, to Fit or to actual size.
     diagram.classList.toggle('zooms-out', scaleOf(zoom.toggled(at)) < scale);
@@ -286,7 +288,8 @@
 
   /**
    * Zooms the diagram on screen to `to`, keeping the point at `point` in the window, or
-   * else the middle of the panel, where it is; Fit shows the page from the top.
+   * else the middle of what shows under the header, where it is; Fit shows the page
+   * from the top.
    * @param {'fit' | number} to
    * @param {{ x: number, y: number }} [point]
    */
@@ -296,9 +299,10 @@
     save();
     if (to === 'fit') {
       showZoom();
-      window.scrollTo(0, 0);
+      page.scrollTo(0, 0);
     } else {
-      showZoom(point ?? { x: window.innerWidth / 2, y: (header.offsetHeight + window.innerHeight) / 2 });
+      const shows = page.getBoundingClientRect();
+      showZoom(point ?? { x: shows.left + page.clientWidth / 2, y: shows.top + page.clientHeight / 2 });
     }
   }
 
@@ -545,10 +549,7 @@
 
   window.addEventListener('message', (event) => {
     const data = event.data;
-    if (data.type === 'busy') {
-      status.textContent = 'Rendering…';
-    } else if (data.type === 'missing') {
-      status.textContent = '';
+    if (data.type === 'missing') {
       showActions('none');
       messages.replaceChildren();
       const node = message(
@@ -568,7 +569,6 @@
       messages.replaceChildren();
       for (const error of data.errors) message(error, 'error');
       for (const note of data.notes) message(note, data.failed ? 'error' : 'info');
-      const time = new Date().toLocaleTimeString();
       if (data.views.length > 0) {
         views = data.views;
         requirements = data.requirements ?? { byId: {}, byName: {} };
@@ -576,16 +576,13 @@
         showSelected();
         diagram.classList.remove('stale');
         showActions('current');
-        status.textContent = `${data.model}: ${views.length} view${views.length === 1 ? '' : 's'}, ${time}`;
       } else if (views.length > 0) {
         // The model does not load now: the last diagrams stay, faded, until it does.
         diagram.classList.add('stale');
         showActions('stale');
-        status.textContent = `${data.model}: not rendered, ${time}`;
       } else {
         diagram.replaceChildren(element('p', { class: 'empty' }, 'No diagrams yet.'));
         showActions('none');
-        status.textContent = `${data.model}: not rendered, ${time}`;
       }
     }
   });

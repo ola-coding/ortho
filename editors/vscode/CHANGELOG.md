@@ -10,6 +10,12 @@ The extension has the version of the ortho it carries.
   from 50% to 400%, and Ctrl+mouse wheel, or a pinch on a touchpad, zooms
   around the pointer. A click on the background still switches between Fit
   and actual size, and each view keeps its zoom while the model is edited.
+  The header stays in view however far a zoomed diagram is scrolled.
+- **A quieter header:** the line naming the model, its number of views and
+  the time of the last render is gone, leaving the header room to stay on
+  one row. The panel's title names the model, and a model that does not load
+  fades its views and shows why. The zoom picker and the save buttons take
+  the line's place at the right.
 
 ## 0.9.0 (2026-12-07)
 

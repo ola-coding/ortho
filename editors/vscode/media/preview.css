@@ -1,15 +1,28 @@
+/* The header stays put, and only what is below it scrolls, so that a diagram zoomed in
+   and scrolled far to the side leaves the tabs, the zoom picker and the save buttons in
+   view (#71). */
+html,
 body {
+  height: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   color: var(--vscode-foreground);
   background: var(--vscode-editor-background);
   font-family: var(--vscode-font-family);
   font-size: var(--vscode-font-size);
 }
+#page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
 header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,9 +36,13 @@ nav {
   flex-wrap: wrap;
   gap: 4px;
 }
+/* The zoom picker and the save buttons, at the right end of the header. The panel's
+   title names the model, and a model that does not load fades its views and shows
+   why, so the header shows no status of its own. */
 #actions {
   display: flex;
   gap: 4px;
+  margin-left: auto;
 }
 #actions[hidden] {
   display: none;
@@ -67,11 +84,6 @@ nav button:focus-visible,
 #actions button:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: 1px;
-}
-#status {
-  margin-left: auto;
-  color: var(--vscode-descriptionForeground);
-  white-space: nowrap;
 }
 #messages:empty {
   display: none;
@@ -222,9 +234,9 @@ main.stale .doc {
 .doc h3 {
   font-size: 1.25em;
 }
-/* A heading moved to stays clear of the sticky header. */
+/* A heading moved to keeps a little room above it. */
 .doc [data-anchor] {
-  scroll-margin-top: 60px;
+  scroll-margin-top: 12px;
 }
 .doc p {
   margin: 0 0 0.8em;
