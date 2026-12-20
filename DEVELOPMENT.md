@@ -475,8 +475,8 @@ Done:
   problem `render` and `lsp` find, with its file, line and column, and exits
   1 on any error or warning, and 2 when the files cannot be read; a note on
   the drawing (too big for A4, a view kind ortho does not draw) passes,
-  decided with Ola on 2026-12-20. Each problem has a stable code, the
-  standard's constraint name where it has one (`CODES` in `src/check.rs`,
+  decided with Ola on 2026-12-20. Each problem has a short stable code,
+  and the standard's constraint name as its rule where it has one (`CODES` in `src/check.rs`,
   listed in the README, kept in step by `tests/check.rs`), and the JSON a
   `format` version. `--format
   json` for agents, `--format github` for annotations on a pull request. The

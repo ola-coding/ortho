@@ -13,11 +13,13 @@ pub enum Severity {
 #[derive(Debug)]
 pub struct Diagnostic {
     pub severity: Severity,
-    /// A name for the rule broken that stays the same from release to release, for
-    /// `ortho check` to give: the standard's own name for it where it has one, such
-    /// as `validatePartUsagePartDefinition`, and otherwise ortho's, such as
-    /// `unrefined-use-case`.
+    /// A short name for the problem that stays the same from release to release, for
+    /// `ortho check` to give, such as `part-type` or `unrefined-use-case`.
     pub code: &'static str,
+    /// The standard's own name for the rule broken, when the rule is the standard's:
+    /// a constraint of the language as OMG's pilot implementation reports it, such
+    /// as `validatePartUsagePartDefinition`, or of its library.
+    pub rule: Option<&'static str>,
     /// Where, in bytes.
     pub offset: usize,
     pub message: String,
