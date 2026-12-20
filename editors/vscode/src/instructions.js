@@ -42,7 +42,7 @@ const EDITOR = `
 
 Run \`ortho\`. In a VS Code terminal, the Ortho extension puts the ortho it runs first on the PATH. If \`ortho\` is not found, look in the \`bin\` folder of the Ortho extension, under \`~/.vscode/extensions/\` (\`~/.cursor/extensions/\` in Cursor), then try \`~/.cargo/bin/ortho\` or the path in the VS Code setting \`ortho.path\`. To install it: \`cargo install ortho\`, or download it from https://github.com/ola-coding/ortho/releases.
 
-The extension's *Ortho: Open Example* command copies either example model into the workspace.
+The extension's *Ortho: Open Example* command copies an example model into the workspace: a coffee machine, a survey drone or a web shop.
 `;
 
 /** A copied file without the comment that says where it was copied from. */

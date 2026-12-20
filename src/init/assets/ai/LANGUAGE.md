@@ -177,9 +177,7 @@ view 'Implementation view — Ordering' : StandardViewDefinitions::GeneralView {
 The shop's view stacks the applications above the platform, the applications
 naming `Ordering` and linked to their view, which draws `Ordering` closed and
 linked to its own. The platform has no view below, so its band draws `Lambda`
-and `DynamoDB` in full. Use cases, scenarios and deployments have no levels:
-split them into views side by side, each exposing a package or scenario of
-its own.
+and `DynamoDB` in full.
 
 ## Use case view
 

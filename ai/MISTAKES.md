@@ -1,7 +1,8 @@
 # Mistakes to avoid
 
 Mistakes agents make in SysML v2 models that ortho draws, each with the wrong
-shape, what ortho prints for it and the right shape. Where ortho prints
+shape, what `ortho check` prints for it after the file and line, its code in
+brackets, and the right shape. Where ortho prints
 nothing, the model loads but says something other than what was meant: look
 for these yourself. The rules behind them are on
 [LANGUAGE.md](../LANGUAGE.md) and [VIEWS.md](../VIEWS.md). A test checks that
@@ -20,7 +21,7 @@ package Hardware {
 }
 ```
 
-ortho prints: `Expected ';', '{' or '}' but found 'def'.`
+ortho prints: `Expected ';', '{' or '}' but found 'def'. [syntax]`
 
 ```sysml
 package Hardware {
@@ -67,7 +68,7 @@ package Hardware {
 }
 ```
 
-ortho prints: `Expected ';' or '{' but found 'frame'.`
+ortho prints: `Expected ';' or '{' but found 'frame'. [syntax]`
 
 ```sysml
 package Hardware {
@@ -91,7 +92,7 @@ package Hardware {
 }
 ```
 
-ortho prints: `Expected a declaration or an expression but found 'import'.`
+ortho prints: `Expected a declaration or an expression but found 'import'. [syntax]`
 
 ```sysml
 package Hardware {
@@ -110,7 +111,7 @@ package Requirements {
 }
 ```
 
-ortho prints: `Package 'Requirements' has the name of a standard library package and hides it, and other tools may find the library's instead. Rename it.`
+ortho prints: `Package 'Requirements' has the name of a standard library package and hides it, and other tools may find the library's instead. Rename it. [library-package-name]`
 
 ```sysml
 package DroneRequirements {
@@ -161,7 +162,7 @@ package Machine {
 }
 ```
 
-ortho prints: `'Brew' is an action definition. A part is typed by a part definition.`
+ortho prints: `'Brew' is an action definition. A part is typed by a part definition. [part-type]`
 
 ```sysml
 package Machine {
@@ -199,7 +200,7 @@ package Hardware {
 }
 ```
 
-ortho prints: `'Functions::MakeBeverage::prepareWater' names a feature through its owner. Start at a usage and continue with dots.`
+ortho prints: `'Functions::MakeBeverage::prepareWater' names a feature through its owner. Start at a usage and continue with dots. [feature-through-owner]`
 
 ```sysml
 package Functions {
@@ -244,7 +245,7 @@ package Deployment {
 }
 ```
 
-ortho prints: `Could not resolve reference to Feature named 'RecipeEngine'.`
+ortho prints: `Could not resolve reference to Feature named 'RecipeEngine'. [unresolved-name]`
 
 ```sysml
 package Application {
@@ -295,7 +296,7 @@ package SystemUseCases {
 }
 ```
 
-ortho prints: `Could not resolve reference to Feature named 'MakeEspresso'.`
+ortho prints: `Could not resolve reference to Feature named 'MakeEspresso'. [unresolved-name]`
 
 ```sysml
 package SystemUseCases {
@@ -337,7 +338,7 @@ package SystemUseCases {
 }
 ```
 
-ortho prints: `Declare the subject of 'descale' before its actors: the subject is a use case's first parameter.`
+ortho prints: `Declare the subject of 'descale' before its actors: the subject is a use case's first parameter. [subject-first]`
 
 ```sysml
 package SystemUseCases {
@@ -425,7 +426,7 @@ package Deployment {
 }
 ```
 
-ortho prints: `No part or module of the implementation or physical view performs 'heatWater'. Perform it, or a function above it, in the one that realizes it.`
+ortho prints: `No part or module of the implementation or physical view performs 'heatWater'. Perform it, or a function above it, in the one that realizes it. [unperformed-function]`
 
 ```sysml
 package Functions {
@@ -575,7 +576,7 @@ package SystemRequirements {
 }
 ```
 
-ortho prints: `'Water capacity' has no ID for the table of requirements to list it by. Give it one as its short name, as in requirement <'REQ-1'> 'Water capacity'.`
+ortho prints: `'Water capacity' has no ID for the table of requirements to list it by. Give it one as its short name, as in requirement <'REQ-1'> 'Water capacity'. [requirement-without-id]`
 
 ```sysml
 package SystemRequirements {
@@ -613,7 +614,7 @@ package Hardware {
 }
 ```
 
-ortho prints: `'beverage.heatWater' is not a requirement, so it cannot be satisfied.`
+ortho prints: `'beverage.heatWater' is not a requirement, so it cannot be satisfied. [satisfy-target]`
 
 ```sysml
 package Functions {
@@ -742,7 +743,7 @@ package Hardware {
 }
 ```
 
-ortho prints: `Expected ';' or '{' but found '.'.`
+ortho prints: `Expected ';' or '{' but found '.'. [syntax]`
 
 ```sysml
 package Hardware {

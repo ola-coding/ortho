@@ -65,39 +65,12 @@ views. Click a diagram to see it full size.
   </tr>
 </table>
 
-| View | Shows | Drawn from what you write |
-| --- | --- | --- |
-| Use case | How the system is used, and by whom | `use case`, `subject`, `actor`, `include` |
-| Logical | What the system does: a tree of functions, the use case each refines, and the states it runs them in | `action def`, `action`, `#refinement dependency`, `state def`, `transition` |
-| Implementation | The static structure of the software: packages, modules, their APIs and the functions they perform | `package`, `part def`, `port`, `perform` |
-| Physical | The product itself: its parts, their ports, how they are wired and what flows between them | `part`, `port`, `connect`, `interface`, `flow` |
-| Deployment | Which hardware runs which software | `allocate` |
-| Process | How the software modules talk at run time, as a sequence of messages | `occurrence def`, `message` |
-
+The requirements are written rather than drawn: a specification in Markdown,
+which GitHub shows as it is, a box for each requirement and what satisfies
+and verifies it, as the
+[coffee machine's](examples/coffee-machine/diagrams/requirements-coffee-machine.md).
 A model needs only the views it wants. [VIEWS.md](VIEWS.md) says what each
 view is for, and [LANGUAGE.md](LANGUAGE.md) what to write for it.
-
-## Requirements
-
-A `GridView` of requirements is written rather than drawn: a specification in
-Markdown, which GitHub shows as it is, with a box for each requirement's ID,
-statement, rationale, status and formal part, and a traceability table
-linking each to the parts and modules that satisfy it and the verification
-cases that verify it.
-This requirement, with `satisfy 'Water capacity';` in the water tank's part
-def, is written as the
-[coffee machine's](examples/coffee-machine/diagrams/requirements-coffee-machine.md)
-REQ-5:
-
-```sysml
-requirement <'REQ-5'> 'Water capacity' {
-    doc /* The machine shall hold at least 1.5 L of water. */
-    @Rationale { text = "About a day's coffee for a household of four, so the tank needs filling once a day at most."; }
-    subject machine : CoffeeMachine;
-    attribute capacity : VolumeValue;
-    require constraint { capacity >= 1.5 [L] }
-}
-```
 
 ## Install
 
@@ -176,16 +149,14 @@ ortho lsp
   `logical-view.svg`, and `view <logical> 'Logical view'` writes
   `logical.svg`. A `GridView` of requirements is written as `.md` instead.
   `--watch` renders again on every save. A view too big to read on its page
-  is still drawn, with a warning: [split it into levels](VIEWS.md#levels-and-layers).
+  is still drawn, with a note: [split it into levels](VIEWS.md#levels-and-layers).
 - **`check`** reads the model as `render` does, writes nothing, and prints
-  every problem with its file and line, then how many there are. It exits 1
+  every problem with its file, line and [code](#problem-codes). It exits 1
   on any error, which is what SysML v2 forbids, or warning, a model that is
   valid but not consistent or finished; 2 when the files cannot be read; and
-  0 otherwise. A note on the drawing, a view too big for its page or of a
-  kind ortho does not draw, is printed but passes.
-  Each problem ends with its code, such as `[unrefined-use-case]`; see
-  [Problem codes](#problem-codes). `--format json` gives the problems as JSON, for
-  agents; `--format github` as annotations on the lines of a pull request.
+  0 otherwise, notes on the drawing included. `--format json` gives the
+  problems as JSON, for agents; `--format github` as annotations on the lines
+  of a pull request.
 - **`init`** writes AI instructions into the folder: a skill for Claude Code,
   instructions for GitHub Copilot and an `AGENTS.md` for other agents.
   `--example` also copies an example model.
@@ -193,6 +164,8 @@ ortho lsp
   that speaks LSP: problems as you type; go to definition, hover, find
   references and rename; an outline; completion; and a live preview of the
   diagrams and the requirements in your browser, drawn as you type.
+
+`render`, `init` and `lsp` exit 0 when they succeed and 1 when they fail.
 
 ## In CI
 
@@ -217,18 +190,16 @@ diagram changed, since rendering is deterministic. In GitHub Actions:
 the models' path from the repository's root, as here, so the annotations
 find their files.
 
-To stay on one version, use `releases/download/v0.9.0/` in place of
-`releases/latest/download/`.
+A new release may redraw a diagram, so pin the version a pipeline uses,
+`releases/download/v1.0.0/` in place of `releases/latest/download/`, and
+upgrade on purpose.
 
 ## Problem codes
 
-`ortho check` gives each problem a short code that stays the same from release
-to release, so a pipeline or an agent can act on it without reading the
-message. Where the rule is the SysML v2 standard's own, the table gives the
-standard's name for it too: a constraint of the language, as OMG's pilot
-implementation reports it, or of its library. The JSON of `--format json`
-has it as `"rule"` beside `"code"`, and `"format": 1`, which goes up only if
-a field changes or goes away.
+Each problem has a short code that stays the same from release to release,
+so a pipeline or an agent can act on it without reading the message. Where
+the rule is the SysML v2 standard's own, the table gives its name too, as
+OMG's pilot implementation reports it; the JSON has it as `"rule"`.
 
 | Code | Level | What it means | Standard's rule |
 |---|---|---|---|
@@ -278,19 +249,16 @@ the first two beside the model source.
 
 ## Limits
 
-- **Six views, not every SysML v2 diagram.** States, calculations and
-  constraints load, but no view draws them yet
+- **Six views, not every SysML v2 diagram.** Calculations, constraints and
+  the rest of SysML v2 load, but no view draws them
   ([LANGUAGE.md](LANGUAGE.md#parsed-not-drawn)).
-- **Requirements as a table, not a diagram.** The table says what each
-  requirement is derived from, and what satisfies and verifies it; no view
-  draws requirements as boxes and arrows.
+- **Requirements as a table, not a diagram.**
 - **No standard library.** ortho knows the library's names, so a model may
-  use them, but does not load it.
+  use them, but does not load it, so no value is computed.
 
-ortho is young, at version 0.9. The [backlog](DEVELOPMENT.md#backlog) lists
-what comes next, [STABILITY.md](STABILITY.md) what stays the same from
-release to release, [DEVELOPMENT.md](DEVELOPMENT.md) how ortho works inside,
-and issues are welcome.
+[STABILITY.md](STABILITY.md) says what stays the same from release to
+release, [DEVELOPMENT.md](DEVELOPMENT.md) how ortho works inside and what
+comes next, and issues are welcome.
 
 ## License
 

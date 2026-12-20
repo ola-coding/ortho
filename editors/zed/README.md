@@ -60,7 +60,8 @@ ortho init --example coffee-machine  # and an example model, or survey-drone, or
 The AI instructions are a skill for Claude Code, instructions for GitHub
 Copilot and, unless the project has an agent file already, an `AGENTS.md`,
 which Zed's agent reads. They carry the SysML v2 ortho reads, and tell the
-agent to render after every change and fix what ortho reports.
+agent to check its work with ortho after every change and fix what it
+reports.
 
 ## Your model
 
@@ -71,10 +72,9 @@ says what to write for each.
 
 ## Settings
 
-The extension runs `ortho lsp`, from ortho 0.4.0 on, and shows the
-requirements from 0.5.0: the `ortho` on your
-PATH, or else the release for your system, which it downloads from GitHub
-once and keeps up to date. Under `lsp.ortho` in Zed's settings:
+The extension runs `ortho lsp`: the `ortho` on your PATH, or else the
+release for your system, which it downloads from GitHub once and keeps up to
+date. Under `lsp.ortho` in Zed's settings:
 
 - `binary.path`: another ortho to run.
 - `initialization_options.preview`: `false` keeps the page from opening by
