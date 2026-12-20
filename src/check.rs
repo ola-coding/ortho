@@ -4,9 +4,40 @@
 //! The problems are those `ortho render` and `ortho lsp` report: a file that does not
 //! parse, a name that does not resolve, what the model's checks warn of, a view ortho
 //! does not draw and a diagram too big for landscape A4. Nothing is written.
+//!
+//! Errors and warnings fail a check: an error is what SysML v2 forbids, and a warning
+//! a model that is valid but not consistent or finished. What drawing notes, a view
+//! too big for its page or of a kind ortho does not draw, is said but passes, since
+//! the model is not wrong (decided with Ola on 2026-12-20).
 use crate::model::views::view_heading;
 use crate::parser::position;
 use crate::parser::workspace::{Severity, Workspace};
+
+/// How much a problem weighs: errors and warnings fail a check, notes do not.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Level {
+    Error,
+    Warning,
+    Note,
+}
+
+impl Level {
+    fn of(severity: Severity) -> Level {
+        match severity {
+            Severity::Error => Level::Error,
+            Severity::Warning => Level::Warning,
+        }
+    }
+
+    /// As JSON and GitHub Actions name it.
+    fn name(self) -> &'static str {
+        match self {
+            Level::Error => "error",
+            Level::Warning => "warning",
+            Level::Note => "note",
+        }
+    }
+}
 use crate::pipeline::render_views;
 use crate::render::theme::Theme;
 use serde_json::{Value, json};
@@ -14,7 +45,7 @@ use serde_json::{Value, json};
 /// One problem: where it is, when it is in a file, and what it is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem {
-    pub severity: Severity,
+    pub level: Level,
     /// The file as it was named, with forward slashes, and the line and column there,
     /// both counted from 1; none for a problem of the whole model.
     pub place: Option<(String, usize, usize)>,
@@ -22,16 +53,18 @@ pub struct Problem {
 }
 
 impl Problem {
-    fn at(severity: Severity, path: &str, text: &str, offset: usize, message: String) -> Problem {
+    fn at(level: Level, path: &str, text: &str, offset: usize, message: String) -> Problem {
         let (line, column) = position(text, offset.min(text.len()));
-        Problem { severity, place: Some((path.to_string(), line, column)), message }
+        Problem { level, place: Some((path.to_string(), line, column)), message }
     }
 
-    /// `Warning: file line n: message`, as `ortho render` warns, or `Error: …`.
+    /// `Warning: file line n: message`, as `ortho render` warns, or `Error: …` or
+    /// `Note: …`.
     pub fn line(&self) -> String {
-        let severity = match self.severity {
-            Severity::Error => "Error",
-            Severity::Warning => "Warning",
+        let severity = match self.level {
+            Level::Error => "Error",
+            Level::Warning => "Warning",
+            Level::Note => "Note",
         };
         match &self.place {
             Some((file, line, _)) => format!("{severity}: {file} line {line}: {}", self.message),
@@ -40,11 +73,12 @@ impl Problem {
     }
 
     /// A GitHub Actions workflow command, which shows the problem on the line of the
-    /// pull request it is about: `::warning file=…,line=…,col=…::message`.
+    /// pull request it is about: `::warning file=…,line=…,col=…::message`, a note as
+    /// `::notice`.
     pub fn github(&self) -> String {
-        let severity = match self.severity {
-            Severity::Error => "error",
-            Severity::Warning => "warning",
+        let severity = match self.level {
+            Level::Note => "notice",
+            level => level.name(),
         };
         let place = match &self.place {
             Some((file, line, column)) => format!(" file={},line={line},col={column},", property(file)),
@@ -54,10 +88,7 @@ impl Problem {
     }
 
     pub fn json(&self) -> Value {
-        let severity = match self.severity {
-            Severity::Error => "error",
-            Severity::Warning => "warning",
-        };
+        let severity = self.level.name();
         let (file, line, column) = match &self.place {
             Some((file, line, column)) => (json!(file), json!(line), json!(column)),
             None => (Value::Null, Value::Null, Value::Null),
@@ -85,24 +116,29 @@ pub struct Checked {
 }
 
 impl Checked {
-    pub fn count(&self, severity: Severity) -> usize {
-        self.problems.iter().filter(|problem| problem.severity == severity).count()
+    pub fn count(&self, level: Level) -> usize {
+        self.problems.iter().filter(|problem| problem.level == level).count()
     }
 
+    /// No error and no warning; notes pass.
     pub fn passed(&self) -> bool {
-        self.problems.is_empty()
+        self.problems.iter().all(|problem| problem.level == Level::Note)
     }
 
-    /// `2 warnings in 3 files.` or `No problems in 3 files.`
+    /// `2 warnings in 3 files.`, `1 error, 2 warnings and 1 note in 3 files.` or
+    /// `No problems in 3 files.`
     pub fn summary(&self) -> String {
         let plural = |n: usize, one: &str| if n == 1 { format!("1 {one}") } else { format!("{n} {one}s") };
         let files = plural(self.files, "file");
-        let (errors, warnings) = (self.count(Severity::Error), self.count(Severity::Warning));
-        match (errors, warnings) {
-            (0, 0) => format!("No problems in {files}."),
-            (0, _) => format!("{} in {files}.", plural(warnings, "warning")),
-            (_, 0) => format!("{} in {files}.", plural(errors, "error")),
-            _ => format!("{} and {} in {files}.", plural(errors, "error"), plural(warnings, "warning")),
+        let counts: Vec<String> = [(Level::Error, "error"), (Level::Warning, "warning"), (Level::Note, "note")]
+            .into_iter()
+            .filter(|(level, _)| self.count(*level) > 0)
+            .map(|(level, name)| plural(self.count(level), name))
+            .collect();
+        match counts.as_slice() {
+            [] => format!("No problems in {files}."),
+            [one] => format!("{one} in {files}."),
+            [first @ .., last] => format!("{} and {last} in {files}.", first.join(", ")),
         }
     }
 
@@ -110,8 +146,9 @@ impl Checked {
         json!({
             "passed": self.passed(),
             "files": self.files,
-            "errors": self.count(Severity::Error),
-            "warnings": self.count(Severity::Warning),
+            "errors": self.count(Level::Error),
+            "warnings": self.count(Level::Warning),
+            "notes": self.count(Level::Note),
             "problems": self.problems.iter().map(Problem::json).collect::<Vec<_>>(),
         })
     }
@@ -129,7 +166,7 @@ pub fn check(sources: Vec<(String, String)>) -> Checked {
                 .into_iter()
                 .map(|(index, error)| {
                     let (path, text) = &texts[index];
-                    Problem::at(Severity::Error, path, text, error.offset, error.message)
+                    Problem::at(Level::Error, path, text, error.offset, error.message)
                 })
                 .collect();
             return Checked { problems, files };
@@ -139,10 +176,11 @@ pub fn check(sources: Vec<(String, String)>) -> Checked {
     for document in &workspace.documents {
         for diagnostic in &document.diagnostics {
             let message = diagnostic.message.clone();
-            problems.push(Problem::at(diagnostic.severity, &document.path, &document.text, diagnostic.offset, message));
+            let level = Level::of(diagnostic.severity);
+            problems.push(Problem::at(level, &document.path, &document.text, diagnostic.offset, message));
         }
     }
-    if problems.iter().any(|problem| problem.severity == Severity::Error) {
+    if problems.iter().any(|problem| problem.level == Level::Error) {
         return Checked { problems, files };
     }
     let ast = &workspace.ast;
@@ -164,11 +202,11 @@ pub fn check(sources: Vec<(String, String)>) -> Checked {
                 let root = ast.root_of(view);
                 if let Some(document) = workspace.documents.iter().find(|document| document.root == root) {
                     let offset = ast[view].offset as usize;
-                    problems.push(Problem::at(Severity::Warning, &document.path, &document.text, offset, message));
+                    problems.push(Problem::at(Level::Note, &document.path, &document.text, offset, message));
                 }
             }
         }
-        Err(message) => problems.push(Problem { severity: Severity::Error, place: None, message }),
+        Err(message) => problems.push(Problem { level: Level::Error, place: None, message }),
     }
     Checked { problems, files }
 }

@@ -34,8 +34,8 @@ enum Command {
         #[arg(short, long)]
         watch: bool,
     },
-    /// Check a model and say every problem it has, exiting 1 if it has any, even a
-    /// warning, and 2 if it cannot be read; nothing is written
+    /// Check a model and say every problem it has, exiting 1 on any error or warning
+    /// and 2 if it cannot be read; a note on the drawing passes. Nothing is written
     Check {
         /// One or more .sysml files or folders, read as one model
         #[arg(required = true, value_name = "MODELS")]
@@ -72,11 +72,12 @@ enum Command {
 /// How `ortho check` says what it found.
 #[derive(Clone, Copy, ValueEnum)]
 enum Format {
-    /// `Warning: file line n: message`, then how many problems there are
+    /// `Warning: file line n: message`, `Error: …` or `Note: …`, then how many
     Text,
-    /// One JSON object: passed, files, errors, warnings and the problems
+    /// One JSON object: passed, files, errors, warnings, notes and the problems
     Json,
-    /// `::warning file=…,line=…::message`, which GitHub Actions shows on the line
+    /// `::warning file=…,line=…::message`, which GitHub Actions shows on the line;
+    /// a note as `::notice`
     Github,
 }
 
@@ -188,9 +189,9 @@ fn render(models: &[String], out: &str, theme: &Theme) -> Result<(), String> {
     Ok(())
 }
 
-/// Checks a model and says what it found: exit 0 if nothing, 1 if any problem, a
-/// warning too, and 2 if the model's files cannot be read, so CI can tell a model
-/// with problems from a step set up wrong.
+/// Checks a model and says what it found: exit 0 if nothing but notes, 1 on any
+/// error or warning, and 2 if the model's files cannot be read, so CI can tell a
+/// model with problems from a step set up wrong.
 fn check(models: &[String], format: Format) -> ExitCode {
     let read = || -> Result<Vec<(String, String)>, String> {
         let mut sources = Vec::new();

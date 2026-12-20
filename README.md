@@ -178,9 +178,11 @@ ortho lsp
   `--watch` renders again on every save. A view too big to read on its page
   is still drawn, with a warning: [split it into levels](VIEWS.md#levels-and-layers).
 - **`check`** reads the model as `render` does, writes nothing, and prints
-  every problem with its file and line, then how many there are. It exits 0
-  when there are none, 1 when there is any, even a warning, and 2 when the
-  files cannot be read. `--format json` gives the problems as JSON, for
+  every problem with its file and line, then how many there are. It exits 1
+  on any error, which is what SysML v2 forbids, or warning, a model that is
+  valid but not consistent or finished; 2 when the files cannot be read; and
+  0 otherwise. A note on the drawing, a view too big for its page or of a
+  kind ortho does not draw, is printed but passes. `--format json` gives the problems as JSON, for
   agents; `--format github` as annotations on the lines of a pull request.
 - **`init`** writes AI instructions into the folder: a skill for Claude Code,
   instructions for GitHub Copilot and an `AGENTS.md` for other agents.

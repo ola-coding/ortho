@@ -231,9 +231,35 @@ fn check_fails_on_a_warning_and_says_where_it_is() {
     let lines: Vec<&str> = said.lines().collect();
     assert_eq!(lines.len(), 3, "{said}");
     assert!(lines[0].starts_with(&format!("Warning: {file} line 1: Package 'ScalarValues'")), "{said}");
-    assert!(lines[1].starts_with(&format!("Warning: {file} line 4: ortho does not draw 'flows'")), "{said}");
-    assert_eq!(lines[2], "2 warnings in 1 file.");
+    assert!(lines[1].starts_with(&format!("Note: {file} line 4: ortho does not draw 'flows'")), "{said}");
+    assert_eq!(lines[2], "1 warning and 1 note in 1 file.");
     assert!(!folder.join("v.svg").exists() && !folder.join("diagrams").exists());
+}
+
+#[test]
+fn check_passes_a_model_with_only_notes_on_its_drawing() {
+    let folder = model(
+        "check-noted",
+        "package P {\n    action def A;\n    view v : GeneralView { expose A; }\n    view flows : ActionFlowView { expose A; }\n}\n",
+    );
+    let file = folder.join("model.sysml").to_string_lossy().replace('\\', "/");
+    let output = ortho(&["check", path(&folder)]);
+    assert!(output.status.success(), "{}", stdout(&output));
+    let said = stdout(&output);
+    let lines: Vec<&str> = said.lines().collect();
+    assert_eq!(lines.len(), 2, "{said}");
+    assert!(lines[0].starts_with(&format!("Note: {file} line 4: ortho does not draw 'flows'")), "{said}");
+    assert_eq!(lines[1], "1 note in 1 file.");
+
+    let output = ortho(&["check", path(&folder), "--format", "json"]);
+    assert!(output.status.success());
+    let said: serde_json::Value = serde_json::from_str(&stdout(&output)).unwrap();
+    assert_eq!((said["passed"].clone(), said["notes"].clone()), (serde_json::json!(true), serde_json::json!(1)));
+    assert_eq!(said["problems"][0]["severity"], "note");
+
+    let output = ortho(&["check", path(&folder), "--format", "github"]);
+    assert!(output.status.success());
+    assert!(stdout(&output).starts_with("::notice file="), "{}", stdout(&output));
 }
 
 #[test]
@@ -246,7 +272,7 @@ fn check_says_the_problems_as_json() {
     assert_eq!(
         said,
         serde_json::json!({
-            "passed": false, "files": 1, "errors": 1, "warnings": 0,
+            "passed": false, "files": 1, "errors": 1, "warnings": 0, "notes": 0,
             "problems": [{
                 "severity": "error", "file": file, "line": 2, "column": 14,
                 "message": "Could not resolve reference to Definition named 'Missing'.",

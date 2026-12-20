@@ -473,7 +473,9 @@ Done:
   Ola on 2026-12-19 from drawn mock-ups.
 - [x] **A pass or fail for CI and agents:** `ortho check` prints every
   problem `render` and `lsp` find, with its file, line and column, and exits
-  1 on any, a warning too, and 2 when the files cannot be read; `--format
+  1 on any error or warning, and 2 when the files cannot be read; a note on
+  the drawing (too big for A4, a view kind ortho does not draw) passes,
+  decided with Ola on 2026-12-20. `--format
   json` for agents, `--format github` for annotations on a pull request. The
   AI instructions check with it. Before 1.0, since a new exit code after it
   breaks pipelines.

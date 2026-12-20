@@ -45,14 +45,14 @@ After every change, check the model's folder:
 ortho check <model folder>
 ```
 
-It writes nothing. It prints one line for each problem, then how many there are, and exits 0 only when there are none; add `--format json` to get them as JSON instead. To see the diagrams, render them into a temporary folder, `ortho render <model folder> -o <a temporary folder>`; write them into the model's own folder only when asked to update them.
+It writes nothing. It prints one line for each problem, then how many there are, and exits 0 only when there is no error or warning; add `--format json` to get them as JSON instead. To see the diagrams, render them into a temporary folder, `ortho render <model folder> -o <a temporary folder>`; write them into the model's own folder only when asked to update them.
 
 - **Errors**, each starting `Error:`, are what SysML v2 forbids, or a name that resolves to nothing. ortho draws nothing until they are fixed, so the warnings of drawing wait for them too.
 - **Warnings**, each starting `Warning:`, are views of the model that disagree, or a requirement without an ID. The model draws, but it is not finished.
-- **A view too big for its page** warns too, `Warning: <file> line <n>: '<view>' is too wide for landscape A4`, or too tall, at the line that declares the view, since no line of the model is wrong. Split the view into levels as above, or side by side. Never merge, shorten, rename or delete model elements to make it fit: the model is the truth, and a view is a window onto part of it.
-- **`ortho does not draw`** names a view ortho does not draw, and why.
+- **A view too big for its page** is a note, `Note: <file> line <n>: '<view>' is too wide for landscape A4`, or too tall, at the line that declares the view, since no line of the model is wrong. It passes the check, but a reader cannot read the view. Split the view into levels as above, or side by side. Never merge, shorten, rename or delete model elements to make it fit: the model is the truth, and a view is a window onto part of it.
+- **`Note: … ortho does not draw`** names a view ortho does not draw, and why. It passes the check: the view is valid SysML v2.
 
-Each problem names its file and line. Fix every error and every warning before you finish. If you leave a warning, say which one and why.
+Each problem names its file and line. Fix every error and every warning before you finish, and split every view too big for its page. If you leave one, say which one and why.
 
 ## Fix the cause, not the line
 
