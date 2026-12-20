@@ -12,8 +12,11 @@ const STANDALONE_OUT: &str = "marketing/ortho-deck.html";
 const ARTIFACT_OUT: &str = "marketing/ortho-deck.artifact.html";
 
 /// Short prefixes used in the template's data-svg references.
-const DIAGRAM_DIRS: &[(&str, &str)] =
-    &[("drone", "examples/survey-drone/diagrams"), ("coffee", "examples/coffee-machine/diagrams")];
+const DIAGRAM_DIRS: &[(&str, &str)] = &[
+    ("drone", "examples/survey-drone/diagrams"),
+    ("coffee", "examples/coffee-machine/diagrams"),
+    ("shop", "examples/web-shop/diagrams"),
+];
 
 fn escape_html(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")

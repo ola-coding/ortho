@@ -420,10 +420,11 @@ Done:
   after it breaks pipelines.
 - [x] **The docs for 1.0,** shortened so that each document has one purpose
   and says each thing once (2026-12-20).
+- [x] **The pitch deck** shows all three examples, the web shop on a sheet of
+  its own, and `ortho check` in the steps and in CI (2026-12-20).
 
-Open, in priority order, for 1.0 (decided with Ola on 2026-12-19):
+Open for 1.0 (decided with Ola on 2026-12-19):
 
-- [ ] **The pitch deck** shows two of the three examples: add the web shop.
 - [ ] **1.0:** release. What stays stable is in [STABILITY.md](STABILITY.md).
 
 After 1.0, perhaps, the first two first, being the most *as code*:
