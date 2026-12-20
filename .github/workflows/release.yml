@@ -14,7 +14,8 @@
 # package  Packs the crate as crates.io would get it, and builds it with the
 #          oldest Rust that Cargo.toml's rust-version promises.
 # publish  For a tag v<version>, where <version> is Cargo.toml's, creates the
-#          release with every archive and their SHA-256 sums.
+#          release with every archive and their SHA-256 sums, and the notes in
+#          .github/release-notes.md above the list of pull requests.
 # crates-io  After the release, publishes the same version on crates.io, for
 #          cargo install ortho and cargo binstall ortho (which fetches the
 #          release's archive, so it runs second).
@@ -236,10 +237,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # .github/release-notes.md goes above the list of pull requests, once
+          # its first line names this version, "ortho 1.2.0:"; notes left from the last
+          # release are not used again.
+          notes=()
+          if head -n 1 .github/release-notes.md | grep -qF "ortho ${TAG#v}:"; then
+            tail -n +2 .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+            notes=(--notes-file "$RUNNER_TEMP/notes.md")
+          fi
           cd dist
           sha256sum ortho-* > SHA256SUMS
           gh release create "$TAG" ortho-* SHA256SUMS --target "${GITHUB_SHA}" \
-            --repo "${GITHUB_REPOSITORY}" --title "ortho ${TAG#v}" --generate-notes
+            --repo "${GITHUB_REPOSITORY}" --title "ortho ${TAG#v}" --generate-notes \
+            "${notes[@]}"
 
   crates-io:
     name: Publish on crates.io
