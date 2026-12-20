@@ -68,8 +68,8 @@ to install.
   in, the open folder first, then the model's, and writes a skill for Claude
   Code, instructions for GitHub Copilot and, unless the folder has an agent
   file already, an `AGENTS.md` for other agents. They carry the SysML v2
-  ortho reads, and tell the agent to render after every change and fix what
-  ortho reports. It asks before replacing a file.
+  ortho reads, and tell the agent to check its work with ortho after every
+  change and fix what it reports. It asks before replacing a file.
 
 ## Your model
 

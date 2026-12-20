@@ -49,7 +49,7 @@ declares it. Colour carries no meaning: one flat tint marks a box's name.
 A real model outgrows one page, and that is as it should be. Divide it as
 MBSE practice does: each view about one concern and one level of the system's
 breakdown. Nothing is merged or dropped; each element is drawn in full on its
-own level. ortho draws for landscape A4 and warns of a view whose names would
+own level. ortho draws for landscape A4 and notes a view whose names would
 print below 6 pt once it is shrunk to fit.
 
 **A level is a view of its own.** A view that exposes part of what another

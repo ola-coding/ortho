@@ -1,18 +1,13 @@
 //! The files ortho hands to AI agents, in `ai/`, say only what is true of ortho.
-use ortho::parser::workspace::{Severity, Workspace};
+use ortho::check::{Level, check};
 use std::path::Path;
 
-/// Everything ortho reports for a model on its own: what stops it parsing, else its
-/// errors and warnings.
+/// The errors and warnings `ortho check` prints for a model on its own, each as
+/// `message [code]`, as it ends the line.
 fn reports(text: &str) -> Vec<String> {
-    match Workspace::build(vec![("model.sysml".to_string(), text.to_string())]) {
-        Err(failures) => failures,
-        Ok(workspace) => {
-            let diagnostics = workspace.documents.iter().flat_map(|document| &document.diagnostics);
-            let reported = diagnostics.filter(|d| matches!(d.severity, Severity::Error | Severity::Warning));
-            reported.map(|d| d.message.clone()).collect()
-        }
-    }
+    let checked = check(vec![("model.sysml".to_string(), text.to_string())]);
+    let failing = checked.problems.into_iter().filter(|problem| problem.level != Level::Note);
+    failing.map(|problem| format!("{} [{}]", problem.message, problem.code)).collect()
 }
 
 /// The text of the first code block opened by `fence` followed by a line end.
@@ -23,7 +18,8 @@ fn block<'a>(section: &'a str, fence: &str) -> Option<&'a str> {
 }
 
 // Each mistake shows the wrong shape, what ortho prints for it, and the right shape.
-// An agent is told to trust that message, so it has to be the one ortho prints.
+// An agent is told to trust that message and its code, so they have to be the ones
+// `ortho check` prints.
 #[test]
 fn each_mistake_draws_the_message_it_shows_and_its_fix_loads_cleanly() {
     let doc = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("ai/MISTAKES.md")).unwrap();
@@ -42,7 +38,7 @@ fn each_mistake_draws_the_message_it_shows_and_its_fix_loads_cleanly() {
         } else {
             let line = mistake.lines().find_map(|line| line.strip_prefix("ortho prints: `"));
             let message = line.and_then(|line| line.strip_suffix("`")).unwrap_or_else(|| panic!("{title}: no message"));
-            assert!(wrong_reports.iter().any(|report| report.ends_with(message)), "{title}: {wrong_reports:?}");
+            assert!(wrong_reports.iter().any(|report| report == message), "{title}: {wrong_reports:?}");
         }
     }
 }
