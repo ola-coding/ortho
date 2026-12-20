@@ -288,8 +288,9 @@ the first two beside the model source.
   use them, but does not load it.
 
 ortho is young, at version 0.9. The [backlog](DEVELOPMENT.md#backlog) lists
-what comes next, [DEVELOPMENT.md](DEVELOPMENT.md) how ortho works inside, and
-issues are welcome.
+what comes next, [STABILITY.md](STABILITY.md) what stays the same from
+release to release, [DEVELOPMENT.md](DEVELOPMENT.md) how ortho works inside,
+and issues are welcome.
 
 ## License
 
