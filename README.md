@@ -140,6 +140,7 @@ and open `diagrams/logical-view-coffee-machine.svg` in a browser.
 ```text
 ortho render <models...> -o <folder> [--theme light|dark-glass] [--watch]
 ortho check <models...> [--format text|json|github]
+ortho site <models...> -o <folder> [--source <url>] [--theme light|dark-glass]
 ortho init [--example coffee-machine|survey-drone|web-shop]
 ortho lsp
 ```
@@ -157,6 +158,14 @@ ortho lsp
   0 otherwise, notes on the drawing included. `--format json` gives the
   problems as JSON, for agents; `--format github` as annotations on the lines
   of a pull request.
+- **`site`** writes the model as a website: one page, `index.html`, of the
+  views `render` draws, to click through as in the editor preview, for
+  readers who never open the model's files. With `--source`, a click on a box
+  or a requirement opens the line that declares it at `<url>/<file>#L<line>`,
+  the file named from the folder ortho runs in. The page fetches nothing, so
+  any web server can serve it and a browser can open it from disk; the
+  address names the view shown, as `index.html#logical-view.svg`, so a link
+  can lead to a view. [In CI](#the-model-as-a-website) publishes it.
 - **`init`** writes AI instructions into the folder: a skill for Claude Code,
   instructions for GitHub Copilot and an `AGENTS.md` for other agents.
   `--example` also copies an example model.
@@ -165,7 +174,8 @@ ortho lsp
   references and rename; an outline; completion; and a live preview of the
   diagrams and the requirements in your browser, drawn as you type.
 
-`render`, `init` and `lsp` exit 0 when they succeed and 1 when they fail.
+`render`, `site`, `init` and `lsp` exit 0 when they succeed and 1 when they
+fail.
 
 ## In CI
 
@@ -193,6 +203,51 @@ find their files.
 A new release may redraw a diagram, so pin the version a pipeline uses,
 `releases/download/v1.0.0/` in place of `releases/latest/download/`, and
 upgrade on purpose.
+
+### The model as a website
+
+GitHub shows an HTML file in a repository as its source, so publish the page
+with GitHub Pages: in the repository's Settings → Pages, set the source to
+*GitHub Actions*, and add a workflow:
+
+```yaml
+name: Model site
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install ortho
+        run: |
+          curl -sSL https://github.com/ola-coding/ortho/releases/latest/download/ortho-x86_64-unknown-linux-musl.tar.gz | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/ortho-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+      - run: ortho site models -o site --source "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+```
+
+The run gives the server's address, so the same workflow serves github.com
+and GitHub Enterprise Cloud, GHE.com included. Run ortho in the repository's
+root, as here, since the page names the model's files from there, at the
+commit it was built from. The run's summary names the site's address. On
+Enterprise Cloud the site can be private, seen only by those who can read
+the repository, and on GHE.com it can only be private; an organization owner
+decides whether Pages may be used at all. Where it may not, upload `site`
+with `actions/upload-artifact` in place of the last two steps: a reader
+downloads it from the run and opens `index.html`.
 
 ## Problem codes
 
@@ -244,8 +299,12 @@ stack of layers:
 - [web-shop](examples/web-shop/): an online shop on AWS, software only, so
   four of the six views.
 
-The [pitch deck](https://ola-coding.github.io/ortho/) shows every view of
-the first two beside the model source.
+Each is also a website to click through, written by `ortho site` on every
+change: the [coffee machine](https://ola-coding.github.io/ortho/coffee-machine/),
+the [survey drone](https://ola-coding.github.io/ortho/survey-drone/) and the
+[web shop](https://ola-coding.github.io/ortho/web-shop/). The
+[pitch deck](https://ola-coding.github.io/ortho/) shows every view of the
+first two beside the model source.
 
 ## Limits
 

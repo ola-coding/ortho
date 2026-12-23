@@ -4,7 +4,8 @@
 //! requires. It also copies what the AI instructions are written from, LANGUAGE.md,
 //! VIEWS.md and the files of `ai/`, and the examples into `src/init/assets/`, which
 //! `ortho init` carries, and the VS Code preview's reader of a table of requirements
-//! into `src/lsp/`, for the browser preview: crates.io gets only `src/`. CI runs it and fails if any committed file differs.
+//! into `src/lsp/`, for the browser preview, and the VS Code preview itself into
+//! `src/site/`, for the page `ortho site` writes: crates.io gets only `src/`. CI runs it and fails if any committed file differs.
 //!
 //! Zed parses with Nomograph's Tree-sitter grammar, whose keywords are its anonymous
 //! nodes. A query naming a node the grammar lacks fails as a whole, so the words that
@@ -14,12 +15,16 @@ use crate::{Result, write};
 use ortho::parser::KEYWORDS;
 
 const OUT: &str = "editors/zed/languages/sysml/highlights.scm";
-const COPIES: [(&str, &str); 3] = [
+const COPIES: [(&str, &str); 6] = [
     ("LICENSE", "editors/zed/LICENSE"),
     // The browser preview reads a table of requirements as the VS Code preview does,
     // and sorts the views into tabs and levels alike.
     ("editors/vscode/media/markdown.js", "src/lsp/markdown.js"),
     ("editors/vscode/media/levels.js", "src/lsp/levels.js"),
+    // The page ortho site writes runs the VS Code preview itself.
+    ("editors/vscode/media/preview.js", "src/site/preview.js"),
+    ("editors/vscode/media/zoom.js", "src/site/zoom.js"),
+    ("editors/vscode/media/preview.css", "src/site/preview.css"),
 ];
 const AI_OUT: &str = "src/init/assets/ai";
 const EXAMPLES_OUT: &str = "src/init/assets/examples";

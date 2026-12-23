@@ -3,10 +3,24 @@
 // diagram or table of requirements, and what ortho reported. A tab shows one level of
 // its kind at a time: the top first, the levels below opened from the boxes that link
 // to them, and the way back up above the diagram. The extension sends each render as a
-// message.
+// message. The page `ortho site` writes runs this script too, with a host of its own in
+// place of VS Code's.
 (function () {
-  // @ts-ignore acquireVsCodeApi is given to webviews by VS Code
-  const vscode = acquireVsCodeApi();
+  /**
+   * What the page asks of whoever shows it: VS Code, or the page ortho site writes.
+   * `opens` is false where a click opens no line.
+   * @type {{ postMessage: (message: any) => void, getState: () => any, setState: (state: any) => void, opens?: boolean }}
+   */
+  // @ts-ignore acquireVsCodeApi is given to webviews by VS Code; orthoHost by the site's page
+  const host = window.orthoHost ?? acquireVsCodeApi();
+  /**
+   * A tooltip naming the file and line a click opens, or that a box comes from.
+   * @param {string} file @param {string | number} [line]
+   */
+  function opening(file, line) {
+    const where = line === undefined ? file : `${file} line ${line}`;
+    return host.opens === false ? where : `Open ${where}`;
+  }
   const tabs = /** @type {HTMLElement} */ (document.getElementById('tabs'));
   const messages = /** @type {HTMLElement} */ (document.getElementById('messages'));
   const diagram = /** @type {HTMLElement} */ (document.getElementById('diagram'));
@@ -14,10 +28,11 @@
   // What scrolls: all below the header, which stays put.
   const page = /** @type {HTMLElement} */ (document.getElementById('page'));
   const picker = /** @type {HTMLSelectElement} */ (document.getElementById('zoom'));
-  const saveOne = /** @type {HTMLButtonElement} */ (document.getElementById('save-one'));
-  const saveAll = /** @type {HTMLButtonElement} */ (document.getElementById('save-all'));
-  saveOne.addEventListener('click', () => vscode.postMessage({ type: 'save' }));
-  saveAll.addEventListener('click', () => vscode.postMessage({ type: 'saveAll' }));
+  // The page ortho site writes has no save buttons.
+  const saveOne = /** @type {HTMLButtonElement | null} */ (document.getElementById('save-one'));
+  const saveAll = /** @type {HTMLButtonElement | null} */ (document.getElementById('save-all'));
+  saveOne?.addEventListener('click', () => host.postMessage({ type: 'save' }));
+  saveAll?.addEventListener('click', () => host.postMessage({ type: 'saveAll' }));
 
   /** @type {'none' | 'current' | 'stale'} */
   let shown = 'none';
@@ -32,9 +47,10 @@
   function showActions(state = shown) {
     shown = state;
     actions.hidden = state === 'none';
-    const why = state === 'stale' ? 'The model does not load now: fix its problems to save its views' : '';
     const markdown = Boolean(selectedView()?.markdown);
     picker.hidden = markdown;
+    if (!saveOne || !saveAll) return;
+    const why = state === 'stale' ? 'The model does not load now: fix its problems to save its views' : '';
     saveOne.textContent = markdown ? 'Save Markdown…' : 'Save SVG…';
     saveOne.disabled = saveAll.disabled = state === 'stale';
     saveOne.title = why || (markdown ? 'Save the table shown as a Markdown file' : 'Save the view shown as an SVG file');
@@ -54,7 +70,7 @@
    * of each view zoomed, by its file.
    * @type {{ folder?: string, tab?: string, paths?: Record<string, string[]>, zoom?: Record<string, 'fit' | number> }}
    */
-  const state = vscode.getState() || {};
+  const state = host.getState() || {};
   /**
    * The diagram on screen: its SVG, the file of its view, and the size it is written at.
    * @type {{ svg: SVGSVGElement, file: string, size: { width: number, height: number } } | undefined}
@@ -104,7 +120,7 @@
   }
 
   function save() {
-    vscode.setState(state);
+    host.setState(state);
   }
 
   /** @param {string} tag @param {Record<string, string>} [attributes] @param {string} [text] */
@@ -133,7 +149,7 @@
     showActions();
     if (!group || !view) return;
     // The extension saves the view on screen.
-    vscode.postMessage({ type: 'showing', file: view.file });
+    host.postMessage({ type: 'showing', file: view.file });
     const where = pathBar(group);
     if (where) diagram.append(where);
     if (view.markdown) {
@@ -153,7 +169,7 @@
     for (const box of svg.querySelectorAll('[data-line]')) {
       const file = box.getAttribute('data-file') || '';
       const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-      tip.textContent = `Open ${file.split('/').pop()} line ${box.getAttribute('data-line')}`;
+      tip.textContent = opening(file.split('/').pop() ?? '', box.getAttribute('data-line') ?? '');
       // A box with a view of its own one level down carries a mark, a link to it in
       // the SVG, which here is no more than a sign: the box opens it on a double-click.
       const link = box.querySelector('a[href]');
@@ -175,7 +191,7 @@
         event.preventDefault();
         event.stopPropagation();
         const open = () =>
-          vscode.postMessage({ type: 'open', file: box.getAttribute('data-file'), line: box.getAttribute('data-line') });
+          host.postMessage({ type: 'open', file: box.getAttribute('data-file'), line: box.getAttribute('data-line') });
         clearTimeout(pending);
         // A box with a level below waits, so a double-click does not open the line too.
         if (box.querySelector('a[href]')) pending = setTimeout(open, DOUBLE_CLICK);
@@ -441,11 +457,11 @@
     const at = requirements.byId[id] ?? requirements.byName[reader.plainText(heading.children)];
     if (!at) return box;
     box.classList.add('opens');
-    box.title = `Open ${at.file.split('/').pop()} line ${at.line}`;
+    box.title = opening(at.file.split('/').pop() ?? '', at.line);
     box.addEventListener('click', (event) => {
       // Text selected to copy it, or a link, is not a click on the box.
       if (String(window.getSelection() ?? '') || /** @type {Element} */ (event.target).closest('a')) return;
-      vscode.postMessage({ type: 'open', file: at.file, line: String(at.line) });
+      host.postMessage({ type: 'open', file: at.file, line: String(at.line) });
     });
     return box;
   }
@@ -519,10 +535,10 @@
       } else {
         const place = /^([^#]*)(?:#L(\d+))?$/.exec(href);
         const file = decodeURIComponent(place?.[1] ?? href).split('/').pop();
-        link.title = place?.[2] ? `Open ${file} line ${place[2]}` : `Open ${file}`;
+        link.title = opening(file ?? '', place?.[2]);
         link.addEventListener('click', (event) => {
           event.preventDefault();
-          vscode.postMessage({ type: 'openLink', href });
+          host.postMessage({ type: 'openLink', href });
         });
       }
       return link;
@@ -557,9 +573,9 @@
         'error',
       );
       const install = element('button', { type: 'button' }, 'How to install');
-      install.addEventListener('click', () => vscode.postMessage({ type: 'install' }));
+      install.addEventListener('click', () => host.postMessage({ type: 'install' }));
       const settings = element('button', { type: 'button' }, 'Set ortho.path');
-      settings.addEventListener('click', () => vscode.postMessage({ type: 'settings' }));
+      settings.addEventListener('click', () => host.postMessage({ type: 'settings' }));
       node.append(element('br'), install, settings);
     } else if (data.type === 'rendered') {
       // Another model's diagrams never stand in for this one's.

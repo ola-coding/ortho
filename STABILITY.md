@@ -14,6 +14,10 @@ could notice is in the release notes.
 - **The names of the files `render` writes,** by the rule in
   [Commands](README.md#commands), so a folder of diagrams committed beside
   the model keeps its names and links.
+- **The page `site` writes:** `index.html`, a link to a view by the name of
+  its file, `index.html#logical-view.svg`, and a line opened at
+  `<url>/<file>#L<line>`, so a link to the site, and a workflow that
+  publishes it, keep working.
 - **The SysML v2 that [LANGUAGE.md](LANGUAGE.md) describes.** A model that
   ortho 1.0 reads with no errors is read with no errors by every 1.x, and
   draws the same views. The one exception is the standard: where ortho failed
@@ -36,10 +40,11 @@ could notice is in the release notes.
 These may change in any release, and the release notes say when they do.
 
 - **How a view looks:** layout, sizes, colours and the words inside an SVG or
-  a requirements table. So [pin the version](README.md#in-ci) in CI.
+  a requirements table, and how the page `site` writes looks and is moved
+  around in. So [pin the version](README.md#in-ci) in CI.
 - **The wording of a message.** Act on a problem's code, not on its text.
-- **Everything `render` prints but the problems,** such as its `Wrote …`
-  lines.
+- **Everything `render` and `site` print but the problems,** such as their
+  `Wrote …` lines.
 - **The AI instructions and examples `ortho init` writes.** `--force` brings
   them up to date.
 - **The editor extensions** and the live preview, each released with the
