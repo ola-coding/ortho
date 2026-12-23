@@ -222,7 +222,7 @@ cargo xtask omg-models              # fetch OMG's models, which needs Git
 cargo test -- --ignored             # count how many of OMG's models load
 cargo xtask library-names           # list the standard library's names
 cargo xtask vscode-grammar          # the extension's grammar, ai/ and example copies
-cargo xtask zed-grammar             # the Zed highlighting, and the copies ortho init and the preview carry
+cargo xtask zed-grammar             # the Zed highlighting, and the copies ortho init, the preview and the site carry
 ```
 
 **Changes reach `main` only by pull request.** The rule set *Protect main*
@@ -231,7 +231,8 @@ forbids deleting or force-pushing `main` and merges only once CI
 fmt, clippy and the generated grammars and copies up to date; the committed
 diagrams matching a fresh render; OMG's models counted; the VS Code
 extension's tests; and the Zed extension built, its queries checked against
-the grammar it pins. On `main`, CI publishes the deck to GitHub Pages.
+the grammar it pins. On `main`, CI publishes the deck to GitHub Pages, and
+beside it each example as `ortho site` writes it, at `/<example>/`.
 Dependabot opens grouped updates monthly, leaving out the ELK crate, since a
 new version moves every diagram. Vulnerabilities are reported privately
 ([SECURITY.md](SECURITY.md)).
@@ -280,6 +281,18 @@ new version moves every diagram. Vulnerabilities are reported privately
   `open`, passed on as `window/showDocument`; another host name, or a post
   from another page, is refused. Its `markdown.js` and `levels.js` are copies
   made by `cargo xtask zed-grammar`.
+- **The site** (`src/site/`) is one page holding the model as JSON, with
+  nothing to fetch, so a company can host it inside: private Pages on
+  Enterprise Cloud, GHE.com included, any web server, or the file from a run.
+  It runs the VS Code preview's `preview.js`, `zoom.js` and `preview.css`,
+  copies `cargo xtask zed-grammar` makes, with `site.js` in VS Code's place
+  (`window.orthoHost`), and `site.css` gives the `--vscode-*` colours
+  GitHub's. A click opens `<source>/<file>#L<line>` in the same tab, and
+  each view shown is a step in the browser's history, so Back returns to it;
+  paths are from the working folder, so CI runs it in the repository's root.
+  Clicks act as in the editor, with no save buttons, and a requirement's
+  element opens its line, not a diagram, until colleagues have used it
+  (decided with Ola on 2026-12-23).
 - **The AI instructions,** a Claude Code skill, GitHub Copilot instructions
   and an `AGENTS.md`, are written once, in LANGUAGE.md, VIEWS.md and `ai/`;
   only putting them together belongs to `ortho init` and the VS Code
@@ -393,7 +406,7 @@ Done:
 - [x] **Security:** `main` protected, Dependabot, private vulnerability
   reporting. **Listed** in mycr0ft/awesome-sysml and
   daltskin/SysML-v2-Resources; jgsystemsconsulting/awesome-sysml-v2#5 and
-  jgsystemsconsulting/awesome-mbse#30 wait for review.
+  jgsystemsconsulting/awesome-mbse#37 wait for review.
 - [x] **Paths through a link,** as macOS's `/var` is to `/private/var`, are
   named from the working folder (`relative_path`).
 - [x] **[Levels](#levels),** layers drawn as a stack, and the three examples
@@ -425,15 +438,15 @@ Done:
   its own, and `ortho check` in the steps and in CI (2026-12-20).
 - [x] **1.0.0** (2026-12-20): what stays stable is in
   [STABILITY.md](STABILITY.md).
-
-After 1.0, perhaps, the first two first, being the most *as code*:
-
-- [ ] **Test results as requirement status:** read the JUnit results CI
-  writes and mark each requirement passed or failed through the verification
-  case that verifies it.
+- [x] **The model as a website:** `ortho site`, hostable inside a company
+  (2026-12-23). GitHub shows HTML in a repository as its source, so the page
+  needs Pages or a download.
 - [ ] **Diagrams in pull requests:** a GitHub Action that comments the views
   a pull request changes, before and after, so a review need not picture the
   change from the text.
+- [ ] **Test results as requirement status:** read the JUnit results CI
+  writes and mark each requirement passed or failed through the verification
+  case that verifies it.
 - [ ] **Questions an agent can ask:** `ortho mcp`, on the engine `ortho lsp`
   uses, answering *what satisfies REQ-5?* or *what breaks if this part is
   renamed?* without searching the text.
@@ -441,8 +454,6 @@ After 1.0, perhaps, the first two first, being the most *as code*:
   constraints evaluate: attributes on part boxes (mass, power), budgets
   that add up, and a `require constraint` such as REQ-5's `capacity >= 1.5
   [L]` checked against the part that satisfies it.
-- [ ] **The model as a website:** one static site of every view, its levels
-  linked, and the requirements, for readers who never open an editor.
 - [ ] **Interop:** reading `.kpar` and Sysand projects, the SysML v2 API,
   ReqIF or CSV for DOORS and Polarion; also PNG and PDF, and a formatter.
 

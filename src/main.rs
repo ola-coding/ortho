@@ -1,6 +1,7 @@
 //! `ortho render`: every view a model declares, one SVG each, or Markdown for a table
 //! of requirements, once or on every save; `ortho check`, a pass or a fail for CI and
-//! agents; `ortho lsp`, the same checks for an editor; and `ortho init`, what a project starts with.
+//! agents; `ortho site`, the model as a website; `ortho lsp`, the same checks for an
+//! editor; and `ortho init`, what a project starts with.
 use clap::{Parser, Subcommand, ValueEnum};
 use ortho::model::views::view_heading;
 use ortho::parser::workspace::parse_sysml_files;
@@ -45,6 +46,24 @@ enum Command {
         #[arg(long, value_name = "FORMAT", default_value = "text")]
         format: Format,
     },
+    /// Write the model as a website: one page, index.html, of every view, its levels
+    /// and the requirements, each box opening the line that declares it
+    Site {
+        /// One or more .sysml files or folders, read as one model
+        #[arg(required = true, value_name = "MODELS")]
+        models: Vec<String>,
+        /// The folder to write index.html to
+        #[arg(short, long, value_name = "FOLDER")]
+        out: String,
+        /// Where the model's files are, as the folder ortho runs in, for a box to open
+        /// its line at <URL>/<file>#L<line>: on GitHub,
+        /// <server>/<owner>/<repository>/blob/<commit>
+        #[arg(long, value_name = "URL")]
+        source: Option<String>,
+        /// Paint the diagrams with a theme
+        #[arg(long, value_name = "NAME", default_value = "light", value_parser = THEME_NAMES)]
+        theme: String,
+    },
     /// Write AI instructions for Claude Code, GitHub Copilot and other agents into a
     /// folder, so an agent there knows the SysML v2 ortho reads and checks its work
     /// with ortho
@@ -85,6 +104,16 @@ fn main() -> ExitCode {
     let (models, out, theme, watching) = match Cli::parse().command {
         Command::Render { models, out, theme, watch } => (models, out, theme, watch),
         Command::Check { models, format } => return check(&models, format),
+        Command::Site { models, out, source, theme } => {
+            let theme = Theme::named(&theme).expect("clap admits only the themes there are");
+            return match site(&models, &out, source.as_deref(), theme) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(message) => {
+                    eprintln!("{message}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
         Command::Init { folder, example, force } => {
             return match ortho::init::init(Path::new(&folder), example.as_deref(), force) {
                 Ok(done) => {
@@ -187,6 +216,45 @@ fn render(models: &[String], out: &str, theme: &Theme) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Writes the model as one page, `index.html` in `out`, named after the model's folder.
+fn site(models: &[String], out: &str, source: Option<&str>, theme: &Theme) -> Result<(), String> {
+    let files = model_files(models)?;
+    let parsed = parse_sysml_files(&files)?;
+    for warning in &parsed.warnings {
+        eprintln!("Warning: {warning}");
+    }
+    let workspace = &parsed.workspace;
+    let site = ortho::site::site(workspace, theme, &model_name(&models[0]), source)?;
+    for skipped in &site.rendering.skipped {
+        eprintln!("Skipped '{}': {}", view_heading(&workspace.ast, skipped.view), skipped.reason);
+    }
+    if site.views == 0 {
+        return Err(if site.rendering.skipped.is_empty() {
+            "The model declares no view. ortho draws the views a model declares, such as \
+             view 'Functions' : GeneralView { expose Functions; }."
+        } else {
+            "The model declares no view ortho can draw."
+        }
+        .to_string());
+    }
+    for warning in site.rendering.rendered.iter().filter_map(|rendered| rendered.warning.as_ref()) {
+        eprintln!("Warning: {warning}");
+    }
+    std::fs::create_dir_all(out).map_err(|error| format!("{out}: {error}"))?;
+    let path = Path::new(out).join("index.html");
+    std::fs::write(&path, &site.html).map_err(|error| format!("{}: {error}", path.display()))?;
+    let plural = if site.views == 1 { "" } else { "s" };
+    println!("Wrote {} ({} view{plural})", path.display(), site.views);
+    Ok(())
+}
+
+/// A model's name: its folder's, or the folder of its file.
+fn model_name(model: &str) -> String {
+    let path = std::path::absolute(model).unwrap_or_else(|_| Path::new(model).to_path_buf());
+    let folder = if path.is_dir() { path.as_path() } else { path.parent().unwrap_or(&path) };
+    folder.file_name().map_or_else(|| "Model".to_string(), |name| name.to_string_lossy().into_owned())
 }
 
 /// Checks a model and says what it found: exit 0 if nothing but notes, 1 on any

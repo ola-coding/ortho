@@ -31,7 +31,7 @@ use std::time::{Duration, Instant};
 /// Where each requirement a table lists is declared, as a file named from the working
 /// folder and a line, by its ID or, without one, by its name, for its box in the page
 /// to open: `{ "byId": { "REQ-1": { "file": "requirements.sysml", "line": 15 } }, "byName": {} }`.
-fn requirement_lines(workspace: &Workspace, view: NodeId, lines: &mut Value) {
+pub(crate) fn requirement_lines(workspace: &Workspace, view: NodeId, lines: &mut Value) {
     let ast = &workspace.ast;
     for (requirement, _) in tabled_requirements(ast, &exposed_elements(ast, view)) {
         let root = ast.root_of(requirement);

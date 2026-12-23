@@ -1,6 +1,7 @@
 //! ortho renders the six architectural views as SVG from SysML v2 model files.
 //! A model goes through `parser`, `model`, `diagrams`, `layout` and `render` in turn;
-//! `pipeline` runs them for a view, and `check` gathers what they find wrong.
+//! `pipeline` runs them for a view, `check` gathers what they find wrong, and `site`
+//! writes the model as a website.
 pub mod check;
 pub mod diagrams;
 pub mod init;
@@ -10,3 +11,4 @@ pub mod model;
 pub mod parser;
 pub mod pipeline;
 pub mod render;
+pub mod site;

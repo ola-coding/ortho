@@ -1,4 +1,5 @@
-# Tests ortho, keeps the example diagrams honest and publishes the pitch deck.
+# Tests ortho, keeps the example diagrams honest and publishes the pitch deck and
+# the examples' sites.
 #
 # test      Builds and tests on each system ortho ships for.
 # lint      Formatting and clippy, which read the same on every system, and the
@@ -15,9 +16,10 @@
 #           and kept in a cache until the release they are fetched at changes.
 # pilot     Checks the examples, LANGUAGE.md, the test fixtures and ai/MISTAKES.md
 #           with OMG's pilot implementation, cached as OMG's models are.
-# deck      On main only: builds the deck from those diagrams.
-# deploy    Publishes the deck to GitHub Pages. A stale diagram or a failing test
-#           blocks it.
+# deck      On main only: builds the deck from those diagrams, and each example's
+#           site with ortho site.
+# deploy    Publishes the deck and the sites to GitHub Pages. A stale diagram or a
+#           failing test blocks it.
 #
 # One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 name: CI
@@ -72,9 +74,10 @@ jobs:
       - run: cargo xtask zed-grammar
       - name: Fail if the Zed highlighting or its copies are stale
         run: |
-          if [ -n "$(git status --porcelain -- editors/zed src/init/assets)" ]; then
-            git diff -- editors/zed src/init/assets
-            echo "::error::The Zed extension's highlighting, its copy of the licence, or ortho init's copies of the AI instructions' sources and the examples, are stale. Run 'cargo xtask zed-grammar' and commit the result."
+          copies="editors/zed src/init/assets src/lsp/markdown.js src/lsp/levels.js src/site"
+          if [ -n "$(git status --porcelain -- $copies)" ]; then
+            git diff -- $copies
+            echo "::error::The Zed extension's highlighting, its copy of the licence, ortho init's copies of the AI instructions' sources and the examples, or the copies of the VS Code preview that the browser preview and the site carry, are stale. Run 'cargo xtask zed-grammar' and commit the result."
             exit 1
           fi
 
@@ -192,7 +195,7 @@ jobs:
       - run: cargo xtask pilot-check
 
   deck:
-    name: Build pitch deck
+    name: Build pitch deck and example sites
     needs: [test, diagrams]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -201,10 +204,15 @@ jobs:
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
       - run: cargo xtask deck
+      # The deck at the site's root, and each example beside it, as ortho site writes it.
       - name: Assemble site
         run: |
           mkdir -p _site
           cp marketing/ortho-deck.html _site/index.html
+          for example in coffee-machine survey-drone web-shop; do
+            cargo run -q -- site "examples/$example" -o "_site/$example" \
+              --source "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}"
+          done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

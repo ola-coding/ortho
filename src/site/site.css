@@ -1,0 +1,66 @@
+/* The page `ortho site` writes sets the VS Code preview's stylesheet, preview.css, in
+   GitHub's colours: the variables VS Code gives its webviews are given here, light or
+   dark as the reader's system is. */
+:root {
+  color-scheme: light dark;
+  --vscode-font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --vscode-font-size: 13px;
+  --vscode-editor-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --vscode-foreground: #1f2328;
+  --vscode-descriptionForeground: #59636e;
+  --vscode-editor-background: #ffffff;
+  --vscode-panel-border: #d1d9e0;
+  --vscode-editorGroup-border: #d1d9e0;
+  --vscode-button-border: transparent;
+  --vscode-button-foreground: #ffffff;
+  --vscode-button-background: #40657e;
+  --vscode-button-secondaryForeground: #1f2328;
+  --vscode-button-secondaryBackground: #e8ecf0;
+  --vscode-button-secondaryHoverBackground: #dbe1e7;
+  --vscode-dropdown-foreground: #1f2328;
+  --vscode-dropdown-background: #e8ecf0;
+  --vscode-dropdown-border: transparent;
+  --vscode-focusBorder: #40657e;
+  --vscode-editorInfo-foreground: #40657e;
+  --vscode-editorError-foreground: #cf222e;
+  --vscode-textBlockQuote-background: #f6f8fa;
+  --vscode-textCodeBlock-background: #eff1f3;
+  --vscode-list-hoverBackground: #f6f8fa;
+  --vscode-textLink-foreground: #40657e;
+  --vscode-textLink-activeForeground: #2f4b5e;
+  --vscode-editor-findMatchHighlightBackground: rgba(64, 101, 126, 0.25);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --vscode-foreground: #e6edf3;
+    --vscode-descriptionForeground: #9198a1;
+    --vscode-editor-background: #15191e;
+    --vscode-panel-border: #353c45;
+    --vscode-editorGroup-border: #353c45;
+    --vscode-button-foreground: #0d1117;
+    --vscode-button-background: #7fa8c4;
+    --vscode-button-secondaryForeground: #e6edf3;
+    --vscode-button-secondaryBackground: #2a313a;
+    --vscode-button-secondaryHoverBackground: #353d48;
+    --vscode-dropdown-foreground: #e6edf3;
+    --vscode-dropdown-background: #2a313a;
+    --vscode-focusBorder: #7fa8c4;
+    --vscode-editorInfo-foreground: #7fa8c4;
+    --vscode-editorError-foreground: #ff7b72;
+    --vscode-textBlockQuote-background: #1c2128;
+    --vscode-textCodeBlock-background: #262c36;
+    --vscode-list-hoverBackground: #1c2128;
+    --vscode-textLink-foreground: #7fa8c4;
+    --vscode-textLink-activeForeground: #a5c4d9;
+    --vscode-editor-findMatchHighlightBackground: rgba(127, 168, 196, 0.25);
+  }
+}
+/* The diagrams are drawn on white, on a dark page too. */
+main svg {
+  border-radius: 6px;
+}
+/* With no address to open the model's lines at, a box opens nothing; one with a
+   level below still opens it on a double-click. */
+body.opens-nothing main svg [data-line] {
+  cursor: default;
+}

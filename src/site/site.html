@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="ortho {{version}}">
+<title>{{title}}</title>
+<style>
+{{site.css}}
+</style>
+<style>
+{{preview.css}}
+</style>
+</head>
+<body>
+<header>
+  <nav id="tabs" role="tablist"></nav>
+  <span id="actions" hidden>
+    <select id="zoom" aria-label="Zoom"></select>
+  </span>
+</header>
+<div id="page">
+<section id="messages"></section>
+<main id="diagram"><noscript><p class="empty">This page draws the model's views with JavaScript: turn it on to see them.</p></noscript></main>
+</div>
+<script type="application/json" id="model">{{model}}</script>
+<script>
+{{markdown.js}}
+</script>
+<script>
+{{levels.js}}
+</script>
+<script>
+{{zoom.js}}
+</script>
+<script>
+{{site.js}}
+</script>
+<script>
+{{preview.js}}
+</script>
+</body>
+</html>

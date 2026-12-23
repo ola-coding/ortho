@@ -1,4 +1,4 @@
-//! `ortho render`, `ortho check` and `ortho init`, run as a user runs them.
+//! `ortho render`, `ortho check`, `ortho site` and `ortho init`, run as a user runs them.
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -314,6 +314,81 @@ fn check_tells_a_model_it_cannot_read_from_one_with_problems() {
     let output = ortho(&["check", path(&scratch("check-empty"))]);
     assert_eq!(output.status.code(), Some(2));
     assert_eq!(stderr(&output), "No .sysml files found in the given inputs.\n");
+}
+
+/// The model `ortho site` wrote into its page.
+fn model_in_page(page: &str) -> serde_json::Value {
+    let start = r#"<script type="application/json" id="model">"#;
+    let from = page.find(start).unwrap() + start.len();
+    let to = from + page[from..].find("</script>").unwrap();
+    serde_json::from_str(&page[from..to]).unwrap()
+}
+
+#[test]
+fn site_writes_one_page_of_the_views_render_draws() {
+    let out = scratch("site");
+    // An address on GHE.com, at a commit, which the page takes as given.
+    let source = "https://acme.ghe.com/team/coffee/blob/0123abc";
+    let output = ortho(&["site", "examples/coffee-machine", "-o", path(&out), "--source", source]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert_eq!(stderr(&output), "");
+    let index = out.join("index.html");
+    assert_eq!(stdout(&output), format!("Wrote {} (17 views)\n", index.display()));
+    assert_eq!(files_in(&out), ["index.html"]);
+    let page = std::fs::read_to_string(&index).unwrap();
+    // Nothing to fetch, so it can be served from anywhere, or opened from disk.
+    assert!(!page.contains("<script src") && !page.contains("<link"), "the page fetches a file");
+    assert!(page.contains("<title>coffee-machine</title>"));
+    let model = model_in_page(&page);
+    assert_eq!(model["folder"], "coffee-machine");
+    assert_eq!(model["source"], source);
+    let views = model["views"].as_array().unwrap();
+    let mut names: Vec<&str> = views.iter().map(|view| view["file"].as_str().unwrap()).collect();
+    names.sort();
+    assert_eq!(names, files_in(&repository().join("examples/coffee-machine/diagrams")));
+    // A box or a requirement opens <source>/<file>#L<line>, the file named from the
+    // folder ortho ran in, so that the address leads to it.
+    let mut files = std::collections::BTreeSet::new();
+    for view in views {
+        for after in view["svg"].as_str().unwrap().split(r#"data-file=""#).skip(1) {
+            files.insert(after.split('"').next().unwrap().to_string());
+        }
+        for after in view["markdown"].as_str().unwrap().split("](").skip(1) {
+            let link = after.split(')').next().unwrap();
+            if !link.starts_with('#') {
+                files.insert(link.split('#').next().unwrap().to_string());
+            }
+        }
+    }
+    assert!(files.contains("examples/coffee-machine/requirements.sysml"), "{files:?}");
+    for file in &files {
+        assert!(repository().join(file).is_file(), "{file} is not where the page says");
+    }
+}
+
+#[test]
+fn site_without_a_source_opens_no_line() {
+    let folder = model("site-alone", "package P { action def A; view v : GeneralView { expose A; } }");
+    let out = folder.join("site");
+    let output = ortho(&["site", path(&folder), "-o", path(&out)]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let page = std::fs::read_to_string(out.join("index.html")).unwrap();
+    assert_eq!(model_in_page(&page)["source"], "");
+}
+
+#[test]
+fn site_writes_nothing_for_a_model_it_cannot_draw() {
+    let broken = model("site-broken", "package P {\n    part def A;\n    part a : Missing;\n}\n");
+    let output = ortho(&["site", path(&broken), "-o", path(&broken.join("site"))]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(stderr(&output).starts_with("Failed to parse:\n"), "{}", stderr(&output));
+    assert!(!broken.join("site").exists());
+
+    let none = model("site-no-view", "package P { action def A; }");
+    let output = ortho(&["site", path(&none), "-o", path(&none.join("site"))]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(stderr(&output).starts_with("The model declares no view."), "{}", stderr(&output));
+    assert!(!none.join("site").exists());
 }
 
 /// ortho run with `--watch` on `folder`, writing to its `diagrams/`, stopped when dropped.

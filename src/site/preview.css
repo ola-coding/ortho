@@ -1,0 +1,293 @@
+/* The header stays put, and only what is below it scrolls, so that a diagram zoomed in
+   and scrolled far to the side leaves the tabs, the zoom picker and the save buttons in
+   view (#71). */
+html,
+body {
+  height: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+#page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+header {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 12px;
+  background: var(--vscode-editor-background);
+  border-bottom: 1px solid var(--vscode-panel-border, transparent);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+/* The zoom picker and the save buttons, at the right end of the header. The panel's
+   title names the model, and a model that does not load fades its views and shows
+   why, so the header shows no status of its own. */
+#actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+#actions[hidden] {
+  display: none;
+}
+nav button,
+#actions button {
+  padding: 3px 10px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 2px;
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+  font: inherit;
+  cursor: pointer;
+}
+nav button:hover,
+#actions button:hover:enabled {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+#actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+nav button[aria-selected='true'] {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+/* The zoom picker, set as the picker of views at the top of a tab is. */
+#actions select {
+  margin-right: 8px;
+  padding: 3px 4px;
+  border: 1px solid var(--vscode-dropdown-border, transparent);
+  border-radius: 2px;
+  color: var(--vscode-dropdown-foreground);
+  background: var(--vscode-dropdown-background);
+  font: inherit;
+}
+nav button:focus-visible,
+#actions select:focus-visible,
+#actions button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+#messages:empty {
+  display: none;
+}
+#messages {
+  margin: 8px 12px 0;
+}
+.message {
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--vscode-editorInfo-foreground);
+  background: var(--vscode-textBlockQuote-background);
+  white-space: pre-wrap;
+}
+.message.error {
+  border-left-color: var(--vscode-editorError-foreground);
+}
+.message button {
+  margin: 6px 6px 0 0;
+  padding: 3px 10px;
+  border: none;
+  border-radius: 2px;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  font: inherit;
+  cursor: pointer;
+}
+main {
+  padding: 12px;
+}
+main.stale svg {
+  opacity: 0.45;
+}
+/* The script sizes the diagram to its zoom; a click on the background zooms in or
+   out, to Fit or to actual size. */
+main svg {
+  display: block;
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+main.zooms-out svg {
+  cursor: zoom-out;
+}
+/* A box opens the line that declares it, and a line, flow, message or port what
+   draws it; hovering one of these shows the unseen stroke or square that catches
+   the click. */
+main svg [data-line] {
+  cursor: pointer;
+}
+main svg [data-line]:hover {
+  filter: brightness(0.93);
+}
+main svg [data-line]:hover > .hit {
+  stroke-opacity: 0.18;
+  fill-opacity: 0.3;
+}
+/* A box with a view of its own opens it on a double-click; hovering it thickens its
+   mark, a sign that it goes deeper. The mark is no link of its own here. */
+main svg a[href] {
+  cursor: inherit;
+}
+main svg [data-line]:hover a[href] g {
+  stroke-width: 2.25;
+}
+/* Where the tab stands: the views from its top down to the one shown. */
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+.path button {
+  padding: 2px 6px;
+  border: none;
+  border-radius: 2px;
+  color: var(--vscode-textLink-foreground);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.path button:hover {
+  background: var(--vscode-list-hoverBackground);
+  text-decoration: underline;
+}
+.path button:focus-visible,
+.path select:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+.path .step {
+  color: var(--vscode-descriptionForeground);
+}
+.path .here {
+  padding: 2px 6px;
+  font-weight: 600;
+}
+.path select {
+  padding: 2px 4px;
+  border: 1px solid var(--vscode-dropdown-border, transparent);
+  border-radius: 2px;
+  color: var(--vscode-dropdown-foreground);
+  background: var(--vscode-dropdown-background);
+  font: inherit;
+}
+.summary {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--vscode-descriptionForeground);
+}
+.empty {
+  color: var(--vscode-descriptionForeground);
+}
+/* A table of requirements, set as VS Code's own Markdown preview sets a document. */
+main .doc {
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+main.stale .doc {
+  opacity: 0.45;
+}
+.doc h1,
+.doc h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+}
+.doc h1 {
+  margin: 0.2em 0 0.4em;
+  font-size: 2em;
+  font-weight: 600;
+}
+.doc h2 {
+  margin: 1.2em 0 0.5em;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+.doc h3,
+.doc h4,
+.doc h5,
+.doc h6 {
+  margin: 1em 0 0.5em;
+  font-weight: 600;
+}
+.doc h3 {
+  font-size: 1.25em;
+}
+/* A heading moved to keeps a little room above it. */
+.doc [data-anchor] {
+  scroll-margin-top: 12px;
+}
+.doc p {
+  margin: 0 0 0.8em;
+}
+.doc sub {
+  font-size: 0.85em;
+  vertical-align: baseline;
+  color: var(--vscode-descriptionForeground);
+}
+.doc table {
+  margin: 0 0 1em;
+  border-collapse: collapse;
+}
+.doc th,
+.doc td {
+  padding: 5px 12px;
+  border: 1px solid var(--vscode-editorGroup-border, rgba(128, 128, 128, 0.35));
+  text-align: left;
+  vertical-align: top;
+}
+/* An ID such as REQ-1.2 is never broken at its hyphen. */
+.doc td:first-child {
+  white-space: nowrap;
+}
+.doc th {
+  font-weight: 600;
+  background: var(--vscode-textBlockQuote-background, rgba(128, 128, 128, 0.08));
+}
+/* A code span, as the Markdown preview sets one: the model's own text in a formal part. */
+.doc code {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.15));
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.9em;
+}
+.doc a {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: none;
+}
+.doc a:hover {
+  color: var(--vscode-textLink-activeForeground);
+  text-decoration: underline;
+}
+/* A requirement opens the line that declares it. */
+.doc .requirement.opens {
+  margin: 0 -8px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.doc .requirement.opens:hover {
+  background: var(--vscode-list-hoverBackground);
+}
