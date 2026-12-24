@@ -2,8 +2,9 @@
 # the examples' sites.
 #
 # test      Builds and tests on Linux and Windows.
-# macos     The same tests on macOS, kept apart so that a long wait for one of
-#           GitHub's macOS machines does not hold back the Pages deploy.
+# macos     The same tests on macOS, on an Intel Mac, kept apart so that a long
+#           wait for one of GitHub's macOS machines does not hold back the Pages
+#           deploy.
 # lint      Formatting and clippy, which read the same on every system, and the
 #           VS Code and Zed extensions' highlighting, written from ortho's keywords.
 # vscode    Tests the VS Code extension's code with Node, against the ortho built
@@ -56,12 +57,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
 
-  # The same as test, under the same check name, which main's rules require.
-  # A job of its own so that deck need not wait for a macOS machine: in
-  # December 2026 GitHub found none for 15 minutes, three times running.
+  # The same as test, as a job of its own so that deck need not wait for a
+  # macOS machine. In December 2026 GitHub found no Apple silicon Mac
+  # (macos-latest) within its 15 minutes, four times running, and named that
+  # pool as short of capacity; nothing in a workflow makes it wait longer.
+  # The Intel image is a different pool. The release still builds and runs
+  # ortho on Apple silicon.
   macos:
-    name: Tests (macos-latest)
-    runs-on: macos-latest
+    name: Tests (macOS)
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install
