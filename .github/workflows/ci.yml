@@ -1,7 +1,9 @@
 # Tests ortho, keeps the example diagrams honest and publishes the pitch deck and
 # the examples' sites.
 #
-# test      Builds and tests on each system ortho ships for.
+# test      Builds and tests on Linux and Windows.
+# macos     The same tests on macOS, kept apart so that a long wait for one of
+#           GitHub's macOS machines does not hold back the Pages deploy.
 # lint      Formatting and clippy, which read the same on every system, and the
 #           VS Code and Zed extensions' highlighting, written from ortho's keywords.
 # vscode    Tests the VS Code extension's code with Node, against the ortho built
@@ -19,7 +21,7 @@
 # deck      On main only: builds the deck from those diagrams, and each example's
 #           site with ortho site.
 # deploy    Publishes the deck and the sites to GitHub Pages. A stale diagram or a
-#           failing test blocks it.
+#           failing Linux or Windows test blocks it; macOS is not waited for.
 #
 # One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 name: CI
@@ -47,7 +49,19 @@ jobs:
       # one broke is the point of running three.
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked
+
+  # The same as test, under the same check name, which main's rules require.
+  # A job of its own so that deck need not wait for a macOS machine: in
+  # December 2026 GitHub found none for 15 minutes, three times running.
+  macos:
+    name: Tests (macos-latest)
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install
