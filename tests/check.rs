@@ -15,7 +15,8 @@ fn level(level: Level) -> &'static str {
 
 #[test]
 fn language_md_lists_every_code_with_its_level() {
-    let language = std::fs::read_to_string(repository().join("LANGUAGE.md")).unwrap();
+    // As Git on Windows may check it out.
+    let language = std::fs::read_to_string(repository().join("LANGUAGE.md")).unwrap().replace("\r\n", "\n");
     // Its other tables start rows with code too, so only this section's.
     let section = language.split("\n## Problem codes\n").nth(1).unwrap();
     let section = section.split("\n## ").next().unwrap();
