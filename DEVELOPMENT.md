@@ -468,21 +468,27 @@ Done:
   [Documentation](#documentation): the README a front door of about 1,000
   words, with one CI workflow, and the problem codes in LANGUAGE.md.
 - [x] **1.1.0** (2026-12-25): `ortho site`, and the docs for 1.1.
-- [ ] **Diagrams in pull requests:** a GitHub Action that comments the views
-  a pull request changes, before and after, so a review need not picture the
-  change from the text.
+
+Next, in order. The requirements release, 1.2, is the first two items (ordered with Ola on
+2026-12-25), so that a requirement goes from its test to the tools
+requirements engineers already use in one release:
+
 - [ ] **Test results as requirement status:** read the JUnit results CI
   writes and mark each requirement passed or failed through the verification
   case that verifies it.
-- [ ] **Questions an agent can ask:** `ortho mcp`, on the engine `ortho lsp`
-  uses, answering *what satisfies REQ-5?* or *what breaks if this part is
-  renamed?* without searching the text.
+- [ ] **Requirements to DOORS and Polarion:** ReqIF or CSV, with each
+  requirement's status, satisfied by, verified by and derived from.
 - [ ] **Numbers that compute:** load the standard library so units and
   constraints evaluate: attributes on part boxes (mass, power), budgets
   that add up, and a `require constraint` such as REQ-5's `capacity >= 1.5
-  [L]` checked against the part that satisfies it.
-- [ ] **Interop:** reading `.kpar` and Sysand projects, the SysML v2 API,
-  ReqIF or CSV for DOORS and Polarion; also PNG and PDF, and a formatter.
+  [L]` checked against the part that satisfies it. A release of its own,
+  since most of it is the library and units.
+- [ ] **Questions an agent can ask:** `ortho mcp`, on the engine `ortho lsp`
+  uses, answering *what satisfies REQ-5?* or *what breaks if this part is
+  renamed?* without searching the text. After the two above, which give it
+  more to answer.
+- [ ] **Interop:** reading `.kpar` and Sysand projects and the SysML v2 API;
+  also PNG and PDF, and a formatter.
 
 Not needed for 1.0:
 
