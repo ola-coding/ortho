@@ -467,6 +467,7 @@ Done:
 - [x] **The docs for 1.1** (2026-12-25), into the homes in
   [Documentation](#documentation): the README a front door of about 1,000
   words, with one CI workflow, and the problem codes in LANGUAGE.md.
+- [x] **1.1.0** (2026-12-25): `ortho site`, and the docs for 1.1.
 - [ ] **Diagrams in pull requests:** a GitHub Action that comments the views
   a pull request changes, before and after, so a review need not picture the
   change from the text.
