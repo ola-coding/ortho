@@ -25,7 +25,7 @@ could notice is in the release notes.
   error, since the model was never valid SysML v2.
 - **Problems and their codes.** A problem is a line of its own,
   `<file> line <n>: <message>`, which editors and scripts read; `check` puts
-  its level before it and its [code](README.md#problem-codes) after it. A
+  its level before it and its [code](LANGUAGE.md#problem-codes) after it. A
   code keeps its meaning and its level, and is never reused. A minor release
   may add codes, warnings among them, so a model that passed `check` may fail
   it after an upgrade; each new code is named in the release notes, and a

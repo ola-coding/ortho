@@ -20,24 +20,18 @@ one model.
 
 ## Why ortho
 
-- **The model is the source, the diagrams follow.** Every view is drawn from
-  the text, so a diagram cannot drift from the model, and a review shows the
-  change to both.
+- **The model is the source.** Every view is drawn from the text, so a
+  diagram cannot drift from the model, and a review shows the change to both.
 - **Standard SysML v2, in and out.** ortho reads OMG SysML v2.0's textual
-  notation, loading all 252 of OMG's example, training and validation models,
-  and draws in its graphical notation (§8.2.3). Views are declared with the
-  standard view definitions, so another SysML v2 tool reads the same model.
-- **Written by AI agents, reviewed by people.** `ortho init` tells an agent
-  the SysML v2 ortho reads and has it check its work with ortho; you review
-  the text and the diagrams.
-- **One program, nothing else.** No modelling tool, no licence server, no
-  Java and no network calls. The same model gives the same SVG on a laptop
-  and in CI.
-- **Big models, level by level.** Give a subsystem, a branch of functions or
-  a layer of software a view of its own, and the view above draws it closed,
-  linked to it; software that stacks in layers is drawn as a stack.
-- **Made for paper and slides.** Diagrams are sized for landscape A4, with a
-  dark theme for slides.
+  notation, loading all 252 of OMG's models, and draws in its graphical
+  notation (§8.2.3), so another SysML v2 tool reads the same model.
+- **Written by agents, reviewed by people.** `ortho init` tells an agent the
+  SysML v2 ortho reads and has it check its work; people review the text, the
+  diagrams, or the model as a website.
+- **One program.** No modelling tool, licence server, Java or network calls:
+  the same model gives the same SVG on a laptop and in CI.
+- **Big models, [level by level](VIEWS.md#levels-and-layers),** each view
+  sized for landscape A4, with a dark theme for slides.
 
 ## The six views
 
@@ -65,12 +59,10 @@ views. Click a diagram to see it full size.
   </tr>
 </table>
 
-The requirements are written rather than drawn: a specification in Markdown,
-which GitHub shows as it is, a box for each requirement and what satisfies
-and verifies it, as the
-[coffee machine's](examples/coffee-machine/diagrams/requirements-coffee-machine.md).
-A model needs only the views it wants. [VIEWS.md](VIEWS.md) says what each
-view is for, and [LANGUAGE.md](LANGUAGE.md) what to write for it.
+The requirements are written rather than drawn, as a
+[specification in Markdown](examples/coffee-machine/diagrams/requirements-coffee-machine.md).
+A model needs only the views it wants: [VIEWS.md](VIEWS.md) says what each
+is for, and [LANGUAGE.md](LANGUAGE.md) what to write.
 
 ## Install
 
@@ -145,151 +137,93 @@ ortho init [--example coffee-machine|survey-drone|web-shop]
 ortho lsp
 ```
 
-- **`render`** reads the `.sysml` files and folders given as one model and
-  writes an SVG for each view, named after it: `view 'Logical view'` writes
-  `logical-view.svg`, and `view <logical> 'Logical view'` writes
-  `logical.svg`. A `GridView` of requirements is written as `.md` instead.
-  `--watch` renders again on every save. A view too big to read on its page
-  is still drawn, with a note: [split it into levels](VIEWS.md#levels-and-layers).
-- **`check`** reads the model as `render` does, writes nothing, and prints
-  every problem with its file, line and [code](#problem-codes). It exits 1
-  on any error, which is what SysML v2 forbids, or warning, a model that is
-  valid but not consistent or finished; 2 when the files cannot be read; and
-  0 otherwise, notes on the drawing included. `--format json` gives the
-  problems as JSON, for agents; `--format github` as annotations on the lines
-  of a pull request.
-- **`site`** writes the model as a website: one page, `index.html`, of the
-  views `render` draws, to click through as in the editor preview, for
-  readers who never open the model's files. With `--source`, a click on a box
-  or a requirement opens the line that declares it at `<url>/<file>#L<line>`,
-  the file named from the folder ortho runs in. The page fetches nothing, so
-  any web server can serve it and a browser can open it from disk; the
-  address names the view shown, as `index.html#logical-view.svg`, so a link
-  can lead to a view. [In CI](#the-model-as-a-website) publishes it.
-- **`init`** writes AI instructions into the folder: a skill for Claude Code,
-  instructions for GitHub Copilot and an `AGENTS.md` for other agents.
-  `--example` also copies an example model.
+The models are `.sysml` files and folders, read as one model.
+
+- **`render`** writes each view the model declares as an SVG named after it:
+  `view 'Logical view'` writes `logical-view.svg`, and
+  `view <logical> 'Logical view'` writes `logical.svg`. A table of
+  requirements is written as Markdown. `--watch` renders on every save.
+- **`check`** writes nothing and prints every problem with its file, line
+  and [code](LANGUAGE.md#problem-codes). It exits 1 on an error or a
+  warning, 2 when the files cannot be read, and 0 otherwise. `--format json`
+  is for agents, `--format github` for the lines of a pull request.
+- **`site`** writes the model as one web page, `index.html`, to click
+  through as in the editor preview, which any web server can serve or a
+  browser open from disk. With `--source`, a box opens the line that declares
+  it at `<url>/<file>#L<line>`, the file named from the folder ortho runs in,
+  and a link can name a view: `index.html#logical-view.svg`.
+- **`init`** writes instructions for Claude Code, GitHub Copilot and other
+  agents into a folder; `--example` copies an example model too.
 - **`lsp`** is a language server for Zed, Neovim, Helix, Emacs or any editor
-  that speaks LSP: problems as you type; go to definition, hover, find
-  references and rename; an outline; completion; and a live preview of the
-  diagrams and the requirements in your browser, drawn as you type.
+  that speaks LSP: problems as you type, the editor basics, and a live
+  preview in the browser.
 
 `render`, `site`, `init` and `lsp` exit 0 when they succeed and 1 when they
-fail.
+fail. `ortho <command> --help` gives every option.
 
 ## In CI
 
-Commit the models and what ortho writes from them. CI can then check the
-model, failing on any error or warning, and render again, failing if a
-diagram changed, since rendering is deterministic. In GitHub Actions:
+Commit the models and the diagrams ortho writes from them. This workflow
+checks the model, fails if a diagram is out of date, since rendering is
+deterministic, and on `main` publishes the model as a website with GitHub
+Pages:
 
 ```yaml
-- name: Install ortho
-  run: |
-    curl -sSL https://github.com/ola-coding/ortho/releases/latest/download/ortho-x86_64-unknown-linux-musl.tar.gz | tar xz -C "$RUNNER_TEMP"
-    echo "$RUNNER_TEMP/ortho-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
-- name: The model has no problems
-  run: ortho check models --format github
-- name: Diagrams are up to date
-  run: |
-    ortho render models -o diagrams
-    test -z "$(git status --porcelain diagrams)" || { git status diagrams; exit 1; }
-```
-
-`--format github` shows each problem on its line in the pull request. Give
-the models' path from the repository's root, as here, so the annotations
-find their files.
-
-A new release may redraw a diagram, so pin the version a pipeline uses,
-`releases/download/v1.0.0/` in place of `releases/latest/download/`, and
-upgrade on purpose.
-
-### The model as a website
-
-GitHub shows an HTML file in a repository as its source, so publish the page
-with GitHub Pages: in the repository's Settings → Pages, set the source to
-*GitHub Actions*, and add a workflow:
-
-```yaml
-name: Model site
+name: Model
 on:
   push:
     branches: [main]
+  pull_request:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 jobs:
-  site:
+  model:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Install ortho
         run: |
           curl -sSL https://github.com/ola-coding/ortho/releases/latest/download/ortho-x86_64-unknown-linux-musl.tar.gz | tar xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/ortho-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
-      - run: ortho site models -o site --source "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}"
+      - name: The model has no problems
+        run: ortho check models --format github
+      - name: Diagrams are up to date
+        run: |
+          ortho render models -o diagrams
+          test -z "$(git status --porcelain diagrams)" || { git status diagrams; exit 1; }
+      - name: The model as a website
+        run: ortho site models -o site --source "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: model
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
 ```
 
-The run gives the server's address, so the same workflow serves github.com
-and GitHub Enterprise Cloud, GHE.com included. Run ortho in the repository's
-root, as here, since the page names the model's files from there, at the
-commit it was built from. The run's summary names the site's address. On
-Enterprise Cloud the site can be private, seen only by those who can read
-the repository, and on GHE.com it can only be private; an organization owner
-decides whether Pages may be used at all. Where it may not, upload `site`
-with `actions/upload-artifact` in place of the last two steps: a reader
-downloads it from the run and opens `index.html`.
-
-## Problem codes
-
-Each problem has a short code that stays the same from release to release,
-so a pipeline or an agent can act on it without reading the message. Where
-the rule is the SysML v2 standard's own, the table gives its name too, as
-OMG's pilot implementation reports it; the JSON has it as `"rule"`.
-
-| Code | Level | What it means | Standard's rule |
-|---|---|---|---|
-| `syntax` | error | The file does not parse as SysML v2. | |
-| `unresolved-name` | error | A name resolves to nothing. | |
-| `feature-through-owner` | error | A qualified name reaches a feature through its owner, `A::B::c`; start at a usage and continue with dots. | |
-| `part-type` | error | A part or actor is typed by something other than a part definition. | `validatePartUsagePartDefinition` |
-| `perform-target` | error | `perform` names something that is not an action. | `validatePerformActionUsageReference` |
-| `satisfy-target` | error | `satisfy` names something that is not a requirement. | `validateSatisfyRequirementUsageReference` |
-| `verify-target` | error | `verify` names something that is not a requirement. | |
-| `subject-first` | error | A use case, or its definition, declares an actor before its subject. | `validateCaseDefinitionSubjectParameterPosition`, `validateCaseUsageSubjectParameterPosition` |
-| `derivation-end-not-requirement` | error | An end of a derivation is not a requirement. | |
-| `derivation-one-original` | error | A derivation has no original requirement, or more than one. | |
-| `derivation-none-derived` | error | A derivation has no derived requirement. | |
-| `derivation-original-derived` | error | A derivation's original requirement is derived in it too. | `originalNotDerived` |
-| `view-file-taken` | error | Two views would be written to the same file. | |
-| `library-package-name` | warning | A top-level package has a standard library package's name and hides it. | |
-| `duplicate-requirement-id` | warning | Two requirements in the tables have the same ID. | |
-| `requirement-without-id` | warning | A requirement in a table has no ID. | |
-| `unrefined-use-case` | warning | No function refines a use case. | |
-| `unrefined-function-tree` | warning | A logical view draws a function tree beside use cases, and it refines none. | |
-| `unperformed-function` | warning | No part or module performs a function. | |
-| `unhosted-software` | warning | No deployment view allocates a module to a host. | |
-| `allocated-module-not-drawn` | warning | A deployment allocates a module the implementation view does not draw. | |
-| `allocated-part-not-drawn` | warning | A deployment allocates to a part the physical view does not draw. | |
-| `unsatisfied-requirement` | warning | No part or module satisfies a requirement. | |
-| `unverified-requirement` | warning | No verification case verifies a requirement. | |
-| `view-too-big` | note | A view is too big to read on landscape A4. | |
-| `view-kind-not-drawn` | note | A view is of a kind ortho does not draw. | |
+Paths from the repository's root, as here, let `--format github` put each
+problem on its line in a pull request, and the site name the model's files
+at the commit it was built from. The run gives the server's address, so this
+works on github.com and GitHub Enterprise Cloud alike, GHE.com included: set
+Settings → Pages → Source to *GitHub Actions*. On Enterprise Cloud the site
+can be private, seen only by those who can read the repository, and on
+GHE.com it must be; where Pages is not allowed, upload `site` with
+`actions/upload-artifact` for readers to download. A new release may redraw
+a diagram, so pin the version, `releases/download/v1.1.0/`.
 
 ## Examples
 
-Three complete models, each with its views and requirements in its
-`diagrams/` folder, its large views split into levels and its software a
-stack of layers:
+Three complete models, their views and requirements in `diagrams/`:
 
 - [coffee-machine](examples/coffee-machine/): a bean-to-cup coffee machine in
   four subsystems, the best place to start reading.
@@ -311,7 +245,6 @@ first two beside the model source.
 - **Six views, not every SysML v2 diagram.** Calculations, constraints and
   the rest of SysML v2 load, but no view draws them
   ([LANGUAGE.md](LANGUAGE.md#parsed-not-drawn)).
-- **Requirements as a table, not a diagram.**
 - **No standard library.** ortho knows the library's names, so a model may
   use them, but does not load it, so no value is computed.
 

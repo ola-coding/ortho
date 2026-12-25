@@ -814,6 +814,46 @@ imports nothing. It knows the library's names, though, so a model may name a
 library element, such as a part typed `SpatialItems::SpatialItem`; a name the
 library does not have is an error.
 
+## Problem codes
+
+`ortho check` gives each problem a level and a code. An **error** is what
+SysML v2 forbids; a **warning**, a model that is valid but not consistent or
+finished, each linked to its rule; and a **note**, something about the
+drawing, which passes. A code keeps its
+meaning from release to release ([STABILITY.md](STABILITY.md)), so a
+pipeline or an agent can act on it without reading the message. Where the
+rule is the standard's own, the table names it as OMG's pilot implementation
+does, and the JSON gives it as `"rule"`.
+
+| Code | Level | What it means | Standard's rule |
+|---|---|---|---|
+| `syntax` | error | The file does not parse as SysML v2. | |
+| `unresolved-name` | error | A name resolves to nothing. | |
+| `feature-through-owner` | error | A qualified name reaches a feature through its owner, `A::B::c`; start at a usage and continue with dots. | |
+| `part-type` | error | A part or actor is typed by something other than a part definition. | `validatePartUsagePartDefinition` |
+| `perform-target` | error | `perform` names something that is not an action. | `validatePerformActionUsageReference` |
+| `satisfy-target` | error | `satisfy` names something that is not a requirement. | `validateSatisfyRequirementUsageReference` |
+| `verify-target` | error | `verify` names something that is not a requirement. | |
+| `subject-first` | error | A use case, or its definition, declares an actor before its subject. | `validateCaseDefinitionSubjectParameterPosition`, `validateCaseUsageSubjectParameterPosition` |
+| `derivation-end-not-requirement` | error | An end of a derivation is not a requirement. | |
+| `derivation-one-original` | error | A derivation has no original requirement, or more than one. | |
+| `derivation-none-derived` | error | A derivation has no derived requirement. | |
+| `derivation-original-derived` | error | A derivation's original requirement is derived in it too. | `originalNotDerived` |
+| `view-file-taken` | error | Two views would be written to the same file. | |
+| `library-package-name` | warning | A top-level package has the name of a [standard library](#the-standard-library) package, and hides it. | |
+| `duplicate-requirement-id` | warning | Two requirements in the tables have the same [ID](VIEWS.md#requirements). | |
+| `requirement-without-id` | warning | A requirement in a table has no [ID](VIEWS.md#requirements). | |
+| `unrefined-use-case` | warning | No function [refines](VIEWS.md#logical-view) a use case. | |
+| `unrefined-function-tree` | warning | A logical view draws a function tree beside use cases, and it [refines](VIEWS.md#logical-view) none. | |
+| `unperformed-function` | warning | No part or module [performs](VIEWS.md#logical-view) a function. | |
+| `unhosted-software` | warning | No deployment view [allocates](VIEWS.md#deployment-view) a module to a host. | |
+| `allocated-module-not-drawn` | warning | A [deployment](VIEWS.md#deployment-view) allocates a module the implementation view does not draw. | |
+| `allocated-part-not-drawn` | warning | A [deployment](VIEWS.md#deployment-view) allocates to a part the physical view does not draw. | |
+| `unsatisfied-requirement` | warning | No part or module [satisfies](VIEWS.md#requirements) a requirement. | |
+| `unverified-requirement` | warning | No verification case [verifies](VIEWS.md#requirements) a requirement. | |
+| `view-too-big` | note | A view is too big to read on landscape A4: [split it into levels](VIEWS.md#levels-and-layers). | |
+| `view-kind-not-drawn` | note | A view is of a kind ortho does not [draw](#views). | |
+
 ## How this is checked
 
 Tests keep this page honest: every `sysml` block above parses on its own, with
