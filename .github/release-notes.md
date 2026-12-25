@@ -1,15 +1,14 @@
-<!-- Notes for ortho 1.0.0: the Release workflow puts them above the list of pull requests, but only while this first line names the version it releases. -->
-ortho 1.0.0 is the first release with a promise: what [STABILITY.md](https://github.com/ola-coding/ortho/blob/main/STABILITY.md) lists stays as it is through every 1.x. Models that 1.0 reads without errors keep working, and so do the commands, exit codes, file names and problem codes your scripts and CI rely on.
+<!-- Notes for ortho 1.1.0: the Release workflow puts them above the list of pull requests, but only while this first line names the version it releases. -->
+ortho 1.1.0 puts the model on the web, for people who review it on GitHub rather than in an editor.
 
 ## What's new
 
-- **`ortho check`** gives a model a pass or a fail, for CI and for agents. It writes nothing and lists every problem with its file, line and a stable code such as `[unrefined-use-case]`. It exits 1 on an error (what SysML v2 forbids) or a warning (a valid model that is not consistent or finished), 2 when the files can't be read, and 0 otherwise. `--format json` is for agents, `--format github` puts the problems on the lines of a pull request. The codes are listed in the [README](https://github.com/ola-coding/ortho#problem-codes).
-- **Zoom in the VS Code preview** (#71): a diagram opens fitted to the panel. A picker sets 50% to 400%, and Ctrl+wheel or a pinch zooms around the pointer. The header stays in view, on one row.
-- **AI instructions use `ortho check`:** the files `ortho init` and the extension write tell agents to run it after each change. Run `ortho init --force` to update yours.
-- **Shorter docs,** each with one purpose, and a pitch deck that shows all three example models.
+- **`ortho site`** writes the model as one web page, `index.html`: every view, its levels and the requirements, to click through as in the VS Code preview. The page fetches nothing, so it can be hosted inside a company, on GitHub Pages published privately on Enterprise Cloud (GHE.com included) or any web server, or opened from disk. With `--source`, a click on a box or a requirement opens the line that declares it, on GitHub at the commit the page was built from. The [README](https://github.com/ola-coding/ortho#in-ci) gives one workflow that checks the model, renders its diagrams and publishes the site. Click through the examples: the [coffee machine](https://ola-coding.github.io/ortho/coffee-machine/), the [survey drone](https://ola-coding.github.io/ortho/survey-drone/) and the [web shop](https://ola-coding.github.io/ortho/web-shop/).
+- **The problem codes are in [LANGUAGE.md](https://github.com/ola-coding/ortho/blob/main/LANGUAGE.md#problem-codes)**, which the AI instructions include, so agents read what each code means. Each warning links to the rule it checks. Run `ortho init --force` to update your instructions.
+- **A shorter README:** a front door, half as long.
 
 ## Get it
 
-- **VS Code:** update the Ortho extension from the Marketplace or Open VSX; it carries ortho 1.0.0.
+- **VS Code:** update the Ortho extension from the Marketplace or Open VSX; it carries ortho 1.1.0.
 - **Command line:** `cargo install ortho`, or download an archive below for Linux, Windows or macOS (SHA-256 sums in `SHA256SUMS`).
-- **In CI,** pin the version: views may be redrawn in any release.
+- **In CI,** pin the version, `releases/download/v1.1.0/`: views may be redrawn in any release.

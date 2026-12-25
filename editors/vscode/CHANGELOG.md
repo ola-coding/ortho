@@ -2,6 +2,14 @@
 
 The extension has the version of the ortho it carries.
 
+## 1.1.0 (2026-12-25)
+
+The preview is unchanged. The AI instructions the extension writes now list
+the problem codes `ortho check` gives, each warning linked to its rule.
+
+It carries ortho 1.1.0, which adds `ortho site`: the model as one web page
+to click through as in the preview, for readers who never open an editor.
+
 ## 1.0.0 (2026-12-20)
 
 - **Zoom in the preview** (#71): a diagram opens at Fit, the whole of it in
