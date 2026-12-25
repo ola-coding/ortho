@@ -47,7 +47,7 @@ use serde_json::{Value, json};
 pub struct Problem {
     pub level: Level,
     /// The rule broken, a name that stays the same from release to release; see
-    /// the table in README.md.
+    /// the table in LANGUAGE.md.
     pub code: &'static str,
     /// The standard's own name for the rule, when the rule is the standard's, such
     /// as `validatePartUsagePartDefinition`.
@@ -119,7 +119,7 @@ fn property(text: &str) -> String {
 }
 
 /// Every code a problem may have, with its level and, for a rule of the standard,
-/// the standard's names for it, as README.md lists them. A code stays once
+/// the standard's names for it, as LANGUAGE.md lists them. A code stays once
 /// released: a rule that changes gets a new one.
 pub const CODES: &[(&str, Level, &[&str])] = &[
     // What SysML v2 forbids. Where the standard names the rule, as a constraint of

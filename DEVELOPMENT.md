@@ -65,8 +65,8 @@ standard forbids, or a name that resolves to nothing, and nothing is drawn; a
 disagree, and the model renders anyway, so work can go in any order and an
 agent told to fix something does not delete the line instead; and a **missing
 view** is neither. The warnings are found once for the whole model (`Gaps`),
-each only once the views it compares exist; the README's
-[Problem codes](README.md#problem-codes) lists them, and `CODES` in
+each only once the views it compares exist; LANGUAGE.md's
+[Problem codes](LANGUAGE.md#problem-codes) lists them, and `CODES` in
 `src/check.rs` gives each problem its code. A view ortho cannot draw is
 skipped with the reason (`why_undrawable`). Variability, `variation` and
 `variant` (§7.6), is parsed but not yet read.
@@ -332,6 +332,29 @@ new version moves every diagram. Vulnerabilities are reported privately
   render-examples` shows what moved. `tests/elk.rs` checks two small graphs
   against what elkjs makes of them.
 
+## Documentation
+
+Short, and each topic in one home, linked from the others rather than said
+again (decided with Ola on 2026-12-25, after actionlint, Ruff and
+ShellCheck, whose READMEs are front doors and whose codes have a reference
+of their own):
+
+| File | For | Holds |
+|---|---|---|
+| README.md | people new to ortho | what it is, the pictures, install, a first diagram, a line per command, one CI workflow, the examples, links; about 1,000 words |
+| VIEWS.md | people learning the six views, and agents | what each view is for, levels and layers, how to word a requirement |
+| LANGUAGE.md | mainly agents writing models | what to write and what it draws; the problem codes, each warning linked to its rule in VIEWS.md |
+| `ai/` | agents writing models | WORKFLOW.md the steps, MISTAKES.md tested wrong and right shapes |
+| STABILITY.md | people and agents using ortho | what stays the same through 1.x |
+| SECURITY.md | anyone who finds a vulnerability | how to report it, which releases get fixes |
+| DEVELOPMENT.md | people and agents developing ortho | internals, decisions, releasing, the backlog |
+| `editors/*/README.md` | people installing an extension | store pages, which stand alone |
+
+A command's options are in `ortho <command> --help`, and changes in the
+release notes. GitHub Copilot's instructions bundle LANGUAGE.md and `ai/`
+but not VIEWS.md, so a rule of the method an agent must follow needs a line
+in WORKFLOW.md too.
+
 ## Releasing
 
 `.github/workflows/release.yml` builds ortho for Linux (x86-64 and ARM,
@@ -428,7 +451,7 @@ Done:
   Fit, a zoom picker in the header, and Ctrl+wheel or a pinch, decided with
   Ola on 2026-12-19 from drawn mock-ups.
 - [x] **A pass or fail for CI and agents:** `ortho check`, with a stable code
-  for each problem (`CODES`, kept in step with the README by
+  for each problem (`CODES`, kept in step with LANGUAGE.md by
   `tests/check.rs`), and the JSON a `format` version. A note on the drawing
   passes (decided with Ola on 2026-12-20). Before 1.0, since a new exit code
   after it breaks pipelines.
@@ -441,6 +464,9 @@ Done:
 - [x] **The model as a website:** `ortho site`, hostable inside a company
   (2026-12-23). GitHub shows HTML in a repository as its source, so the page
   needs Pages or a download.
+- [x] **The docs for 1.1** (2026-12-25), into the homes in
+  [Documentation](#documentation): the README a front door of about 1,000
+  words, with one CI workflow, and the problem codes in LANGUAGE.md.
 - [ ] **Diagrams in pull requests:** a GitHub Action that comments the views
   a pull request changes, before and after, so a review need not picture the
   change from the text.

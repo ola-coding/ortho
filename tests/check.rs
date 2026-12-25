@@ -1,5 +1,5 @@
 //! The codes `ortho check` gives problems, and the standard's rules: each one
-//! listed in README.md, and each one the checks give listed in `CODES`.
+//! listed in LANGUAGE.md, and each one the checks give listed in `CODES`.
 use ortho::check::{CODES, Level, check};
 
 mod common;
@@ -14,9 +14,12 @@ fn level(level: Level) -> &'static str {
 }
 
 #[test]
-fn the_readme_lists_every_code_with_its_level() {
-    let readme = std::fs::read_to_string(repository().join("README.md")).unwrap();
-    let listed: Vec<(String, String, String)> = readme
+fn language_md_lists_every_code_with_its_level() {
+    let language = std::fs::read_to_string(repository().join("LANGUAGE.md")).unwrap();
+    // Its other tables start rows with code too, so only this section's.
+    let section = language.split("\n## Problem codes\n").nth(1).unwrap();
+    let section = section.split("\n## ").next().unwrap();
+    let listed: Vec<(String, String, String)> = section
         .lines()
         .filter_map(|line| {
             let cells: Vec<&str> = line.split('|').map(str::trim).collect();
