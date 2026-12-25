@@ -163,10 +163,11 @@ fail. `ortho <command> --help` gives every option.
 
 ## In CI
 
-Commit the models and the diagrams ortho writes from them. This workflow
-checks the model, fails if a diagram is out of date, since rendering is
-deterministic, and on `main` publishes the model as a website with GitHub
-Pages:
+Commit the models and the diagrams ortho writes from them, so a pull
+request shows each view it changes, before and after, under *Files changed*.
+This workflow checks the model, fails if a diagram is out of date, since
+rendering is deterministic, and on `main` publishes the model as a website
+with GitHub Pages:
 
 ```yaml
 name: Model
