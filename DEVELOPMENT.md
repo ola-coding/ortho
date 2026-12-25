@@ -473,9 +473,9 @@ Done:
   *Files changed*, and a bot that comments them would need write access,
   which pull requests from forks don't get, and somewhere to keep images.
 
-Next, in order. The requirements release, 1.2, is the first two items (ordered with Ola on
-2026-12-25), so that a requirement goes from its test to the tools
-requirements engineers already use in one release:
+Next, in order. The requirements release, 1.2, is the first two items
+(ordered with Ola on 2026-12-25), so that a requirement goes from its test
+to the tools requirements engineers already use in one release:
 
 - [ ] **Test results as requirement status:** read the JUnit results CI
   writes and mark each requirement passed or failed through the verification
