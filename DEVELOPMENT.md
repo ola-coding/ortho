@@ -468,6 +468,10 @@ Done:
   [Documentation](#documentation): the README a front door of about 1,000
   words, with one CI workflow, and the problem codes in LANGUAGE.md.
 - [x] **1.1.0** (2026-12-25): `ortho site`, and the docs for 1.1.
+- [x] **Diagrams in pull requests** were dropped (2026-12-25): the
+  committed SVGs already show each changed view before and after under
+  *Files changed*, and a bot that comments them would need write access,
+  which pull requests from forks don't get, and somewhere to keep images.
 
 Next, in order. The requirements release, 1.2, is the first two items (ordered with Ola on
 2026-12-25), so that a requirement goes from its test to the tools
