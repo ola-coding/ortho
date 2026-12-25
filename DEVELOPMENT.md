@@ -468,9 +468,10 @@ Done:
   [Documentation](#documentation): the README a front door of about 1,000
   words, with one CI workflow, and the problem codes in LANGUAGE.md.
 - [x] **1.1.0** (2026-12-25): `ortho site`, and the docs for 1.1.
-- [ ] **Diagrams in pull requests:** a GitHub Action that comments the views
-  a pull request changes, before and after, so a review need not picture the
-  change from the text.
+- [x] **Diagrams in pull requests** were dropped (2026-12-25): the
+  committed SVGs already show each changed view before and after under
+  *Files changed*, and a bot that comments them would need write access,
+  which pull requests from forks don't get, and somewhere to keep images.
 - [ ] **Test results as requirement status:** read the JUnit results CI
   writes and mark each requirement passed or failed through the verification
   case that verifies it.
