@@ -64,8 +64,10 @@ jobs:
           - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, run: true }
           - { target: x86_64-pc-windows-msvc, os: windows-latest, run: true }
           - { target: aarch64-apple-darwin, os: macos-latest, run: true }
-          # Built on Apple silicon for Intel Macs, so not run there.
-          - { target: x86_64-apple-darwin, os: macos-latest, run: false }
+          # Built on an Intel Mac, not cross-built on Apple silicon: the Apple
+          # silicon runners are often short of machines and the job then never
+          # starts (1.1.0's first two runs), and here it can be smoke-tested.
+          - { target: x86_64-apple-darwin, os: macos-15-intel, run: true }
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install
