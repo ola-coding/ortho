@@ -29,7 +29,7 @@ It is made for models that AI agents write and people review.
 - **Level by level.** A subsystem, a branch of functions or a layer of
   software that has a view of its own is drawn closed, marked with the name of
   its view and a chevron, `Drone ›`; layers that stack are drawn as a stack.
-  Double-click the box and the same tab shows that level; the path above the
+  Click the box and the same tab shows that level; the path above the
   diagram leads back up.
 - **Problems as you type,** in every file of the model, not only the one
   open: a name that does not resolve, a syntax error, or two views that

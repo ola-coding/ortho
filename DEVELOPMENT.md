@@ -152,7 +152,7 @@ view's name, without the lead-in both names share (`name_seen_from`), and a
 chevron, on a line `MARK_ROOM` high, for which the box grows (`mark_width`,
 `padding_of`). Each SVG names its kind on its root, `data-kind="physical"`,
 and the previews give each kind one tab (`levels.js`), the top first, the
-level below in its place on a double-click, and a path back up.
+level below in its place on a click, and a path back up.
 
 **Why so** (decided with Ola from 2026-11-28 to 12-05, trying each step in the
 VS Code preview). SysML v2 defines no navigation and no drill-down mark
@@ -160,7 +160,7 @@ VS Code preview). SysML v2 defines no navigation and no drill-down mark
 (§7.26.5, §8.2.3.1), a part may list its parts as text, and `expose X::**;`
 exposes every level (§7.26.2): the model's own views say where the levels
 are, and nothing is invented, merged or dropped. Cameo, Enterprise Architect,
-Capella and Structurizr open another diagram on a double-click; SysON and Tom
+Capella and Structurizr open another diagram from a box; SysON and Tom
 Sawyer expand boxes in place, which would make a saved SVG depend on what
 someone clicked.
 
@@ -170,8 +170,12 @@ someone clicked.
   composite-state mark read as two ports and a connection, a magnifying glass
   means search, and SysML v2's ellipsis (§8.2.3.2) says only that something
   is left out. **A closed box names its view,** for a reader on paper.
-- **A double-click goes down a level,** and a single click still opens the
-  line; in the previews the mark is a sign, in an SVG on its own a link.
+- **One click goes down a level,** in place of the desktop tools'
+  double-click, so a reader stays in the diagrams down to a box with none,
+  whose click opens its line; the box that frames a level is the element
+  above, and opens its line (decided with Ola on 2026-12-26, after feedback
+  from users). In the previews the mark is a sign, in an SVG on its own a
+  link.
 - **Levels stay within one kind of view,** each about one concern, and **the
   deployment view has none:** it exposes allocations, not the devices it
   draws, so nothing says one view is below another.
@@ -472,17 +476,12 @@ Done:
   committed SVGs already show each changed view before and after under
   *Files changed*, and a bot that comments them would need write access,
   which pull requests from forks don't get, and somewhere to keep images.
+- [x] **One click to drill deeper,** in the previews and on the site, in
+  place of the double-click (2026-12-26).
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):
 
-- [ ] **One click to drill deeper,** in the VS Code preview and on the site
-  alike, in place of the double-click: a box with a level below opens it, so
-  a reader stays in the diagrams down to a leaf, whose click opens its line.
-  The box that frames a level is the element above, and opens its line. An
-  element in the table of requirements still opens its line: leading it to
-  its box in a view waits, since ortho would first have to record where each
-  element is drawn.
 - [ ] **Requirements imported** from DOORS, Polarion and other tools, as
   ReqIF or CSV, once, into SysML v2 text, the source from then on. No
   export: teams move off these tools rather than keep requirements in two
@@ -501,6 +500,9 @@ users):
 
 Waiting:
 
+- [ ] **From the table of requirements to a box:** an element in the table
+  opens its line; leading it to its box in a view needs ortho to record where
+  each element is drawn.
 - [ ] **Test results as requirement status:** read the JUnit results CI
   writes and mark each requirement passed or failed through the verification
   case that verifies it. Ola's colleagues want it thought through first

@@ -40,7 +40,7 @@ to install.
 - **Level by level.** A subsystem, a branch of functions or a layer of
   software that has a view of its own is drawn closed, marked with the name of
   its view and a chevron, `Drone ›`; layers that stack are drawn as a stack.
-  Double-click the box and the same tab shows that level; the path above the
+  Click the box and the same tab shows that level; the path above the
   diagram leads back up.
 - **The requirements as a table,** in a tab of its own, as GitHub shows the
   Markdown ortho writes: a box for each requirement, with its formal part,
