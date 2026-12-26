@@ -3,11 +3,12 @@
 //! definitions after `:`, the features after `.`, the members after `::`, and the
 //! elements in scope elsewhere.
 use super::is_name_char;
-use super::names::{Shown, declaration_extent, written_name, written_qualified_name};
+use super::names::{Shown, declaration_extent, written_qualified_name};
 use super::protocol::position_of;
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
 use crate::parser::scope::{Linker, Written};
 use crate::parser::workspace::Workspace;
+use crate::parser::written_name;
 use crate::parser::{Continuation, KEYWORDS, continuation, declaration_starts};
 use serde_json::{Value, json};
 use std::collections::HashSet;
