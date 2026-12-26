@@ -309,7 +309,7 @@ pub fn one_line(text: &str) -> String {
 }
 
 /// A plain string as paragraphs, one for each line with text.
-fn plain_paragraphs(text: &str) -> Vec<String> {
+pub fn plain_paragraphs(text: &str) -> Vec<String> {
     text.lines().map(one_line).filter(|line| !line.is_empty()).collect()
 }
 

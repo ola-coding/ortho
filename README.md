@@ -156,11 +156,13 @@ The models are `.sysml` files and folders, read as one model.
 - **`init`** writes instructions for Claude Code, GitHub Copilot and other
   agents into a folder; `--example` copies an example model too.
 - **`import`** reads requirements that DOORS, Polarion or another tool
-  exported as ReqIF, a `.reqif` or `.reqifz`, and writes them once as
-  SysML v2, the source from then on: `requirements.sysml`, a package for each
-  specification and heading and each requirement with its ID, title and
-  text, and `verification.sysml` for its test cases and planned methods. It
-  writes over nothing, and says what SysML v2 has no place for.
+  exported as ReqIF, a `.reqif` or `.reqifz`, or that an Excel sheet or a CSV
+  file lists under a header row such as *ID*, *Requirement*, *Status*, and
+  writes them once as SysML v2, the source from then on: `requirements.sysml`,
+  a package for each specification, sheet and heading and each requirement
+  with its ID, title and text, and `verification.sysml` for its test cases
+  and planned methods. It writes over nothing, and says what SysML v2 has no
+  place for.
 - **`lsp`** is a language server for Zed, Neovim, Helix, Emacs or any editor
   that speaks LSP: problems as you type, the editor basics, and a live
   preview in the browser.

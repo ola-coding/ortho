@@ -1,8 +1,12 @@
 //! `ortho import`: requirements exported from DOORS, Polarion or another tool as
-//! ReqIF, written once as SysML v2, which is the source from then on. The model is
-//! checked before it is written, and nothing is written over.
+//! ReqIF, or kept in an Excel sheet or a CSV file, written once as SysML v2, which is
+//! the source from then on. The model is checked before it is written, and nothing is
+//! written over.
+mod csv;
 mod reqif;
 mod sysml;
+mod table;
+mod xlsx;
 mod zip;
 
 use std::path::Path;
@@ -21,16 +25,26 @@ pub struct Imported {
 const REQUIREMENTS: &str = "requirements.sysml";
 const VERIFICATION: &str = "verification.sysml";
 
-/// Reads `file`, a `.reqif` or `.reqifz`, and writes `requirements.sysml` into `out`,
-/// and `verification.sysml` when a test case or a planned method gives it a case.
+/// Reads `file`, a `.reqif`, `.reqifz`, `.xlsx` or `.csv`, and writes
+/// `requirements.sysml` into `out`, and `verification.sysml` when a test case or a
+/// planned method gives it a case.
 pub fn import(file: &Path, out: &Path) -> Result<Imported, String> {
     let name = file.display().to_string();
     let bytes = std::fs::read(file).map_err(|error| format!("{name}: {error}"))?;
-    let reqif = read(&bytes).map_err(|error| format!("{name} cannot be imported: {error}."))?;
-    if reqif.objects.is_empty() {
+    let stem = file.file_stem().map_or_else(|| name.clone(), |stem| stem.to_string_lossy().into_owned());
+    let extension = file.extension().map(|extension| extension.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let loaded = match extension.as_str() {
+        "csv" => table::read(&[csv::sheet(&bytes, &stem)], &stem),
+        "xlsx" | "xlsm" => xlsx::sheets(&bytes).and_then(|sheets| table::read(&sheets, &stem)),
+        "xls" => Err("ortho reads Excel's .xlsx, not the older .xls: save it as .xlsx".to_string()),
+        _ => read(&bytes).map(|reqif| (reqif, table::Notes::default())),
+    };
+    let (reqif, notes) = loaded.map_err(|error| format!("{name} cannot be imported: {error}."))?;
+    let sheet = matches!(extension.as_str(), "csv" | "xlsx" | "xlsm");
+    let model = sysml::model(&reqif, &name);
+    if reqif.objects.is_empty() || sheet && model.report.requirements() == 0 {
         return Err(format!("{name} holds no requirements."));
     }
-    let model = sysml::model(&reqif, &name);
     if model.report.requirements() == 0 {
         let mut attributes: Vec<&str> =
             reqif.objects.iter().flat_map(|object| object.attributes.iter().map(|(name, _)| name.as_str())).collect();
@@ -85,14 +99,18 @@ pub fn import(file: &Path, out: &Path) -> Result<Imported, String> {
         };
         wrote.push(format!("Wrote {} ({summary})", path.display()));
     }
-    Ok(Imported { wrote, left_out: model.report.left_out(), changed: model.report.changed() })
+    let mut left_out = model.report.left_out();
+    left_out.extend(notes.left_out);
+    let mut changed = model.report.changed();
+    changed.extend(notes.changed);
+    Ok(Imported { wrote, left_out, changed })
 }
 
 /// A ReqIF file, or each ReqIF file in a `.reqifz` archive, as one.
 fn read(bytes: &[u8]) -> Result<reqif::ReqIf, String> {
     let mut reqif = reqif::ReqIf::default();
     if bytes.starts_with(b"PK") {
-        let files = zip::reqif_files(bytes)?;
+        let files = zip::files(bytes, |name| name.to_lowercase().ends_with(".reqif"))?;
         if files.is_empty() {
             return Err("the archive holds no .reqif file".to_string());
         }

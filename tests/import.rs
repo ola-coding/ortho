@@ -1,7 +1,7 @@
-//! `ortho import`: requirements exported as ReqIF, written as SysML v2 that ortho reads
-//! with no error. Each rule of the mapping is tried on `every-rule.reqif`, and the whole
-//! on `doors.reqif` and `polarion.reqifz`, shaped as those tools export
-//! (`tests/reqif/README.md`).
+//! `ortho import`: requirements exported as ReqIF or kept in a sheet, written as SysML
+//! v2 that ortho reads with no error. Each rule of the mapping is tried on
+//! `every-rule.reqif`, and the whole on `doors.reqif` and `polarion.reqifz`, shaped as
+//! those tools export (`tests/reqif/README.md`); sheets on `tests/sheets/`.
 use ortho::check::{Level, check};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -16,8 +16,9 @@ fn scratch(name: &str) -> PathBuf {
     folder
 }
 
-fn reqif(file: &str) -> PathBuf {
-    repository().join("tests/reqif").join(file)
+/// A file of `tests/`, such as `reqif/doors.reqif`.
+fn test_file(path: &str) -> PathBuf {
+    repository().join("tests").join(path)
 }
 
 /// What the import of a file wrote, and said.
@@ -41,10 +42,10 @@ impl Imported {
     }
 }
 
-/// Imports a file of `tests/reqif` into a folder named for the test.
+/// Imports a file of `tests/` into a folder named for the test.
 fn import(file: &str, test: &str) -> Imported {
     let out = scratch(test);
-    let said = ortho::import::import(&reqif(file), &out).unwrap();
+    let said = ortho::import::import(&test_file(file), &out).unwrap();
     let read = |name: &str| std::fs::read_to_string(out.join(name)).ok();
     Imported { requirements: read("requirements.sysml").unwrap(), verification: read("verification.sysml"), said }
 }
@@ -55,8 +56,14 @@ fn ortho(args: &[&str]) -> Output {
 
 #[test]
 fn writes_a_model_ortho_reads_with_no_error() {
-    for file in ["every-rule.reqif", "doors.reqif", "polarion.reqifz"] {
-        let imported = import(file, &format!("reads-{file}"));
+    for file in [
+        "reqif/every-rule.reqif",
+        "reqif/doors.reqif",
+        "reqif/polarion.reqifz",
+        "sheets/lamp.xlsx",
+        "sheets/toaster.csv",
+    ] {
+        let imported = import(file, &format!("reads-{}", file.replace('/', "-")));
         let mut sources = vec![("requirements.sysml".to_string(), imported.requirements.clone())];
         sources.extend(imported.verification.clone().map(|text| ("verification.sysml".to_string(), text)));
         let errors: Vec<String> = check(sources)
@@ -71,7 +78,7 @@ fn writes_a_model_ortho_reads_with_no_error() {
 
 #[test]
 fn a_specification_is_a_package_and_a_heading_a_package_in_it() {
-    let imported = import("every-rule.reqif", "packages");
+    let imported = import("reqif/every-rule.reqif", "packages");
     let text = &imported.requirements;
     assert!(text.starts_with("// Imported by ortho from every-rule.reqif, exported by a hand-written file.\n"));
     assert!(text.contains("package 'Kettle requirements' {\n    doc /* What the kettle shall do. */\n"));
@@ -91,7 +98,7 @@ fn a_specification_is_a_package_and_a_heading_a_package_in_it() {
 
 #[test]
 fn a_requirement_has_its_id_as_short_name_its_title_as_name_and_its_text_as_doc() {
-    let imported = import("every-rule.reqif", "requirements");
+    let imported = import("reqif/every-rule.reqif", "requirements");
     let text = &imported.requirements;
     // DOORS's number after its module's prefix; two paragraphs.
     assert!(text.contains(concat!(
@@ -117,7 +124,7 @@ fn a_requirement_has_its_id_as_short_name_its_title_as_name_and_its_text_as_doc(
 
 #[test]
 fn a_heading_below_a_requirement_is_written_after_it() {
-    let imported = import("every-rule.reqif", "lifted");
+    let imported = import("reqif/every-rule.reqif", "lifted");
     let text = &imported.requirements;
     let after_requirement = text.find("        package 'Safety notes' {").unwrap();
     assert!(text[..after_requirement].ends_with("        }\n\n"), "after KET-1 closes");
@@ -128,7 +135,7 @@ fn a_heading_below_a_requirement_is_written_after_it() {
 
 #[test]
 fn statuses_are_written_as_status_kinds_and_approved_as_none() {
-    let imported = import("every-rule.reqif", "statuses");
+    let imported = import("reqif/every-rule.reqif", "statuses");
     let text = &imported.requirements;
     // The status in a requirement's own lines, before any nested in it.
     let status_of = |id: &str| {
@@ -151,7 +158,7 @@ fn statuses_are_written_as_status_kinds_and_approved_as_none() {
         assert!(!text.contains(&format!("'{left_out}'")), "{left_out}");
     }
     let left_out = imported.left_out();
-    assert!(left_out.contains("Rejected or obsolete, with what is below: KET-5 (Rejected)"));
+    assert!(left_out.contains("Rejected, obsolete or deleted, with what is below: KET-5 (Rejected)"));
     assert!(left_out.contains("Deleted in the tool: KET-7"));
     assert!(left_out.contains("Statuses with no match in StatusKind: In Clarification (1)"));
     assert!(left_out.contains("1 table cell"));
@@ -159,7 +166,7 @@ fn statuses_are_written_as_status_kinds_and_approved_as_none() {
 
 #[test]
 fn derive_and_refine_links_are_written_as_the_library_defines_them() {
-    let imported = import("every-rule.reqif", "links");
+    let imported = import("reqif/every-rule.reqif", "links");
     let text = &imported.requirements;
     // In the package of the original, which names it, from another specification.
     assert!(text.contains(concat!(
@@ -181,7 +188,7 @@ fn derive_and_refine_links_are_written_as_the_library_defines_them() {
 
 #[test]
 fn test_cases_and_planned_methods_are_verification_cases() {
-    let imported = import("every-rule.reqif", "verification");
+    let imported = import("reqif/every-rule.reqif", "verification");
     let text = imported.verification();
     assert!(text.contains("package 'Kettle verification' {\n    private import VerificationCases::*;\n"));
     // A test case that verifies, with its own method.
@@ -215,7 +222,7 @@ fn test_cases_and_planned_methods_are_verification_cases() {
 
 #[test]
 fn names_beside_each_other_stay_distinct() {
-    let imported = import("every-rule.reqif", "names");
+    let imported = import("reqif/every-rule.reqif", "names");
     let text = &imported.requirements;
     assert!(text.contains("\n    package 'Heating (2)' {\n"));
     assert!(text.contains("        requirement <'KET-4'> {\n"), "its title is KET-1's");
@@ -229,7 +236,7 @@ fn names_beside_each_other_stay_distinct() {
 
 #[test]
 fn says_what_no_place_in_sysml_v2_holds() {
-    let left_out = import("every-rule.reqif", "attributes").left_out();
+    let left_out = import("reqif/every-rule.reqif", "attributes").left_out();
     assert!(left_out.contains("2 attributes SysML v2 has no place for: Priority, SAFETY-CLASS"));
     assert!(left_out.contains("1 picture"));
     assert!(left_out.contains("1 item with neither text nor a heading"));
@@ -238,7 +245,7 @@ fn says_what_no_place_in_sysml_v2_holds() {
 
 #[test]
 fn reads_doors_modules_and_their_derivations() {
-    let imported = import("doors.reqif", "doors");
+    let imported = import("reqif/doors.reqif", "doors");
     let text = &imported.requirements;
     // A heading an object with no text; the module's prefix before the object's number;
     // a requirement below another; the text's lines and bold run together.
@@ -276,7 +283,7 @@ fn reads_doors_modules_and_their_derivations() {
 
 #[test]
 fn reads_a_zipped_polarion_document() {
-    let imported = import("polarion.reqifz", "polarion");
+    let imported = import("reqif/polarion.reqifz", "polarion");
     let text = &imported.requirements;
     assert!(text.starts_with(
         "// Imported by ortho from polarion.reqifz, exported by Polarion.\npackage 'Toaster requirements' {\n"
@@ -298,18 +305,116 @@ fn reads_a_zipped_polarion_document() {
         [
             "1 link SysML v2 has nothing for: parent (1)",
             "1 link to an item not in the file: verifies (1)",
-            "Rejected or obsolete, with what is below: TOAST-8 (Rejected)",
+            "Rejected, obsolete or deleted, with what is below: TOAST-8 (Rejected)",
             "2 attributes SysML v2 has no place for: ReqIF.ForeignCreatedBy, ReqIF.ForeignCreatedOn",
         ]
     );
 }
 
 #[test]
+fn reads_an_excel_workbook_a_package_for_each_sheet_with_a_header_row() {
+    let imported = import("sheets/lamp.xlsx", "workbook");
+    let text = &imported.requirements;
+    assert!(text.starts_with("// Imported by ortho from lamp.xlsx.\npackage Lamp {\n"));
+    // Below rows above the header row: a heading merged across its row and numbered; a
+    // cell's lines as paragraphs.
+    assert!(text.contains(concat!(
+        "    package Light {\n",
+        "        requirement <'LAMP-1'> Beam {\n",
+        "            doc /* The lamp shall light the road 10 m ahead.\n",
+        "                 *\n",
+        "                 * Measured on a dark road. */\n",
+    )));
+    // A heading numbered 1.1 in the one numbered 1; bullets; a row below its parent.
+    assert!(text.contains(concat!(
+        "        package 'Beam shape' {\n",
+        "            requirement <'LAMP-2'> {\n",
+        "                doc /* The beam shall:\n",
+        "                     *\n",
+        "                     * - light the road evenly;\n",
+    )));
+    assert!(text.contains("                requirement <'LAMP-3'> {\n"));
+    // No ID; a number as ID; rich text with a carriage return as Excel writes one.
+    assert!(text.contains("        requirement <'Row 11'> {\n"));
+    assert!(text.contains(concat!(
+        "        requirement <'8'> Battery {\n",
+        "            doc /* The battery shall be replaceable.\n",
+        "                 *\n",
+        "                 * Without tools. */\n",
+    )));
+    // Other headers for the same columns; a section column; an ID a formula makes.
+    assert!(text.contains("package Charger {\n"));
+    assert!(text.contains("    package Cable {\n        requirement <'CH-1'> 'Cable length' {\n"));
+    assert!(text.contains("        requirement <'CH-2'> {\n"));
+    assert!(imported.said.wrote[0].ends_with("(9 requirements, 5 sections)"));
+    // Two methods in one cell.
+    assert!(imported.verification().contains(
+        "@VerificationMethod { kind = (VerificationMethodKind::inspect, VerificationMethodKind::analyze); }"
+    ));
+    assert_eq!(
+        imported.said.left_out,
+        [
+            "Rejected, obsolete or deleted, with what is below: LAMP-5 (Rejected)",
+            "Statuses with no match in StatusKind: In review (1)",
+            "2 columns SysML v2 has no place for: Owner, Comment",
+            "Rows with no requirement text: Lamp 14",
+            "2 rows above the header row",
+            "Sheets with no header row: Lists",
+        ]
+    );
+    assert_eq!(
+        imported.said.changed,
+        [
+            "Rows with no ID, given 'Row' and their number as ID: Lamp 11",
+            "Rows not nested in their parent, which the sheet does not hold or holds below them: Lamp 13 (LAMP-99)",
+        ]
+    );
+}
+
+#[test]
+fn reads_a_csv_file_as_excel_saves_one() {
+    let imported = import("sheets/toaster.csv", "csv");
+    let text = &imported.requirements;
+    // Its only sheet, named after the file; semicolons; Windows-1252; quoted fields.
+    assert!(text.contains(concat!(
+        "package toaster {\n",
+        "    private import ModelingMetadata::*;\n",
+        "    private import StandardViewDefinitions::*;\n",
+        "\n",
+        "    package Browning {\n",
+        "        requirement <'1'> {\n",
+        "            doc /* The toaster shall brown both sides evenly; within 2 min. */\n",
+    )));
+    assert!(text.contains("doc /* The toaster shall reach 200 °C. */"));
+    // A field over two lines, its row numbered as Excel shows it.
+    assert!(text.contains(concat!(
+        "        requirement <'Row 6'> {\n",
+        "            doc /* The toaster shall stop when the lever is lifted.\n",
+        "                 *\n",
+        "                 * It shall then pop up the slice. */\n",
+    )));
+    assert!(text.contains("doc /* The lever shall be marked \"Push\". */"));
+    assert_eq!(imported.said.left_out, ["1 column SysML v2 has no place for: Comment", "1 row above the header row"]);
+}
+
+#[test]
+fn a_csv_file_may_name_its_separator_as_excel_reads_it() {
+    let folder = scratch("separator");
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = folder.join("kettle.csv");
+    std::fs::write(&file, "\u{feff}sep=,\r\nText,ID\r\nThe kettle shall boil 1 L in 3 min.,K-1\r\n").unwrap();
+    let said = ortho::import::import(&file, &folder.join("out")).unwrap();
+    assert!(said.left_out.is_empty(), "{:?}", said.left_out);
+    let text = std::fs::read_to_string(folder.join("out/requirements.sysml")).unwrap();
+    assert!(text.contains("    requirement <'K-1'> {\n        doc /* The kettle shall boil 1 L in 3 min. */\n"));
+}
+
+#[test]
 fn writes_over_nothing() {
     let out = scratch("over-nothing");
-    ortho::import::import(&reqif("polarion.reqifz"), &out).unwrap();
+    ortho::import::import(&test_file("reqif/polarion.reqifz"), &out).unwrap();
     let before = std::fs::read_to_string(out.join("requirements.sysml")).unwrap();
-    let error = ortho::import::import(&reqif("every-rule.reqif"), &out).err().unwrap();
+    let error = ortho::import::import(&test_file("reqif/every-rule.reqif"), &out).err().unwrap();
     assert!(error.contains("requirements.sysml is there already"), "{error}");
     assert!(!out.join("verification.sysml").exists());
     assert_eq!(std::fs::read_to_string(out.join("requirements.sysml")).unwrap(), before);
@@ -324,6 +429,9 @@ fn says_why_a_file_cannot_be_imported() {
         ("other.reqif", b"<?xml version=\"1.0\"?><html/>".as_slice(), "it is not ReqIF: its root element is <html>"),
         ("archive.reqifz", b"PK\x05\x06".as_slice(), "not a zip archive"),
         ("headings.reqif", HEADINGS_ONLY.as_bytes(), "holds no item with text"),
+        ("list.csv", b"Name;Owner\nKettle;Kim\n".as_slice(), "no header row naming the requirement text"),
+        ("old.xls", b"\xd0\xcf\x11\xe0".as_slice(), "not the older .xls"),
+        ("locked.xlsx", b"\xd0\xcf\x11\xe0".as_slice(), "saved with a password"),
     ];
     for (name, bytes, says) in cases {
         let file = folder.join(name);

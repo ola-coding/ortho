@@ -1,0 +1,8 @@
+Toaster requirements;;;;
+;;;;
+No.;Requirement;Status;Category;Comment
+1;"The toaster shall brown both sides evenly; within 2 min.";Approved;Browning;
+2;The toaster shall reach 200 °C.;Draft;Browning;Measured – at the slot
+;"The toaster shall stop when the lever is lifted.
+It shall then pop up the slice.";;Safety;
+4;"The lever shall be marked ""Push"".";Approved;Safety;

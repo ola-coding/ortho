@@ -212,7 +212,8 @@ product, which also heads the physical view.
 ## Importing requirements
 
 `ortho import` reads the ReqIF that DOORS, DOORS Next, Polarion and most tools
-export, and writes the requirements once as SysML v2, the source from then on,
+export, or an Excel sheet or a CSV file, and writes the requirements once as
+SysML v2, the source from then on,
 with no way back: teams move off these tools rather than keep requirements in
 two places (decided with Ola on 2026-12-26, from exports published on
 GitHub). `reqif.rs` reads the file with roxmltree, which refuses a DTD, so no
@@ -231,16 +232,27 @@ first, and it writes over nothing.
   English.
 - **A status is a `StatusKind`:** approved, accepted and the like none, since
   merging a reviewed change approves it; draft and new open; proposed tbc;
-  rejected and obsolete not imported.
+  rejected, obsolete and deleted not imported.
 - **A link is written only where SysML v2 has one:** a derivation, a
   `#refinement`, and a test case's *verifies* as a `verification def` whose
   objective verifies the requirement. A planned *Verification Method* is a
   case of its own, `'Verify KET-12'`, unless a test case in the file verifies
   the requirement, since SysML v2 puts the method on the case. Every other
   link, attribute and picture is left out, and said.
+- **A sheet is a specification,** with no standard to follow: `table.rs`
+  finds the header row, in the first 20, by a column for the text, such as
+  *Requirement*, and the others by their English headers: ID, title,
+  status, verification method, section and parent. A row with text is a
+  requirement, `'Row 12'` its ID when it has none, as Excel numbers the row;
+  a row with one cell filled and no text a heading, a number such as 3.1
+  giving its depth; a parent nests it. `xlsx.rs` reads a workbook's cells,
+  not their formatting, and `csv.rs` a CSV file in UTF-8 or Windows-1252,
+  split by the comma, semicolon or tab that finds the most columns in the
+  header row.
 - **`tests/reqif/`** holds `every-rule.reqif`, written for a rule each, and
-  files shaped as DOORS and Polarion export, all written for ortho; `cargo
-  xtask pilot-check` checks what the import writes from them.
+  files shaped as DOORS and Polarion export, and **`tests/sheets/`** a
+  workbook and a CSV file shaped as Excel saves them, all written for ortho;
+  `cargo xtask pilot-check` checks what the import writes from the ReqIF.
 
 ## Working on the code
 
@@ -514,8 +526,8 @@ Done:
 - [x] **One click to drill deeper,** in the previews and on the site, in
   place of the double-click (2026-12-26).
 - [x] **Requirements imported** from DOORS, Polarion and other tools as ReqIF,
-  once, into SysML v2: [Importing requirements](#importing-requirements)
-  (2026-12-26).
+  and from Excel and CSV, once, into SysML v2: [Importing
+  requirements](#importing-requirements) (2026-12-26).
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):
@@ -534,9 +546,8 @@ users):
 
 Waiting:
 
-- [ ] **Requirements from CSV:** waits for a real export. None is public, and
-  a tool's CSV holds the columns of the view it was exported from, the
-  hierarchy in DOORS Next's `Identifier` and `parentBinding` (2026-12-26).
+- [ ] **Sheets tried on real lists:** Ola's colleagues' Excel lists, after
+  the release, since none was at hand to build from (2026-12-26).
 - [ ] **From the table of requirements to a box:** an element in the table
   opens its line; leading it to its box in a view needs ortho to record where
   each element is drawn.
