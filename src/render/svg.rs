@@ -513,7 +513,7 @@ fn centred_mark(n: &LaidOutNode, centre: f64, middle: f64, t: &Theme) -> String 
 /// the previews' path steps from one level to the next. Mark and name are a link to
 /// that view's file, beside this one's, the way down in a browser, where the link's
 /// area reaches past them so it is easy to hit; the previews read the levels from
-/// it, and open one on a double-click on the box. A box that opens no view has none.
+/// it, and open one on a click on the box. A box that opens no view has none.
 fn opens_mark(n: &LaidOutNode, left: f64, middle: f64, t: &Theme) -> String {
     let Some(opens) = &n.opens else {
         return String::new();

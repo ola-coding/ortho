@@ -95,13 +95,13 @@ main svg {
   cursor: zoom-in;
 }
 main.actual-size svg { max-width: none; cursor: zoom-out; }
-/* A box opens the line that declares it, and a line, flow, message or port what
-   draws it; hovering one of these shows the unseen stroke or square that catches
-   the click. */
+/* A box opens its level below or the line that declares it, and a line, flow,
+   message or port what draws it; hovering one of these shows the unseen stroke or
+   square that catches the click. */
 main svg [data-line] { cursor: pointer; }
 main svg [data-line]:hover { filter: brightness(0.93); }
 main svg [data-line]:hover > .hit { stroke-opacity: 0.18; fill-opacity: 0.3; }
-/* A box with a view of its own opens it on a double-click; hovering it thickens its
+/* A box with a view of its own opens it on a click; hovering it thickens its
    mark, a sign that it goes deeper. The mark is no link of its own here. */
 main svg a[href] { cursor: inherit; }
 main svg [data-line]:hover a[href] g { stroke-width: 2.25; }
@@ -178,8 +178,6 @@ main.stale .doc { opacity: 0.45; }
   // The editor opens the page at the view asked for: #logical-view.svg
   if (location.hash.length > 1) state.asked = decodeURIComponent(location.hash.slice(1));
   const levels = window.orthoLevels;
-  // How long a first click on a box with a level below waits for a second, in ms.
-  const DOUBLE_CLICK = 250;
 
   let views = [];
   let folder;
@@ -285,47 +283,42 @@ main.stale .doc { opacity: 0.45; }
     const svg = document.importNode(parsed, true);
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', view.heading);
+    // A box with a view of its own one level down carries a mark, a link to it in the
+    // SVG, which here is no more than a sign: a click on the box opens that level, so a
+    // reader stays in the diagrams down to a box with none, which opens its line.
+    const levelBelow = (box) => {
+      const href = box.querySelector(':scope > a[href]')?.getAttribute('href');
+      return href ? views.find((v) => v.file === href) : undefined;
+    };
     for (const box of svg.querySelectorAll('[data-line]')) {
+      box.querySelector(':scope > a[href] > title')?.remove();
+      const below = levelBelow(box);
       const file = box.getAttribute('data-file') || '';
       const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-      tip.textContent = `Open ${file.split('/').pop()} line ${box.getAttribute('data-line')}`;
-      // A box with a view of its own one level down carries a mark, a link to it in
-      // the SVG, which here is no more than a sign: the box opens it on a double-click.
-      const link = box.querySelector('a[href]');
-      if (link) {
-        link.querySelector('title')?.remove();
-        const below = views.find((v) => v.file === link.getAttribute('href'));
-        if (below) tip.textContent += ` · double-click to open ${levels.nameSeenFrom(nameOf(view), nameOf(below))}`;
-      }
+      tip.textContent = below
+        ? `Open ${levels.nameSeenFrom(nameOf(view), nameOf(below))}`
+        : `Open ${file.split('/').pop()} line ${box.getAttribute('data-line')}`;
       box.prepend(tip);
     }
-    // The line a box with a level below opens, held until a second click could come.
-    let pending = 0;
     svg.addEventListener('click', (event) => {
-      // A box opens the line that declares it; anywhere else switches between fitting
-      // the window and actual size.
+      // The second click of a double-click, out of habit, would land on the level
+      // the first opened.
+      if (event.detail > 1) return;
+      // A box opens its level below, or else the line that declares it; anywhere else
+      // switches between fitting the window and actual size.
       const box = event.target.closest('[data-line]');
       if (box) {
         event.preventDefault();
-        const open = () => post('open', { file: box.getAttribute('data-file'), line: Number(box.getAttribute('data-line')) });
-        clearTimeout(pending);
-        // A box with a level below waits, so a double-click does not open the line too.
-        if (box.querySelector('a[href]')) pending = setTimeout(open, DOUBLE_CLICK);
-        else open();
+        const below = levelBelow(box);
+        if (below) showView(below.file);
+        else post('open', { file: box.getAttribute('data-file'), line: Number(box.getAttribute('data-line')) });
         return;
       }
       state.actualSize = !state.actualSize;
       remember();
       diagram.classList.toggle('actual-size', state.actualSize);
     });
-    svg.addEventListener('dblclick', (event) => {
-      // A box with a view of its own opens it, one level down, in this tab.
-      const link = event.target.closest('[data-line]')?.querySelector('a[href]');
-      if (!link) return;
-      clearTimeout(pending);
-      showView(link.getAttribute('href'));
-    });
-    // A double-click on a box selects no text.
+    // A double-click on a box, out of habit, selects no text.
     svg.addEventListener('mousedown', (event) => {
       if (event.detail > 1 && event.target.closest('[data-line]')) event.preventDefault();
     });

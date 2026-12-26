@@ -58,7 +58,7 @@ and the view above draws that part closed. A closed box is marked with the
 name of the view below and a chevron, `Drone ›`, under its own name or, on a
 package, in the bottom-right corner; the name leaves out the words both names
 begin with, `Physical view —` seen from `Physical view — Survey Drone`. In the
-previews a double-click on the box opens that level; in an SVG on its own, the
+previews a click on the box opens that level; in an SVG on its own, the
 mark links to the other file. A view that exposes `X::**` draws every level
 open, the chevrons kept. SysML v2 lets views nest (§7.26.5) but defines no
 navigation: the chevron is ortho's, as a tree view marks a node it can open.

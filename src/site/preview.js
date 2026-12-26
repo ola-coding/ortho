@@ -59,8 +59,6 @@
 
   // @ts-ignore levels.js, loaded before this script, sets it
   const levels = window.orthoLevels;
-  /** How long a first click on a box with a level below waits for a second, in ms. */
-  const DOUBLE_CLICK = 250;
 
   // @ts-ignore zoom.js, loaded before this script, sets it
   const zoom = window.orthoZoom;
@@ -166,48 +164,42 @@
     svg.setAttribute('aria-label', view.heading);
     drawn = { svg, file: view.file, size: writtenSize(svg) };
     drawAt(drawnAt[view.file] ?? 1);
+    // A box with a view of its own one level down carries a mark, a link to it in the
+    // SVG, which here is no more than a sign: a click on the box opens that level, so a
+    // reader stays in the diagrams down to a box with none, which opens its line.
+    /** @param {Element} box */
+    const levelBelow = (box) => {
+      const href = box.querySelector(':scope > a[href]')?.getAttribute('href');
+      return href ? views.find((v) => v.file === href) : undefined;
+    };
     for (const box of svg.querySelectorAll('[data-line]')) {
-      const file = box.getAttribute('data-file') || '';
+      box.querySelector(':scope > a[href] > title')?.remove();
+      const below = levelBelow(box);
       const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-      tip.textContent = opening(file.split('/').pop() ?? '', box.getAttribute('data-line') ?? '');
-      // A box with a view of its own one level down carries a mark, a link to it in
-      // the SVG, which here is no more than a sign: the box opens it on a double-click.
-      const link = box.querySelector('a[href]');
-      if (link) {
-        link.querySelector('title')?.remove();
-        const below = views.find((v) => v.file === link.getAttribute('href'));
-        if (below) tip.textContent += ` · double-click to open ${levels.nameSeenFrom(nameOf(view), nameOf(below))}`;
-      }
+      tip.textContent = below
+        ? `Open ${levels.nameSeenFrom(nameOf(view), nameOf(below))}`
+        : opening((box.getAttribute('data-file') || '').split('/').pop() ?? '', box.getAttribute('data-line') ?? '');
       box.prepend(tip);
     }
-    /** The line a box with a level below opens, held until a second click could come. */
-    let pending = 0;
     svg.addEventListener('click', (event) => {
-      // A box opens the line that declares it; anywhere else switches between Fit and
-      // actual size.
+      // The second click of a double-click, out of habit, would land on the level
+      // the first opened.
+      if (event.detail > 1) return;
+      // A box opens its level below, or else the line that declares it; anywhere else
+      // switches between Fit and actual size.
       const box = /** @type {Element} */ (event.target).closest('[data-line]');
       if (box) {
         // VS Code would open the mark's link itself, as a file.
         event.preventDefault();
         event.stopPropagation();
-        const open = () =>
-          host.postMessage({ type: 'open', file: box.getAttribute('data-file'), line: box.getAttribute('data-line') });
-        clearTimeout(pending);
-        // A box with a level below waits, so a double-click does not open the line too.
-        if (box.querySelector('a[href]')) pending = setTimeout(open, DOUBLE_CLICK);
-        else open();
+        const below = levelBelow(box);
+        if (below) showView(below.file);
+        else host.postMessage({ type: 'open', file: box.getAttribute('data-file'), line: box.getAttribute('data-line') });
         return;
       }
       zoomTo(zoom.toggled(zoomOf(view.file)), { x: event.clientX, y: event.clientY });
     });
-    svg.addEventListener('dblclick', (event) => {
-      // A box with a view of its own opens it, one level down, in this tab.
-      const link = /** @type {Element} */ (event.target).closest('[data-line]')?.querySelector('a[href]');
-      if (!link) return;
-      clearTimeout(pending);
-      showView(link.getAttribute('href') || '');
-    });
-    // A double-click on a box selects no text.
+    // A double-click on a box, out of habit, selects no text.
     svg.addEventListener('mousedown', (event) => {
       if (event.detail > 1 && /** @type {Element} */ (event.target).closest('[data-line]')) event.preventDefault();
     });
