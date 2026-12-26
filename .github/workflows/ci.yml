@@ -1,6 +1,12 @@
 # Tests ortho, keeps the example diagrams honest and publishes the pitch deck and
 # the examples' sites.
 #
+# changes   Whether anything changed but the documents nothing builds, tests or
+#           copies: the README, DEVELOPMENT.md and the like. A change to them
+#           alone runs no other job, and every check required to merge passes
+#           as skipped. LANGUAGE.md, VIEWS.md and ai/ are copied and tested, so a
+#           change to them runs everything, as a run started by hand does, and
+#           so does this job failing: only its answer skips anything.
 # test      Builds and tests on Linux and Windows.
 # macos     The same tests on macOS, on an Intel Mac, kept apart so that a long
 #           wait for one of GitHub's macOS machines does not hold back the Pages
@@ -42,6 +48,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        name: Tell documents nothing reads from everything else
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          docs='^((CLAUDE|DEVELOPMENT|README|SECURITY|STABILITY)\.md|editors/(vscode|zed)/README\.md|editors/vscode/CHANGELOG\.md|\.github/release-notes\.md)$'
+          code=true
+          # A run by hand, or a push with nothing before it, runs everything.
+          if [ "$EVENT" != workflow_dispatch ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            changed="$(git diff --name-only "$BASE...$HEAD")"
+            printf '%s\n' "$changed"
+            if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -Evq "$docs"; then
+              code=false
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   test:
     name: Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -51,11 +85,21 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+    needs: changes
+    # Its steps are skipped, not the job: a matrix job skipped whole is not expanded
+    # into the names the rule set requires, which would then never report.
+    if: ${{ !cancelled() }}
+    env:
+      RUN: ${{ needs.changes.outputs.code != 'false' }}
     steps:
-      - uses: actions/checkout@v7
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test --locked
+      - if: env.RUN == 'true'
+        uses: actions/checkout@v7
+      - if: env.RUN == 'true'
+        run: rustup toolchain install
+      - if: env.RUN == 'true'
+        uses: Swatinem/rust-cache@v2
+      - if: env.RUN == 'true'
+        run: cargo test --locked
 
   # The same as test, as a job of its own so that deck need not wait for a
   # macOS machine. In December 2026 GitHub found no Apple silicon Mac
@@ -65,6 +109,8 @@ jobs:
   # ortho on Apple silicon.
   macos:
     name: Tests (macOS)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
@@ -74,6 +120,8 @@ jobs:
 
   lint:
     name: Formatting and clippy
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -101,6 +149,8 @@ jobs:
 
   vscode:
     name: VS Code extension
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -113,6 +163,8 @@ jobs:
 
   zed:
     name: Zed extension
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -163,6 +215,8 @@ jobs:
 
   diagrams:
     name: Example diagrams are up to date
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -181,6 +235,8 @@ jobs:
 
   omg:
     name: OMG's models load as counted
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -197,6 +253,8 @@ jobs:
 
   pilot:
     name: OMG's pilot implementation reports nothing
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -214,8 +272,8 @@ jobs:
 
   deck:
     name: Build pitch deck and example sites
-    needs: [test, diagrams]
-    if: github.ref == 'refs/heads/main'
+    needs: [changes, test, diagrams]
+    if: github.ref == 'refs/heads/main' && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

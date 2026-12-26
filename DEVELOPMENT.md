@@ -231,12 +231,14 @@ cargo xtask zed-grammar             # the Zed highlighting, and the copies ortho
 
 **Changes reach `main` only by pull request.** The rule set *Protect main*
 forbids deleting or force-pushing `main` and merges only once CI
-(`.github/workflows/ci.yml`) passes: the tests on Linux, Windows and macOS;
-fmt, clippy and the generated grammars and copies up to date; the committed
+(`.github/workflows/ci.yml`) passes: the tests on Linux and Windows; fmt,
+clippy and the generated grammars and copies up to date; the committed
 diagrams matching a fresh render; OMG's models counted; the VS Code
 extension's tests; and the Zed extension built, its queries checked against
-the grammar it pins. On `main`, CI publishes the deck to GitHub Pages, and
-beside it each example as `ortho site` writes it, at `/<example>/`.
+the grammar it pins. A change to documents nothing builds, tests or copies,
+such as the backlog, runs none of it, and those checks pass as skipped. On
+`main`, CI publishes the deck to GitHub Pages, and beside it each example as
+`ortho site` writes it, at `/<example>/`.
 Dependabot opens grouped updates monthly, leaving out the ELK crate, since a
 new version moves every diagram. Vulnerabilities are reported privately
 ([SECURITY.md](SECURITY.md)).
