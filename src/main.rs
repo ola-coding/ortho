@@ -1,7 +1,8 @@
 //! `ortho render`: every view a model declares, one SVG each, or Markdown for a table
 //! of requirements, once or on every save; `ortho check`, a pass or a fail for CI and
 //! agents; `ortho site`, the model as a website; `ortho lsp`, the same checks for an
-//! editor; and `ortho init`, what a project starts with.
+//! editor; `ortho init`, what a project starts with; and `ortho import`, requirements
+//! from DOORS, Polarion or another tool.
 use clap::{Parser, Subcommand, ValueEnum};
 use ortho::model::views::view_heading;
 use ortho::parser::workspace::parse_sysml_files;
@@ -78,6 +79,17 @@ enum Command {
         #[arg(long)]
         force: bool,
     },
+    /// Import requirements from DOORS, Polarion or another tool, exported as ReqIF, into
+    /// SysML v2: requirements.sysml, and verification.sysml for how each is verified.
+    /// Says what SysML v2 has no place for and is left out. Nothing is written over
+    Import {
+        /// The ReqIF file: .reqif, or .reqifz as DOORS Next and Polarion export it
+        #[arg(value_name = "FILE")]
+        file: String,
+        /// The folder to write the model to
+        #[arg(short, long, value_name = "FOLDER")]
+        out: String,
+    },
     /// Serve editors as a language server over stdin and stdout: the problems of each
     /// model folder as it is typed, go to definition, hover, references, rename, an
     /// outline, completion, and a live preview of the diagrams in the browser
@@ -120,6 +132,31 @@ fn main() -> ExitCode {
                     for line in done {
                         println!("{line}");
                     }
+                    ExitCode::SUCCESS
+                }
+                Err(message) => {
+                    eprintln!("{message}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Command::Import { file, out } => {
+            return match ortho::import::import(Path::new(&file), Path::new(&out)) {
+                Ok(imported) => {
+                    for line in imported.wrote {
+                        println!("{line}");
+                    }
+                    for (heading, lines) in
+                        [("Left out:", imported.left_out), ("Written differently:", imported.changed)]
+                    {
+                        if !lines.is_empty() {
+                            println!("{heading}");
+                            for line in lines {
+                                println!("  {line}");
+                            }
+                        }
+                    }
+                    println!("Run ortho check {out} to see what the model still needs.");
                     ExitCode::SUCCESS
                 }
                 Err(message) => {

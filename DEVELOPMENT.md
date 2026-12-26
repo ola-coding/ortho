@@ -15,8 +15,8 @@ How ortho works inside, and why. For using it, see [README.md](README.md).
 ```
 
 ortho is one Rust binary with no runtime, reached only through the commands in
-`src/main.rs`: `render`, `check` (`src/check.rs`), `lsp` (`src/lsp/`) and
-`init` (`src/init/`). The library in `src/lib.rs` serves the tests and
+`src/main.rs`: `render`, `check` (`src/check.rs`), `site` (`src/site/`),
+`lsp` (`src/lsp/`), `init` (`src/init/`) and `import` (`src/import/`). The library in `src/lib.rs` serves the tests and
 `xtask/`. `src/model/views.rs` says which diagram a view is and names its
 file, and `src/pipeline.rs` runs that diagram's extractor, layout and
 renderer on what the view exposes. A `GridView` of requirements is written as
@@ -209,6 +209,39 @@ name from any other fails. Both ends of an allocation are named once: one
 `part sw { ... }` tree beside the allocations, and one usage of the whole
 product, which also heads the physical view.
 
+## Importing requirements
+
+`ortho import` reads the ReqIF that DOORS, DOORS Next, Polarion and most tools
+export, and writes the requirements once as SysML v2, the source from then on,
+with no way back: teams move off these tools rather than keep requirements in
+two places (decided with Ola on 2026-12-26, from exports published on
+GitHub). `reqif.rs` reads the file with roxmltree, which refuses a DTD, so no
+entity reaches outside it, and `zip.rs` opens a `.reqifz` with miniz_oxide,
+each file inflated to at most 1 GiB. `sysml.rs` maps, finding
+attributes by the names of the ProSTEP iViP implementation guide,
+`ReqIF.ForeignID`, `ReqIF.Text`, `ReqIF.ChapterName` and `ReqIF.Name`, then
+by a few that tools of their own use. What it writes it checks with `check`
+first, and it writes over nothing.
+
+- **A specification is a package and a heading a package in it;** an item
+  with text is a requirement, its ID the short name, DOORS's number after its
+  module's `ReqIF.Prefix`; its title the name, unless it is the ID or the
+  start of the text, as Polarion fills it in; its text the `doc`. Names made
+  from the statement were tried and dropped: too many alike, and only in
+  English.
+- **A status is a `StatusKind`:** approved, accepted and the like none, since
+  merging a reviewed change approves it; draft and new open; proposed tbc;
+  rejected and obsolete not imported.
+- **A link is written only where SysML v2 has one:** a derivation, a
+  `#refinement`, and a test case's *verifies* as a `verification def` whose
+  objective verifies the requirement. A planned *Verification Method* is a
+  case of its own, `'Verify KET-12'`, unless a test case in the file verifies
+  the requirement, since SysML v2 puts the method on the case. Every other
+  link, attribute and picture is left out, and said.
+- **`tests/reqif/`** holds `every-rule.reqif`, written for a rule each, and
+  files shaped as DOORS and Polarion export, all written for ortho; `cargo
+  xtask pilot-check` checks what the import writes from them.
+
 ## Working on the code
 
 You need Rust; `rust-toolchain.toml` pins the version. The repository's chores
@@ -325,10 +358,10 @@ new version moves every diagram. Vulnerabilities are reported privately
   name from a typo.
 - **OMG's pilot implementation**, also EPL-2.0, is fetched into `.pilot/` by
   `cargo xtask pilot-check` (Java 21), which checks every example, each block
-  of LANGUAGE.md, each model in `tests/fixtures/` and each right shape in
-  `ai/MISTAKES.md`, failing on any error or warning but the library defect
-  LANGUAGE.md names (accepted on `satisfy` lines only), or if a broken model
-  passes. It pins the release OMG's models are fetched at: move the two
+  of LANGUAGE.md, each model in `tests/fixtures/`, each right shape in
+  `ai/MISTAKES.md` and what `ortho import` writes from `tests/reqif/`,
+  failing on any error or warning but the library defect LANGUAGE.md names
+  (accepted on `satisfy` lines only), or if a broken model passes. It pins the release OMG's models are fetched at: move the two
   together. `PilotCheck.java` gives the one-file models one shared session,
   each left out of its index as a Jupyter cell is, and each example a session
   that reads every file before validating any.
@@ -480,14 +513,13 @@ Done:
   which pull requests from forks don't get, and somewhere to keep images.
 - [x] **One click to drill deeper,** in the previews and on the site, in
   place of the double-click (2026-12-26).
+- [x] **Requirements imported** from DOORS, Polarion and other tools as ReqIF,
+  once, into SysML v2: [Importing requirements](#importing-requirements)
+  (2026-12-26).
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):
 
-- [ ] **Requirements imported** from DOORS, Polarion and other tools, as
-  ReqIF or CSV, once, into SysML v2 text, the source from then on. No
-  export: teams move off these tools rather than keep requirements in two
-  places.
 - [ ] **Numbers that compute:** load the standard library so units and
   constraints evaluate: attributes on part boxes (mass, power), budgets
   that add up, and a `require constraint` such as REQ-5's `capacity >= 1.5
@@ -502,6 +534,9 @@ users):
 
 Waiting:
 
+- [ ] **Requirements from CSV:** waits for a real export. None is public, and
+  a tool's CSV holds the columns of the view it was exported from, the
+  hierarchy in DOORS Next's `Identifier` and `parentBinding` (2026-12-26).
 - [ ] **From the table of requirements to a box:** an element in the table
   opens its line; leading it to its box in a view needs ortho to record where
   each element is drawn.

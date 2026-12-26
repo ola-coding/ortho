@@ -24,6 +24,19 @@ pub fn parse(ast: &mut Ast, text: &str) -> Result<NodeId, SyntaxError> {
 
 pub use grammar::{Continuation, declaration_starts};
 
+/// A name as SysML v2 writes it: as it is if it is a basic name and no keyword,
+/// else in quotes.
+pub fn written_name(name: &str) -> String {
+    let basic = name.chars().next().is_some_and(|c| c == '_' || c.is_ascii_alphabetic())
+        && name.chars().all(|c| c == '_' || c.is_ascii_alphanumeric());
+    if basic && !KEYWORDS.contains(&name) { name.to_string() } else { quoted_name(name) }
+}
+
+/// A name in single quotes, as SysML v2 writes one that is not a basic name.
+pub fn quoted_name(name: &str) -> String {
+    format!("'{}'", name.replace('\\', "\\\\").replace('\'', "\\'"))
+}
+
 /// What may come where `text` breaks off: what the grammar would take next, for an
 /// editor to complete.
 pub fn continuation(text: &str) -> Continuation {

@@ -1,7 +1,8 @@
 //! Checks with OMG's pilot implementation, the reference for SysML v2, that every
-//! example, each block of LANGUAGE.md, each model in tests/fixtures/ and each right
-//! shape in ai/MISTAKES.md loads with no errors or warnings, but the one of
-//! `LIBRARY_DEFECT`, and that a broken model does not.
+//! example, each block of LANGUAGE.md, each model in tests/fixtures/, each right
+//! shape in ai/MISTAKES.md and what `ortho import` writes from tests/reqif/ loads with
+//! no errors or warnings, but the one of `LIBRARY_DEFECT`, and that a broken model does
+//! not.
 //! Needs Java 21 and curl.
 //!
 //! The pilot comes as conda-forge's `jupyter-sysml-kernel`, a zip holding a `.tar.zst`
@@ -147,6 +148,18 @@ fn models() -> Result<Vec<Model>> {
     // its type's, that the pilot rightly warns of.
     for path in sorted_entries("tests/fixtures")?.into_iter().filter(|path| is_sysml(path)) {
         models.push(Model::of_files(path.display().to_string(), vec![path]));
+    }
+    // What the import writes from the file that tries each of its rules, and from the
+    // one shaped as DOORS exports, for its derivations.
+    for reqif in ["tests/reqif/every-rule.reqif", "tests/reqif/doors.reqif"] {
+        let stem = Path::new(reqif).file_stem().unwrap_or_default().to_string_lossy();
+        let out = Path::new(DIR).join("imported").join(stem.as_ref());
+        if out.exists() {
+            std::fs::remove_dir_all(&out).map_err(|error| format!("{}: {error}", out.display()))?;
+        }
+        ortho::import::import(Path::new(reqif), &out)?;
+        let files = sorted_entries(&out)?.into_iter().filter(|path| is_sysml(path)).collect();
+        models.push(Model::of_files(format!("ortho import {reqif}"), files));
     }
     let broken = Path::new(DIR).join("broken.sysml");
     write(&broken, BROKEN)?;

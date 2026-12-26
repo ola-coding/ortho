@@ -23,8 +23,9 @@
 #           renderer changed without the diagrams being regenerated.
 # omg       Counts how many of OMG's models load. They are fetched, not committed,
 #           and kept in a cache until the release they are fetched at changes.
-# pilot     Checks the examples, LANGUAGE.md, the test fixtures and ai/MISTAKES.md
-#           with OMG's pilot implementation, cached as OMG's models are.
+# pilot     Checks the examples, LANGUAGE.md, the test fixtures, ai/MISTAKES.md and
+#           what ortho import writes with OMG's pilot implementation, cached as
+#           OMG's models are.
 # deck      On main only: builds the deck from those diagrams, and each example's
 #           site with ortho site.
 # deploy    Publishes the deck and the sites to GitHub Pages. A stale diagram or a

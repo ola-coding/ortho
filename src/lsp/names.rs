@@ -6,10 +6,10 @@ use super::protocol::{path_to_uri, position_of};
 use super::{is_name_char, name_end};
 use crate::diagrams::requirements::documentation;
 use crate::model::graph::{effective_name, qualified_name};
-use crate::parser::KEYWORDS;
 use crate::parser::ast::{Ast, NodeId, Prop, Type, Value as Field};
 use crate::parser::scope::{Linker, Written};
 use crate::parser::workspace::{Severity, Workspace};
+use crate::parser::written_name;
 use serde_json::{Map, Value, json};
 use std::path::Path;
 
@@ -57,18 +57,6 @@ fn unquoted(written: &str) -> String {
     match written.strip_prefix('\'').and_then(|inner| inner.strip_suffix('\'')) {
         Some(inner) => inner.replace("\\'", "'").replace("\\\\", "\\"),
         None => written.to_string(),
-    }
-}
-
-/// A name as SysML v2 writes it: as it is if it is a basic name and no keyword,
-/// else in quotes.
-pub fn written_name(name: &str) -> String {
-    let basic = name.chars().next().is_some_and(|c| c == '_' || c.is_ascii_alphabetic())
-        && name.chars().all(|c| c == '_' || c.is_ascii_alphanumeric());
-    if basic && !KEYWORDS.contains(&name) {
-        name.to_string()
-    } else {
-        format!("'{}'", name.replace('\\', "\\\\").replace('\'', "\\'"))
     }
 }
 
