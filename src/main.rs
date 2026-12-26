@@ -79,11 +79,13 @@ enum Command {
         #[arg(long)]
         force: bool,
     },
-    /// Import requirements from DOORS, Polarion or another tool, exported as ReqIF, into
-    /// SysML v2: requirements.sysml, and verification.sysml for how each is verified.
-    /// Says what SysML v2 has no place for and is left out. Nothing is written over
+    /// Import requirements into SysML v2, from DOORS, Polarion or another tool, exported as
+    /// ReqIF, or from an Excel sheet or a CSV file: requirements.sysml, and
+    /// verification.sysml for how each is verified. Says what SysML v2 has no place for
+    /// and is left out. Nothing is written over
     Import {
-        /// The ReqIF file: .reqif, or .reqifz as DOORS Next and Polarion export it
+        /// A .reqif or .reqifz a tool exported, or an .xlsx or .csv whose header row names
+        /// the requirement text, such as Requirement
         #[arg(value_name = "FILE")]
         file: String,
         /// The folder to write the model to

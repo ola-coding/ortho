@@ -665,7 +665,7 @@ enum Status {
     /// Settled, such as approved: no status, since a reviewed change is approved.
     Settled,
     Is(&'static str),
-    /// Rejected or obsolete: not imported.
+    /// Rejected, obsolete or deleted: not imported.
     Reject,
     Unknown(String),
 }
@@ -689,7 +689,7 @@ fn status(object: &Object) -> Status {
         "tbr" => Status::Is("tbr"),
         "done" => Status::Is("done"),
         "closed" => Status::Is("closed"),
-        "rejected" | "obsoleted" | "obsolete" => Status::Reject,
+        "rejected" | "obsoleted" | "obsolete" | "deleted" => Status::Reject,
         _ => Status::Unknown(label),
     }
 }
@@ -1024,7 +1024,7 @@ impl Report {
             ));
         }
         if !t.rejected.is_empty() {
-            lines.push(format!("Rejected or obsolete, with what is below: {}", t.rejected.join(", ")));
+            lines.push(format!("Rejected, obsolete or deleted, with what is below: {}", t.rejected.join(", ")));
         }
         if !t.deleted.is_empty() {
             lines.push(format!("Deleted in the tool: {}", t.deleted.join(", ")));

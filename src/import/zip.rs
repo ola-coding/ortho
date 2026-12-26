@@ -1,10 +1,11 @@
-//! The files in a `.reqifz`, the zip archive DOORS Next and Polarion export: a ReqIF
-//! file and the pictures it shows. Only what a `.reqifz` needs is read: files stored
-//! or deflated, with no encryption and no ZIP64.
+//! The files in a zip archive: a `.reqifz`, which DOORS Next and Polarion export, a
+//! ReqIF file and the pictures it shows, or an Excel workbook, `.xlsx`, its sheets in
+//! XML. Only what those need is read: files stored or deflated, with no encryption and
+//! no ZIP64.
 
-/// Each file the archive holds whose name ends in `.reqif`, with its bytes, in the
-/// order the archive lists them.
-pub fn reqif_files(archive: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
+/// Each file the archive holds whose name `wanted` keeps, with its bytes, in the order
+/// the archive lists them.
+pub fn files(archive: &[u8], wanted: impl Fn(&str) -> bool) -> Result<Vec<(String, Vec<u8>)>, String> {
     let end = end_of_directory(archive).ok_or("not a zip archive")?;
     let entries = u16_at(archive, end + 10)? as usize;
     let mut at = u32_at(archive, end + 16)? as usize;
@@ -22,7 +23,7 @@ pub fn reqif_files(archive: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
         let local = u32_at(archive, at + 42)? as usize;
         let name = String::from_utf8_lossy(bytes(archive, at + 46, name_length)?).into_owned();
         at += 46 + name_length + extra_length + comment_length;
-        if !name.to_lowercase().ends_with(".reqif") {
+        if !wanted(&name) {
             continue;
         }
         if flags & 1 != 0 {

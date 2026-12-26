@@ -45,8 +45,8 @@ These may change in any release, and the release notes say when they do.
 - **The wording of a message.** Act on a problem's code, not on its text.
 - **Everything `render`, `site` and `import` print but the problems,** such
   as their `Wrote …` lines.
-- **The model `ortho import` writes** from a ReqIF file, which is the source
-  from then on.
+- **The model `ortho import` writes** from a ReqIF file or a sheet, which is
+  the source from then on.
 - **The AI instructions and examples `ortho init` writes.** `--force` brings
   them up to date.
 - **The editor extensions** and the live preview, each released with the
