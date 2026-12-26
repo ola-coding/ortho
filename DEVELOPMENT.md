@@ -473,15 +473,20 @@ Done:
   *Files changed*, and a bot that comments them would need write access,
   which pull requests from forks don't get, and somewhere to keep images.
 
-Next, in order. The requirements release, 1.2, is the first two items
-(ordered with Ola on 2026-12-25), so that a requirement goes from its test
-to the tools requirements engineers already use in one release:
+Next, in order (reordered with Ola on 2026-12-26, after feedback from
+users):
 
-- [ ] **Test results as requirement status:** read the JUnit results CI
-  writes and mark each requirement passed or failed through the verification
-  case that verifies it.
-- [ ] **Requirements to DOORS and Polarion:** ReqIF or CSV, with each
-  requirement's status, satisfied by, verified by and derived from.
+- [ ] **One click to drill deeper,** in the VS Code preview and on the site
+  alike, in place of the double-click: a box with a level below opens it, so
+  a reader stays in the diagrams down to a leaf, whose click opens its line.
+  The box that frames a level is the element above, and opens its line. An
+  element in the table of requirements still opens its line: leading it to
+  its box in a view waits, since ortho would first have to record where each
+  element is drawn.
+- [ ] **Requirements imported** from DOORS, Polarion and other tools, as
+  ReqIF or CSV, once, into SysML v2 text, the source from then on. No
+  export: teams move off these tools rather than keep requirements in two
+  places.
 - [ ] **Numbers that compute:** load the standard library so units and
   constraints evaluate: attributes on part boxes (mass, power), budgets
   that add up, and a `require constraint` such as REQ-5's `capacity >= 1.5
@@ -489,12 +494,20 @@ to the tools requirements engineers already use in one release:
   since most of it is the library and units.
 - [ ] **Questions an agent can ask:** `ortho mcp`, on the engine `ortho lsp`
   uses, answering *what satisfies REQ-5?* or *what breaks if this part is
-  renamed?* without searching the text. After the two above, which give it
-  more to answer.
+  renamed?* without searching the text. After numbers that compute, which
+  give it more to answer.
 - [ ] **Interop:** reading `.kpar` and Sysand projects and the SysML v2 API;
   also PNG and PDF, and a formatter.
 
-Not needed for 1.0:
+Waiting:
+
+- [ ] **Test results as requirement status:** read the JUnit results CI
+  writes and mark each requirement passed or failed through the verification
+  case that verifies it. Ola's colleagues want it thought through first
+  (2026-12-26): results from CI lie partly outside SysML v2, and ortho stays
+  true to the standard.
+
+Not tied to a release:
 
 - [ ] **Publish the Zed extension:** zed-industries/extensions#8349, opened on
   2026-11-15, waits for review. Try it on macOS and on a Linux desktop. When
