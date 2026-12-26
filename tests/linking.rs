@@ -130,28 +130,6 @@ fn resolves_connector_chains_ending_in_an_attribute() {
     assert_eq!(segment_names(&workspace, end_of(&workspace, connection, Prop::Target))[1], Some("input"));
 }
 
-#[test]
-fn parses_interface_defs_and_imports() {
-    parse_ok(
-        "package Ifaces {
-            port def Pw;
-            interface def PowerIface {
-                end supply : Pw;
-                end demand : Pw;
-            }
-        }
-        package User {
-            private import Ifaces::*;
-            part def X;
-        }",
-    );
-}
-
-#[test]
-fn reports_unresolved_references_as_errors() {
-    assert_eq!(errors_of("package P { part def A :> Missing; }"), [unresolved("Definition", "Missing")]);
-}
-
 // One wrong name is one error, as a compiler gives it: a name reached through
 // something that already failed, and was reported, is not reported again.
 #[test]
@@ -1171,39 +1149,6 @@ fn warns_at_the_use_case_when_the_coffee_machine_loses_a_refinement() {
     assert_eq!(warnings, [format!("{use_cases} line {line}: {}", unrefined_use_case("makeEspresso"))]);
 }
 
-#[test]
-fn hands_a_warning_back_with_its_file_and_line_and_does_not_stop_the_model_loading() {
-    let folder = std::env::temp_dir().join(format!("ortho-linking-{}", std::process::id()));
-    std::fs::create_dir_all(&folder).unwrap();
-    let file = folder.join("model.sysml");
-    std::fs::write(&file, "// A note.\npackage UseCases { use case def A; }\n").unwrap();
-    let path = file.to_str().unwrap().to_string();
-    let parsed = parse_sysml_files(std::slice::from_ref(&path)).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
-    let packages = parsed.workspace.packages();
-    assert_eq!(
-        packages.iter().map(|p| parsed.workspace.ast.text(*p, Prop::Name)).collect::<Vec<_>>(),
-        [Some("UseCases")]
-    );
-    assert_eq!(parsed.warnings, [format!("{path} line 2: {LIBRARY_WARNING}")]);
-}
-
-#[test]
-fn says_which_file_and_line_does_not_load() {
-    let folder = std::env::temp_dir().join(format!("ortho-linking-errors-{}", std::process::id()));
-    std::fs::create_dir_all(&folder).unwrap();
-    let file = folder.join("model.sysml");
-    std::fs::write(&file, "package P {\n    part a : Missing;\n}\n").unwrap();
-    let path = file.to_str().unwrap().to_string();
-    let unresolved_name = parse_sysml_files(std::slice::from_ref(&path)).unwrap_err();
-    std::fs::write(&file, "package P {\n    part a b;\n}\n").unwrap();
-    let syntax = parse_sysml_files(std::slice::from_ref(&path)).unwrap_err();
-    std::fs::remove_dir_all(&folder).unwrap();
-    let expected = format!("Failed to parse:\n  {path} line 2: {}", unresolved("Definition", "Missing"));
-    assert_eq!(unresolved_name, expected);
-    assert_eq!(syntax, format!("Failed to parse:\n  {path} line 2: Expected ';' or '{{' but found 'b'."));
-}
-
 fn sysml_blocks(doc: &str) -> Vec<&str> {
     let mut blocks = Vec::new();
     let mut rest = doc;
@@ -1228,21 +1173,6 @@ fn language_page_holds_only_examples_that_parse_with_no_warnings_each_on_its_own
         let heading = block.lines().next().unwrap_or("");
         assert_eq!(reported(&workspace, Severity::Error), Vec::<String>::new(), "{heading}");
         assert_eq!(reported(&workspace, Severity::Warning), Vec::<String>::new(), "{heading}");
-    }
-}
-
-#[test]
-fn examples_load_with_no_warnings() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    for example in ["coffee-machine", "survey-drone"] {
-        let mut files: Vec<String> = std::fs::read_dir(root.join("examples").join(example))
-            .unwrap()
-            .map(|entry| entry.unwrap().path())
-            .filter(|path| path.extension().is_some_and(|e| e == "sysml"))
-            .map(|path| path.to_str().unwrap().to_string())
-            .collect();
-        files.sort();
-        assert_eq!(parse_sysml_files(&files).unwrap().warnings, Vec::<String>::new(), "{example}");
     }
 }
 

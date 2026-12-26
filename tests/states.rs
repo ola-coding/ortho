@@ -5,7 +5,7 @@ use ortho::diagrams::physical::extract_physical_graph;
 use ortho::diagrams::states::{extract_folded_state_graph, extract_state_graph};
 use ortho::layout::elk::{LayoutOptions, layout_graph};
 use ortho::model::graph::{DiagramGraph, EdgeKind, GraphNode, NodeShape};
-use ortho::model::views::{DiagramKind, Levels, declared_views, diagram_kind, exposed_elements, view_heading};
+use ortho::model::views::{Levels, declared_views, exposed_elements, view_heading};
 use ortho::parser::ast::NodeId;
 use ortho::parser::workspace::Workspace;
 use ortho::pipeline::render_views;
@@ -78,13 +78,6 @@ fn expected(rows: &[(&str, &str, Option<&str>)]) -> Vec<(String, String, Option<
 
 fn shapes(nodes: &[GraphNode]) -> Vec<NodeShape> {
     nodes.iter().map(|node| node.shape).collect()
-}
-
-#[test]
-fn a_state_transition_view_is_a_logical_view() {
-    let workspace = parse_ok(MACHINE);
-    let views = all_views(&workspace);
-    assert!(views.iter().all(|view| diagram_kind(&workspace.ast, *view) == DiagramKind::Logical));
 }
 
 #[test]

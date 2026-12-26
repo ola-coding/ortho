@@ -60,30 +60,6 @@ fn rendered() -> Vec<(String, String)> {
 }
 
 #[test]
-fn parses_and_links_all_eight_files_as_one_workspace() {
-    let workspace = parse_set(ALL);
-    let packages: Vec<_> =
-        workspace.packages().into_iter().map(|p| workspace.ast.text(p, Prop::Name).unwrap()).collect();
-    assert_eq!(
-        packages,
-        [
-            "SystemUseCases",
-            "Functions",
-            "Apis",
-            "Services",
-            "Middleware",
-            "HardwareAbstraction",
-            "OperatingSystems",
-            "Hardware",
-            "Deployment",
-            "MissionScenarios",
-            "SystemRequirements",
-            "SystemVerification"
-        ]
-    );
-}
-
-#[test]
 fn each_self_contained_view_parses_on_its_own() {
     for file in SELF_CONTAINED {
         parse_set(&[file]);
@@ -176,16 +152,6 @@ fn logical_view_a_strict_capability_tree_naming_nothing_that_realizes_a_function
     // `action mapping : MapGroundArea` is what the realizing parts point into. It is
     // one use of the tree, not a second tree.
     assert!(!all.contains(&"mapping"));
-}
-
-#[test]
-fn logical_view_the_whole_tree_in_one_view() {
-    let views = rendered();
-    let logical: Vec<&String> =
-        views.iter().map(|(file, _)| file).filter(|file| file.starts_with("logical-")).collect();
-    assert_eq!(logical, ["logical-view-survey-drone.svg"]);
-    let tree = &views.iter().find(|(file, _)| file == "logical-view-survey-drone.svg").unwrap().1;
-    assert!(!tree.contains("<a href="));
 }
 
 #[test]

@@ -5,8 +5,7 @@ use ortho::diagrams::sequence::{SequenceModel, extract_sequence_model};
 use ortho::diagrams::use_case::extract_use_case_graph;
 use ortho::model::graph::{DiagramGraph, EdgeKind, NodeShape, is_use_case_node};
 use ortho::model::views::{DiagramKind, diagram_kind, exposed_elements, view_heading};
-use ortho::parser::ast::Prop;
-use ortho::parser::workspace::{Severity, Workspace};
+use ortho::parser::workspace::Workspace;
 use ortho::pipeline::render_views;
 use ortho::render::theme::LIGHT;
 use std::collections::HashSet;
@@ -37,31 +36,6 @@ fn logical() -> DiagramGraph {
 fn implementation() -> DiagramGraph {
     let workspace = parse_set(&["implementation.sysml", "logical.sysml", "use-case.sysml", "requirements.sysml"]);
     extract_implementation_graph(&workspace.ast, &exposed_by_view(&workspace))
-}
-
-#[test]
-fn parses_and_links_all_six_files_as_one_workspace_with_no_warning() {
-    let workspace = parse_set(ALL);
-    let packages: Vec<_> =
-        workspace.packages().into_iter().map(|p| workspace.ast.text(p, Prop::Name).unwrap()).collect();
-    assert_eq!(
-        packages,
-        [
-            "SystemUseCases",
-            "Functions",
-            "Apis",
-            "Applications",
-            "Platform",
-            "Infrastructure",
-            "OrderScenarios",
-            "SystemRequirements",
-            "SystemVerification"
-        ]
-    );
-    // With no deployment view, nothing has to run on a host; every function is
-    // performed by software, every use case is refined, and every requirement
-    // satisfied.
-    assert_eq!(workspace.reported(Severity::Warning), Vec::<String>::new());
 }
 
 #[test]

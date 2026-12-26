@@ -1,7 +1,6 @@
 //! What parsing alone decides.
 use ortho::parser::ast::{Ast, NodeId, Prop, Type};
 use ortho::parser::{Continuation, continuation, declaration_starts, parse, position};
-use std::path::Path;
 
 fn parse_ok(text: &str) -> (Ast, NodeId) {
     let mut ast = Ast::default();
@@ -255,22 +254,6 @@ fn counts_lines_and_characters_as_an_editor_does() {
     assert_eq!(position("a\rb", 2), (2, 1));
     assert_eq!(position("\n\nabc", 4), (3, 3));
     assert_eq!(position("\u{1F600}x", 4), (1, 3));
-}
-
-#[test]
-fn reads_the_examples_and_fixtures() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut read = 0;
-    for folder in ["examples/coffee-machine", "examples/survey-drone", "tests/fixtures"] {
-        for entry in std::fs::read_dir(root.join(folder)).unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_some_and(|e| e == "sysml") {
-                parse_ok(&std::fs::read_to_string(path).unwrap());
-                read += 1;
-            }
-        }
-    }
-    assert_eq!(read, 21);
 }
 
 #[test]

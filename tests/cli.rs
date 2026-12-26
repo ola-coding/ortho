@@ -53,14 +53,20 @@ fn says_its_version() {
 
 #[test]
 fn renders_the_examples_as_their_committed_diagrams() {
-    // The web shop has no hardware, so no physical or deployment view.
-    for (example, views) in [("coffee-machine", 17), ("survey-drone", 21), ("web-shop", 11)] {
-        let out = scratch(example);
-        let output = ortho(&["render", &format!("examples/{example}"), "-o", path(&out)]);
+    // The web shop has no hardware, so no physical or deployment view. The views in
+    // tests/views are written by hand, for what no example draws.
+    for (folder, views) in
+        [("examples/coffee-machine", 17), ("examples/survey-drone", 21), ("examples/web-shop", 11), ("tests/views", 12)]
+    {
+        let out = scratch(&folder.replace('/', "-"));
+        let output = ortho(&["render", folder, "-o", path(&out)]);
         assert!(output.status.success(), "{}", stderr(&output));
-        // Every example fits landscape A4, so ortho warns of none.
-        assert_eq!(stderr(&output).lines().collect::<Vec<_>>(), Vec::<&str>::new(), "{example}");
-        let committed = repository().join("examples").join(example).join("diagrams");
+        // Every example fits landscape A4 and is whole, so ortho warns of none; the
+        // views written by hand leave out what they do not draw.
+        if folder.starts_with("examples/") {
+            assert_eq!(stderr(&output).lines().collect::<Vec<_>>(), Vec::<&str>::new(), "{folder}");
+        }
+        let committed = repository().join(folder).join("diagrams");
         let written = files_in(&out);
         assert_eq!(written, files_in(&committed));
         for file in &written {
@@ -71,13 +77,18 @@ fn renders_the_examples_as_their_committed_diagrams() {
             if file.ends_with(".md") {
                 (expected, actual) = (links_by_name(&expected), links_by_name(&actual));
             }
-            assert!(actual == expected, "{example}: {file} is not as committed");
+            assert!(actual == expected, "{folder}: {file} is not as committed");
         }
         // One line for each file, saying what it holds.
         let said: Vec<String> = stdout(&output).lines().map(String::from).collect();
-        assert_eq!(said.len(), views, "{example}");
-        let logical = out.join(format!("logical-view-{example}.svg"));
-        assert!(said.iter().any(|line| line.starts_with(&format!("Wrote {} (", logical.display()))), "{said:?}");
+        assert_eq!(said.len(), views, "{folder}");
+        let messages = out.join("messages.svg");
+        let written = |file: &Path| said.iter().any(|line| line.starts_with(&format!("Wrote {} (", file.display())));
+        if let Some(example) = folder.strip_prefix("examples/") {
+            assert!(written(&out.join(format!("logical-view-{example}.svg"))), "{said:?}");
+        } else {
+            assert!(written(&messages), "{said:?}");
+        }
         assert!(said.iter().any(|line| line.ends_with("message(s))")), "{said:?}");
     }
 }

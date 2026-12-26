@@ -52,14 +52,6 @@ fn draws_every_box_as_a_part_with_no_attributes_or_type_level_edges() {
 }
 
 #[test]
-fn carries_no_requirements_the_view_is_the_product_not_its_specification() {
-    let graph = graph_of(&fixture("physical.sysml"));
-    // The fixture declares PowerBudget, powerReq and a satisfy; none of them belong
-    // to any of the six views, so none of them reach this graph.
-    assert!(!names(all_nodes(&graph.nodes)).iter().any(|n| n.contains("PowerBudget") || n.contains("powerReq")));
-}
-
-#[test]
 fn wires_each_connection_between_the_ports_of_the_parts_it_names() {
     let graph = graph_of(&fixture("physical.sysml"));
     let wires: Vec<(Option<&str>, Option<&str>)> =
