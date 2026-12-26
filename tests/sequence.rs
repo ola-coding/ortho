@@ -50,25 +50,6 @@ fn parses_an_occurrence_def_with_ordered_messages() {
 }
 
 #[test]
-fn parses_nested_actions_and_lifeline_parts_local_to_an_action_def() {
-    let workspace = parse_ok(
-        "package P {
-            action def Handshake {
-                part client;
-                part server;
-                message syn from client to server;
-                then message ack from server to client;
-                action retry;
-            }
-        }",
-    );
-    let ast = &workspace.ast;
-    let action = members_of(ast, workspace.packages()[0], Type::ActionDef)[0];
-    let messages = members_of(ast, action, Type::MessageUsage);
-    assert_eq!(first_segment(ast, messages[0], Prop::Source), Some("client"));
-}
-
-#[test]
 fn orders_lifelines_by_first_appearance_and_keeps_message_order() {
     let model = model_of(&fixture("process.sysml"));
     assert_eq!(

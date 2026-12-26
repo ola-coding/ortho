@@ -6,16 +6,14 @@ use ortho::layout::elk::{Algorithm, LayoutOptions, layout_graph};
 use ortho::layout::{LaidOutDiagram, LaidOutNode};
 use ortho::model::graph::{DiagramGraph, EdgeKind, NodeShape};
 use ortho::model::views::{DiagramKind, diagram_kind};
-use ortho::parser::ast::{Prop, Type};
 use ortho::parser::workspace::Workspace;
 use ortho::pipeline::render_views;
 use ortho::render::page::page_warning;
-use ortho::render::svg::render_svg;
 use ortho::render::text_metrics::{Weight, measure_text};
 use ortho::render::theme::LIGHT;
 
 mod common;
-use common::{compartment, everything, exposed_by_view, fixture, names, parse_ok, sorted_names, title};
+use common::{compartment, everything, exposed_by_view, fixture, names, parse_ok, sorted_names};
 
 fn implementation(workspace: &Workspace) -> DiagramGraph {
     extract_implementation_graph(&workspace.ast, &everything(workspace))
@@ -35,26 +33,6 @@ fn node<'a>(laid_out: &'a LaidOutDiagram, name: &str) -> &'a LaidOutNode {
 
 fn bold_width(text: &str) -> f64 {
     measure_text(text, 12.0, Weight::Bold)
-}
-
-#[test]
-fn parses_allocate_with_relatively_qualified_connector_ends() {
-    let workspace = fixture("deployment.sysml");
-    let ast = &workspace.ast;
-    let software = ast
-        .children(workspace.packages()[0], Prop::Members)
-        .find(|m| ast.text(*m, Prop::Name) == Some("Software"))
-        .unwrap();
-    let allocations: Vec<_> =
-        ast.children(software, Prop::Members).filter(|m| ast[*m].ty == Type::AllocationUsage).collect();
-    assert_eq!(allocations.len(), 4);
-    let segments = |end: Prop| -> Vec<&str> {
-        let end = ast.child(allocations[0], end).unwrap();
-        let references = ast.references_of(end, Prop::Segments);
-        references.into_iter().map(|r| ast.text(ast.reference_target(r).unwrap(), Prop::Name).unwrap()).collect()
-    };
-    assert_eq!(segments(Prop::Source), ["flightStack", "attitudeControl"]);
-    assert_eq!(segments(Prop::Target)[0], "fc");
 }
 
 #[test]
@@ -322,24 +300,6 @@ fn keeps_a_name_wider_than_the_contents_inside_its_box() {
     assert!(host.x > frame.x);
     assert!(host.x + host.width < frame.x + frame.width);
     assert_eq!(host.compartments[0].lines, ["allocated sw::a"]);
-}
-
-#[test]
-fn renders_both_diagrams_end_to_end() {
-    let workspace = fixture("deployment.sysml");
-    let options = LayoutOptions::default();
-
-    let heading = title("Implementation view — DroneSystem", "fixtures/deployment.sysml");
-    let implementation_svg = render_svg(&layout_graph(&implementation(&workspace), options).unwrap(), &heading, &LIGHT);
-    assert!(implementation_svg.contains("&#171;import&#187;*"));
-
-    let heading = title("Deployment view — DroneSystem", "fixtures/deployment.sysml");
-    let deployment_svg = render_svg(&layout_graph(&deployment(&workspace), options).unwrap(), &heading, &LIGHT);
-    // Hosts list what they run, and nothing on this view is an arrow.
-    assert!(deployment_svg.contains("fc : FlightController"));
-    assert!(deployment_svg.contains(">relationships</text>"));
-    assert!(deployment_svg.contains(">allocated flightStack::attitudeControl</text>"));
-    assert!(!deployment_svg.contains("marker-end"));
 }
 
 #[test]

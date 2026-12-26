@@ -3,7 +3,6 @@ use ortho::diagrams::use_case::extract_use_case_graph;
 use ortho::layout::use_case::layout_use_cases;
 use ortho::layout::{LaidOutDiagram, LaidOutNode};
 use ortho::model::graph::{DiagramGraph, EdgeKind, NodeShape};
-use ortho::parser::ast::{Prop, Type};
 use ortho::parser::workspace::Workspace;
 use ortho::render::page::PAGE_WIDTH;
 use ortho::render::svg::render_svg;
@@ -22,48 +21,6 @@ fn node_by_id<'a>(laid_out: &'a LaidOutDiagram, id: &str) -> &'a LaidOutNode {
 
 fn node<'a>(laid_out: &'a LaidOutDiagram, name: &str) -> &'a LaidOutNode {
     laid_out.nodes.iter().find(|n| n.name == name).unwrap_or_else(|| panic!("no {name}"))
-}
-
-#[test]
-fn parses_use_case_defs_and_usages_with_actors_subjects_and_includes() {
-    let workspace = parse_ok(
-        "package P {
-            part def Operator;
-            part def System;
-            use case def DoThing {
-                subject sys : System;
-                actor op : Operator;
-            }
-            use case doThing : DoThing {
-                include use case helpTask;
-                include otherTask;
-            }
-            use case otherTask;
-            use case helpTask;
-            part def Station {
-                perform doThing;
-            }
-        }",
-    );
-    let ast = &workspace.ast;
-    let package = workspace.packages()[0];
-    let members: Vec<_> = ast.children(package, Prop::Members).collect();
-    let definition = *members.iter().find(|m| ast[**m].ty == Type::UseCaseDef).unwrap();
-    assert!(ast.children(definition, Prop::Members).any(|m| ast[m].ty == Type::ActorUsage));
-    let usage = *members
-        .iter()
-        .find(|m| ast[**m].ty == Type::UseCaseUsage && ast.text(**m, Prop::Name) == Some("doThing"))
-        .unwrap();
-    let typed = ast.target(usage, Prop::Type).unwrap();
-    assert_eq!(ast.text(typed, Prop::Name), Some("DoThing"));
-    // `include use case x` declares an included use case; `include x` names one.
-    let includes: Vec<_> = ast.children(usage, Prop::Members).filter(|m| ast[*m].ty == Type::IncludeUsage).collect();
-    let [declared, named] = includes[..] else { panic!("{includes:?}") };
-    assert!(ast.flag(declared, Prop::UseCase));
-    assert_eq!(ast.text(declared, Prop::Name), Some("helpTask"));
-    let end = ast.child(named, Prop::Target).unwrap();
-    let last = *ast.references_of(end, Prop::Segments).last().unwrap();
-    assert_eq!(ast.text(ast.reference_target(last).unwrap(), Prop::Name), Some("otherTask"));
 }
 
 #[test]

@@ -43,20 +43,15 @@ fn produces_one_box_per_function_an_action_def_for_the_root_an_action_below_it()
 #[test]
 fn is_a_strict_tree_one_root_one_parent_per_function() {
     let graph = example_graph();
-    // A tree of n nodes has exactly n-1 branches.
+    // A tree of n nodes has exactly n-1 branches, each a plain line of decomposition.
     assert_eq!(graph.edges.len(), graph.nodes.len() - 1);
+    assert!(graph.edges.iter().all(|e| e.kind == EdgeKind::Decomposition && e.label.is_none()));
     let mut parents: HashMap<&str, usize> = HashMap::new();
     for edge in &graph.edges {
         *parents.entry(edge.target_id.as_str()).or_default() += 1;
     }
     assert!(parents.values().all(|count| *count == 1));
     assert_eq!(names(graph.nodes.iter().filter(|n| !parents.contains_key(n.id.as_str()))), ["OperateDrone"]);
-}
-
-#[test]
-fn draws_branches_as_plain_decomposition_lines_never_arrows() {
-    let graph = example_graph();
-    assert!(graph.edges.iter().all(|e| e.kind == EdgeKind::Decomposition && e.label.is_none()));
 }
 
 #[test]

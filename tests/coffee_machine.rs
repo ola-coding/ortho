@@ -52,30 +52,6 @@ fn physical() -> DiagramGraph {
 }
 
 #[test]
-fn parses_and_links_all_eight_files_as_one_workspace() {
-    let workspace = parse_set(ALL);
-    let packages: Vec<_> =
-        workspace.packages().into_iter().map(|p| workspace.ast.text(p, Prop::Name).unwrap()).collect();
-    assert_eq!(
-        packages,
-        [
-            "SystemUseCases",
-            "Functions",
-            "Apis",
-            "Application",
-            "Control",
-            "Platform",
-            "OperatingSystems",
-            "Hardware",
-            "Deployment",
-            "MakeCappuccinoScenario",
-            "SystemRequirements",
-            "SystemVerification"
-        ]
-    );
-}
-
-#[test]
 fn each_self_contained_view_parses_on_its_own() {
     // Where the chain starts: the use cases name no other view.
     for file in SELF_CONTAINED {

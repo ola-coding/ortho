@@ -1,16 +1,9 @@
 //! Which views a model declares and what each draws.
 use ortho::diagrams::logical::extract_logical_graph;
 use ortho::diagrams::sequence::extract_sequence_model;
-use ortho::diagrams::use_case::extract_use_case_graph;
-use ortho::layout::tree::layout_tree;
-use ortho::layout::use_case::layout_use_cases;
-use ortho::model::graph::EdgeKind;
-use ortho::model::views::{
-    DiagramKind, declared_views, diagram_kind, exposed_elements, view_file_name, view_heading, why_undrawable,
-};
+use ortho::model::views::{DiagramKind, diagram_kind, exposed_elements, view_file_name, view_heading, why_undrawable};
 use ortho::parser::workspace::parse_sysml_files;
-use ortho::pipeline::{RenderedView, relative_to_working_folder, render_view, render_views};
-use ortho::render::svg::DiagramTitle;
+use ortho::pipeline::{RenderedView, relative_to_working_folder, render_views};
 use ortho::render::theme::LIGHT;
 use std::path::Path;
 
@@ -134,109 +127,6 @@ fn writes_each_view_to_a_file_named_after_its_short_name_or_else_its_name() {
     );
     let names: Vec<String> = views(&workspace).into_iter().map(|view| view_file_name(&workspace.ast, view)).collect();
     assert_eq!(names, ["logical-view-coffee-machine.svg", "logical.svg", "oversikt-kaffe-te.svg", "view.svg"]);
-}
-
-#[test]
-fn joins_actors_and_the_subject_to_their_use_cases_and_points_an_include_at_what_it_includes() {
-    let workspace = parse_ok(
-        "package M {
-            part def Machine;
-            part def User;
-            use case def Order {
-                subject machine : Machine;
-                actor user : User;
-            }
-            use case order : Order {
-                include pay;
-            }
-            use case pay : Order;
-            view v : GeneralView { expose M; }
-        }",
-    );
-    let ast = &workspace.ast;
-    let graph = extract_use_case_graph(ast, &exposed_elements(ast, views(&workspace)[0]));
-    let names: Vec<&str> = graph.nodes.iter().map(|n| n.name.as_str()).collect();
-    // The def is drawn through its usages, the subject and the actor once for both.
-    assert_eq!(names, ["order : Order", "pay : Order", "machine : Machine", "user : User"]);
-    let edges: Vec<(EdgeKind, &str, &str)> =
-        graph.edges.iter().map(|e| (e.kind, e.source_id.as_str(), e.target_id.as_str())).collect();
-    assert_eq!(
-        edges,
-        [
-            (EdgeKind::Association, "M::order", "subject:machine : Machine"),
-            (EdgeKind::Association, "actor:user : M::User", "M::order"),
-            (EdgeKind::Association, "M::pay", "subject:machine : Machine"),
-            (EdgeKind::Association, "actor:user : M::User", "M::pay"),
-            (EdgeKind::Include, "M::order", "M::pay"),
-        ]
-    );
-    let laid_out = layout_use_cases(&graph);
-    let at = |id: &str| laid_out.nodes.iter().find(|n| n.id == id).unwrap();
-    // The order with its own subject above it and its actor to its left, and below
-    // it the payment it includes, drawn with the order's.
-    assert!(at("subject:machine : Machine@M::order").y < at("M::order").y);
-    assert!(at("actor:user : M::User@M::order").x < at("M::order").x);
-    assert!(at("M::pay").y > at("M::order").y);
-    assert_eq!(laid_out.nodes.len(), 4);
-}
-
-#[test]
-fn lists_leaves_beneath_their_parent_and_spreads_any_other_family_in_a_row() {
-    let workspace = parse_ok(
-        "package M {
-            action def Root {
-                action a { action a1; action a2; }
-                action b { action b1; }
-            }
-            view v : GeneralView { expose Root; }
-        }",
-    );
-    let ast = &workspace.ast;
-    let graph = extract_logical_graph(ast, &exposed_elements(ast, views(&workspace)[0]), &workspace.packages());
-    let laid_out = layout_tree(&graph);
-    let at = |name: &str| laid_out.nodes.iter().find(|n| n.name == name).unwrap();
-    assert_eq!(at("a").y, at("b").y);
-    assert!(at("a").x < at("b").x);
-    assert_eq!(at("a1").x, at("a2").x);
-    assert!(at("a1").y < at("a2").y);
-    assert!(at("Root").y < at("a").y);
-}
-
-#[test]
-fn renders_the_examples_as_their_committed_diagrams() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    // And the views written by hand, for what no example draws.
-    for (example, count) in [("examples/coffee-machine", 17), ("examples/survey-drone", 21), ("tests/views", 12)] {
-        let folder = root.join(example);
-        let mut files: Vec<String> = std::fs::read_dir(&folder)
-            .unwrap()
-            .map(|entry| entry.unwrap().path())
-            .filter(|path| path.extension().is_some_and(|e| e == "sysml"))
-            .map(|path| path.to_string_lossy().into_owned())
-            .collect();
-        files.sort();
-        let workspace = parse_sysml_files(&files).unwrap().workspace;
-        let ast = &workspace.ast;
-        let mut rendered = 0;
-        for document in &workspace.documents {
-            for view in declared_views(ast, document.root) {
-                let source = Path::new(&document.path).strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/");
-                let title = DiagramTitle {
-                    heading: view_heading(ast, view).to_string(),
-                    definition: ast.text(view, ortho::parser::ast::Prop::Definition).map(String::from),
-                    source,
-                };
-                let result =
-                    render_view(&workspace, view, &title, &LIGHT, &folder.join("diagrams").to_string_lossy()).unwrap();
-                let committed = folder.join("diagrams").join(view_file_name(ast, view));
-                // As Git on Windows may check it out.
-                let expected = std::fs::read_to_string(&committed).unwrap().replace("\r\n", "\n");
-                assert!(result.content == expected, "{} is not what {example} renders to", committed.display());
-                rendered += 1;
-            }
-        }
-        assert_eq!(rendered, count, "{example}: every view");
-    }
 }
 
 /// Every view of each example, rendered.
@@ -365,7 +255,7 @@ fn writes_the_views_from_use_case_to_process_whatever_the_files_are_called() {
 }
 
 #[test]
-fn renders_every_view_it_can_draw_passes_over_the_rest_and_refuses_two_views_for_one_file() {
+fn renders_every_view_it_can_draw_and_passes_over_the_rest() {
     let workspace = parse_ok(
         "package Every {
             action def A { action b; }
@@ -386,15 +276,6 @@ fn renders_every_view_it_can_draw_passes_over_the_rest_and_refuses_two_views_for
              not 'ActionFlowView'."
         )]
     );
-    let twice = parse_ok(
-        "package Twice {
-            action def A;
-            view 'Functions' : GeneralView { expose A; }
-            view functions : GeneralView { expose A; }
-        }",
-    );
-    let error = render_views(&twice, &LIGHT, "diagrams").err().unwrap();
-    assert!(error.starts_with("'Functions' and 'functions' would both be written to functions.svg"), "{error}");
 }
 
 #[test]

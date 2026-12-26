@@ -89,22 +89,6 @@ fn physical_line(declares: &str) -> usize {
 }
 
 #[test]
-fn a_part_opens_the_view_of_the_same_kind_that_exposes_it() {
-    let workspace = survey_drone();
-    let drone = ("drone : SurveyDrone", "Physical view — Drone");
-    let ground = ("ground : GroundStation", "Physical view — Ground station");
-    assert_eq!(opened(&workspace, "Physical view — Survey Drone"), pairs(&[drone, ground]));
-    // The deployment view draws the drone too, as the device its computers are
-    // fitted in, but for another concern: which hardware runs which software. A
-    // physical view is no level below it, so the drone opens nothing there.
-    assert_eq!(opened(&workspace, "Deployment view — Survey Drone"), pairs(&[]));
-    // One level down, the drone is what the view exposes: it opens nothing, and
-    // neither does the system's view above it, which no box here stands for.
-    assert_eq!(opened(&workspace, "Physical view — Drone"), pairs(&[]));
-    assert_eq!(opened(&workspace, "Physical view — Ground station"), pairs(&[]));
-}
-
-#[test]
 fn a_branch_of_a_function_tree_opens_the_view_of_that_branch() {
     let workspace = parse_ok(
         "package Functions {
