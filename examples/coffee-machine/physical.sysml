@@ -149,7 +149,7 @@ package Hardware {
         doc /* A touch panel with a processor of its own, for the user interface. */
         perform beverage.controlMachine.selectBeverage;
 
-        attribute diagonal : LengthValue = 90 [mm];
+        attribute diagonal : LengthValue = 109 [mm];
         port ctrlIn : ~ControlPort;
     }
 
