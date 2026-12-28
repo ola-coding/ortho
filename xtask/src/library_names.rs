@@ -117,6 +117,11 @@ impl Scanner {
         })
     }
 
+    /// Between `<` and `>` a word KerML alone reserves is a name too: SI's `<var>`.
+    fn is_short_name(&self, token: Option<&String>) -> bool {
+        self.is_name(token) || token.is_some_and(|t| KERML_WORDS.contains(&t.as_str()))
+    }
+
     fn package(&mut self, name: &str) -> &mut Package {
         self.packages.entry(name.to_string()).or_default()
     }
@@ -133,7 +138,8 @@ impl Scanner {
                 while words.get(k + 1).is_some_and(|w| w == "::") {
                     k += 2;
                 }
-            } else if word == "<" && self.is_name(words.get(k + 1)) && words.get(k + 2).is_some_and(|w| w == ">") {
+            } else if word == "<" && self.is_short_name(words.get(k + 1)) && words.get(k + 2).is_some_and(|w| w == ">")
+            {
                 names.push(unquote(&words[k + 1]));
                 k += 2;
             } else if self.is_name(Some(&words[k])) {
@@ -173,11 +179,18 @@ impl Scanner {
             {
                 let has = |word: &str| words.iter().position(|w| w == word);
                 if let Some(at) = has("package") {
-                    if let Some(name) = self.declared(&words[at + 1..]).into_iter().next() {
-                        let full = if owner.is_empty() { name.clone() } else { format!("{owner}::{name}") };
+                    // `<USCU> USCustomaryUnits`: its short name shows what its name does.
+                    let mut names = self.declared(&words[at + 1..]);
+                    if let Some(name) = names.pop() {
+                        let path =
+                            |name: &str| if owner.is_empty() { name.to_string() } else { format!("{owner}::{name}") };
+                        let full = path(&name);
                         self.package(&full);
+                        for short in &names {
+                            self.package(&path(short)).imports.insert(full.clone());
+                        }
                         if !owner.is_empty() {
-                            self.package(&owner).names.insert(name);
+                            self.package(&owner).names.extend(names.into_iter().chain([name]));
                         }
                         opened = Some(full);
                     }

@@ -45,6 +45,8 @@ pub struct Gaps {
     same_id: HashMap<NodeId, NodeId>,
     /// Each `satisfy` whose satisfier is not the requirement's subject, with the subject's type.
     not_subject: HashMap<NodeId, NodeId>,
+    /// Expressions whose units do not agree, and what is wrong.
+    wrong_units: HashMap<NodeId, String>,
 }
 
 impl Gaps {
@@ -63,6 +65,7 @@ impl Gaps {
             without_id,
             same_id,
             not_subject: satisfiers_not_subject(ast, roots),
+            wrong_units: crate::model::evaluate::wrong_units(ast, roots),
         }
     }
 }
@@ -120,6 +123,15 @@ pub fn validate(ast: &Ast, root: NodeId, _text: &str, log: &[Logged], gaps: &Gap
         }
         if let Some(subject) = gaps.not_subject.get(&node) {
             warn_not_subject(ast, node, *subject, &mut diagnostics);
+        }
+        if let Some(message) = gaps.wrong_units.get(&node) {
+            diagnostics.push(Diagnostic {
+                code: "wrong-unit",
+                rule: None,
+                severity: Severity::Warning,
+                offset: ast[node].offset as usize,
+                message: message.clone(),
+            });
         }
         match ast[node].ty {
             Type::ConnectorEnd if !is_unchecked_end_reference(ast, node) => {
@@ -1021,34 +1033,48 @@ fn may_name_nothing(ast: &Ast, logged: &Logged) -> bool {
     names_library_element(ast, container, ast.reference_text(logged.reference))
 }
 
-fn names_library_element(ast: &Ast, container: NodeId, text: &str) -> bool {
+/// Whether `text`, written in `container`, names an element of the standard library:
+/// qualified, `ISQ::MassValue`, or brought in by an import around it.
+pub(crate) fn names_library_element(ast: &Ast, container: NodeId, text: &str) -> bool {
     if let Some((package, name)) = text.rsplit_once("::") {
         return library_names(package, false).contains(name);
     }
-    let name = text;
-    let mut namespace = Some(container);
-    while let Some(current) = namespace {
-        for import in ast.children(current, Prop::Imports) {
-            if ast.target(import, Prop::Target).is_some() {
-                continue;
-            }
-            let path = ast.text(import, Prop::Target).unwrap_or("");
-            let recursive = ast.flag(import, Prop::Recursive);
-            let brought = if ast.flag(import, Prop::Wildcard) || recursive {
-                library_names(path, recursive).contains(name)
-            } else {
-                match path.rsplit_once("::") {
-                    Some((package, last)) => last == name && library_names(package, false).contains(name),
-                    None => path == name && library_names("", false).contains(name),
-                }
-            };
-            if brought {
-                return true;
-            }
-        }
-        namespace = ast[current].parent;
+    std::iter::successors(Some(container), |namespace| ast[*namespace].parent)
+        .any(|namespace| imports_from_library(ast, namespace, text, false, &mut HashSet::new()))
+}
+
+/// Whether an import of `namespace` brings in the library's `name`: an import of the
+/// library, or of a package of the model that passes the library on, as
+/// `public import SI::*;` in it does.
+fn imports_from_library(
+    ast: &Ast,
+    namespace: NodeId,
+    name: &str,
+    public_only: bool,
+    seen: &mut HashSet<NodeId>,
+) -> bool {
+    if !seen.insert(namespace) {
+        return false;
     }
-    false
+    ast.children(namespace, Prop::Imports).any(|import| {
+        if public_only && ast.text(import, Prop::Visibility) != Some("public") {
+            return false;
+        }
+        let recursive = ast.flag(import, Prop::Recursive);
+        let wildcard = ast.flag(import, Prop::Wildcard) || recursive;
+        if let Some(target) = ast.target(import, Prop::Target) {
+            let nested = if recursive { ast.with_all_contents(target) } else { vec![target] };
+            return wildcard && nested.into_iter().any(|inner| imports_from_library(ast, inner, name, true, seen));
+        }
+        let path = ast.text(import, Prop::Target).unwrap_or("");
+        if wildcard {
+            return library_names(path, recursive).contains(name);
+        }
+        match path.rsplit_once("::") {
+            Some((package, last)) => last == name && library_names(package, false).contains(name),
+            None => path == name && library_names("", false).contains(name),
+        }
+    })
 }
 
 fn library_package(name: &str) -> Option<&'static LibraryPackage> {

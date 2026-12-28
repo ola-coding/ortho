@@ -4,7 +4,7 @@ mod grammar;
 mod lexer;
 pub use lexer::KEYWORDS;
 pub mod scope;
-mod validator;
+pub(crate) mod validator;
 pub mod workspace;
 
 use ast::{Ast, NodeId};

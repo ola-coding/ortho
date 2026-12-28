@@ -71,6 +71,17 @@ each only once the views it compares exist; LANGUAGE.md's
 skipped with the reason (`why_undrawable`). Variability, `variation` and
 `variant` (§7.6), is parsed but not yet read.
 
+**Units** (`src/model/evaluate.rs`). Expressions are evaluated with the
+standard library's units, which `cargo xtask library-units` reads with
+ortho's parser into `src/model/units.rs`, facts only: each unit's names,
+dimension and size in the coherent SI unit, and each quantity's dimension and
+unit type, by which a fix suggests a unit people use (`EVERYDAY_UNITS`:
+litres before `m^3`). It leaves out eight units whose value OMG's library
+gives another dimension than their type, and puts right the tonne and the
+astronomical unit, which it gives a factor 10⁶ and 10¹¹ out. A unit of the
+wrong kind is a warning, not an error (decided with Ola on 2026-12-26):
+SysML v2 makes such a value fail its type, but OMG's pilot implementation does not check it.
+
 ## Layout and rendering
 
 - **Text is measured without a browser:** `src/render/text_metrics.rs` embeds
@@ -270,6 +281,7 @@ cargo xtask deck                    # build the pitch deck into marketing/
 cargo xtask omg-models              # fetch OMG's models, which needs Git
 cargo test -- --ignored             # count how many of OMG's models load
 cargo xtask library-names           # list the standard library's names
+cargo xtask library-units           # list the standard library's units and quantities
 cargo xtask vscode-grammar          # the extension's grammar, ai/ and example copies
 cargo xtask zed-grammar             # the Zed highlighting, and the copies ortho init, the preview and the site carry
 ```
@@ -537,11 +549,10 @@ Done:
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):
 
-- [ ] **Numbers that compute:** load the standard library so units and
-  constraints evaluate: attributes on part boxes (mass, power), budgets
-  that add up, and a `require constraint` such as REQ-5's `capacity >= 1.5
-  [L]` checked against the part that satisfies it. A release of its own,
-  since most of it is the library and units.
+- [ ] **Numbers that compute,** in the next release with the import (cut
+  down with Ola on 2026-12-26): the library's [units](#parsing) and the
+  `wrong-unit` warning; then a requirement whose values the model binds,
+  such as REQ-5's `capacity >= 1.5 [L]`, shown met or not in the table.
 - [ ] **Questions an agent can ask:** `ortho mcp`, on the engine `ortho lsp`
   uses, answering *what satisfies REQ-5?* or *what breaks if this part is
   renamed?* without searching the text. After numbers that compute, which
@@ -551,11 +562,8 @@ users):
 
 Waiting:
 
-- [ ] **Sheets tried on real lists:** Ola's colleagues' Excel lists, after
-  the release, since none was at hand to build from (2026-12-26).
-- [ ] **From the table of requirements to a box:** an element in the table
-  opens its line; leading it to its box in a view needs ortho to record where
-  each element is drawn.
+- [ ] **Budgets and values on part boxes,** such as mass and power, wait
+  until colleagues ask for them (2026-12-26).
 - [ ] **Test results as requirement status:** read the JUnit results CI
   writes and mark each requirement passed or failed through the verification
   case that verifies it. Ola's colleagues want it thought through first

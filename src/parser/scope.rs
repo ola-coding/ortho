@@ -496,7 +496,8 @@ impl<'a> Linker<'a> {
     /// An unnamed element takes its name from what it refers to, so it does not
     /// answer that reference itself: `perform fly` names fly.
     fn eligible(&self, member: NodeId, from: Option<NodeId>, exclude: Option<NodeId>) -> bool {
-        if Some(member) == exclude {
+        // A name used in an expression, `x` in `= x + 1` or `f(x = 1)`, declares nothing.
+        if Some(member) == exclude || matches!(self.ast[member].ty, Type::FeatureReferenceExpression | Type::Argument) {
             return false;
         }
         let Some(from) = from else {
