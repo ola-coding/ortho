@@ -4,8 +4,9 @@ package Hardware {
          * where a part sits or how big it is. */
 
     // A part performs the functions it does itself, and satisfies the
-    // requirements it meets. The control board does both through the software
-    // deployed on it.
+    // requirements stated of it: a `satisfy` makes its part the requirement's
+    // subject, so the machine satisfies those whose subject is the machine. The
+    // control board does both through the software deployed on it.
     private import Functions::*;
     private import SystemRequirements::*;
     private import ScalarValues::*;
@@ -54,7 +55,6 @@ package Hardware {
     // --- water path --------------------------------------------------------
     part def WaterTank {
         perform beverage.prepareWater.storeWater;
-        satisfy 'Water capacity';
 
         attribute capacity : VolumeValue = 1.9 [L];
         port waterOut : WaterPort;
@@ -62,7 +62,6 @@ package Hardware {
 
     part def WaterPump {
         perform beverage.prepareWater.pumpWater;
-        satisfy 'Espresso time'.'Brew pressure';
         satisfy 'Part requirements'::'Pump power';
 
         attribute maxPressure : PressureValue = 1.5E6 [Pa];
@@ -73,7 +72,6 @@ package Hardware {
 
     part def Thermoblock {
         perform beverage.prepareWater.heatWater;
-        satisfy 'Espresso time'.'Heat-up time';
         satisfy 'Part requirements'::'Heater power';
 
         attribute targetTemperature : CelsiusTemperatureValue = 92 ['°C'];
@@ -86,7 +84,6 @@ package Hardware {
     // --- coffee path -------------------------------------------------------
     part def BeanHopper {
         perform beverage.prepareCoffee.storeBeans;
-        satisfy 'Bean capacity';
 
         attribute capacity : MassValue = 280 [g];
         port beansOut : BeansPort;
@@ -106,7 +103,6 @@ package Hardware {
     part def BrewUnit {
         doc /* The coffee leaves the machine here. */
         perform beverage.prepareCoffee.extractShot;
-        satisfy 'Dose range';
 
         attribute maxDose : MassValue = 16 [g];
         port waterIn : ~HotWaterPort;
@@ -162,7 +158,6 @@ package Hardware {
 
     part def MainsSupply {
         perform beverage.supplyPower;
-        satisfy 'Mains power';
 
         port powerOut : PowerPort;
     }
@@ -218,9 +213,13 @@ package Hardware {
     // --- the machine -------------------------------------------------------
     // The machine as built: the subject of every use case, opened up.
     part def CoffeeMachine :> SystemUseCases::CoffeeMachine {
-        // What only the machine as a whole meets.
+        // The requirements whose subject is the machine, and those nested in them.
         satisfy 'Espresso time';
+        satisfy 'Dose range';
+        satisfy 'Water capacity';
+        satisfy 'Bean capacity';
         satisfy 'Safety';
+        satisfy 'Mains power';
         satisfy 'Machine width';
 
         attribute width : LengthValue = 280 [mm];

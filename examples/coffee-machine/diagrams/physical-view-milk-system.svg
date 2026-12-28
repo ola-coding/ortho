@@ -20,7 +20,7 @@
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="328.14599999999996" y="367" text-anchor="end" font-size="9" fill="#1a1a1a">examples/coffee-machine/physical.sysml</text>
   
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="231"><rect x="36" y="60" width="272.14599999999996" height="277" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="230"><rect x="36" y="60" width="272.14599999999996" height="277" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L298.14599999999996,60.5 A9.5,9.5 0 0 1 307.64599999999996,70 L307.64599999999996,92 Z" fill="#ccdce5" />
       <text x="172.07299999999998" y="73" text-anchor="middle"
@@ -29,7 +29,7 @@
           font-size="12" font-weight="600" fill="#1a1a1a">milk : MilkSystem</text>
       <line x1="36" y1="92" x2="308.14599999999996" y2="92"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="199"><rect x="61" y="122" width="164.932" height="68" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="194"><rect x="61" y="122" width="164.932" height="68" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M61.5,154 L61.5,132 A9.5,9.5 0 0 1 71,122.5 L215.932,122.5 A9.5,9.5 0 0 1 225.432,132 L225.432,154 Z" fill="#ccdce5" />
       <text x="143.466" y="135" text-anchor="middle"
@@ -46,7 +46,7 @@
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <rect x="138.466" y="185" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="200"><rect x="69.07" y="244" width="198.036" height="68" rx="10" ry="10"
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="195"><rect x="69.07" y="244" width="198.036" height="68" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M69.57,276 L69.57,254 A9.5,9.5 0 0 1 79.07,244.5 L257.106,244.5 A9.5,9.5 0 0 1 266.606,254 L266.606,276 Z" fill="#ccdce5" />
       <text x="168.088" y="257" text-anchor="middle"
@@ -68,37 +68,37 @@
       <rect x="247.106" y="239" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
   
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="202">
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="197">
     <polyline class="hit" points="143.466,195 143.466,239" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="143.466,195 143.466,239" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="204">
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="199">
     <path d="M143.466,222 L139.466,212 L147.466,212 z" fill="#1a1a1a" />
     <text x="135.466" y="220.5" text-anchor="end" font-size="10"
           fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">Milk</text>
     </g>
     </g>
   
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="126">
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="122">
     <rect class="hit" x="138.466" y="117" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="149.466" y="114" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">pickup</text>
     </g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="127">
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="123">
     <rect class="hit" x="138.466" y="185" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="149.466" y="205" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">milkOut</text>
     </g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="136">
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="132">
     <rect class="hit" x="79.07" y="239" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="90.07" y="236" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">steamIn</text>
     </g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="137">
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="133">
     <rect class="hit" x="138.466" y="239" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="149.466" y="236" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">milkIn</text>
     </g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="138">
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="134">
     <rect class="hit" x="188.808" y="239" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="199.808" y="236" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">milkOut</text>
     </g>
-    <g data-file="examples/coffee-machine/physical.sysml" data-line="139">
+    <g data-file="examples/coffee-machine/physical.sysml" data-line="135">
     <rect class="hit" x="247.106" y="239" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="258.106" y="236" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">ctrlIn</text>
     </g>

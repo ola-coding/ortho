@@ -635,6 +635,65 @@ package Hardware {
 }
 ```
 
+### A part satisfying the machine's requirement
+
+A `satisfy` makes its part the requirement's subject, so a requirement whose
+subject is the machine is satisfied by the machine. A part meets its share
+through a requirement derived for it.
+
+```sysml wrong
+package SystemUseCases {
+    part def CoffeeMachine;
+}
+
+package SystemRequirements {
+    private import SystemUseCases::CoffeeMachine;
+
+    requirement <'REQ-5'> 'Water capacity' {
+        doc /* The machine shall hold at least 1.5 L of water. */
+        subject machine : CoffeeMachine;
+    }
+}
+
+package Hardware {
+    private import SystemRequirements::*;
+
+    part def WaterTank {
+        satisfy 'Water capacity';
+    }
+    part def CoffeeMachine :> SystemUseCases::CoffeeMachine {
+        part tank : WaterTank;
+    }
+}
+```
+
+ortho prints: `'WaterTank' satisfies 'Water capacity', whose subject is a CoffeeMachine, which 'WaterTank' is not: a satisfy makes its satisfier the requirement's subject. Satisfy it in CoffeeMachine, or in what specializes it, and give 'WaterTank' a requirement derived from it to satisfy. [satisfier-not-subject]`
+
+```sysml
+package SystemUseCases {
+    part def CoffeeMachine;
+}
+
+package SystemRequirements {
+    private import SystemUseCases::CoffeeMachine;
+
+    requirement <'REQ-5'> 'Water capacity' {
+        doc /* The machine shall hold at least 1.5 L of water. */
+        subject machine : CoffeeMachine;
+    }
+}
+
+package Hardware {
+    private import SystemRequirements::*;
+
+    part def WaterTank;
+    part def CoffeeMachine :> SystemUseCases::CoffeeMachine {
+        part tank : WaterTank;
+        satisfy 'Water capacity';
+    }
+}
+```
+
 ## Levels and layers
 
 ### One package around all the software

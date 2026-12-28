@@ -1,8 +1,10 @@
 // Requirements: what the machine shall do, each stated once, with an ID.
 package SystemRequirements {
     doc /* Stated of the machine as a black box, like the use cases: no part or
-         * program is named here. Each part or module that meets a requirement
-         * says so where it is declared, with `satisfy`, beside its `perform`. */
+         * program is named here. A `satisfy` makes its part the requirement's
+         * subject, so the machine satisfies a requirement whose subject is the
+         * machine, and a part or module one with no subject, or derived for it,
+         * where it is declared, beside its `perform`. */
     private import ModelingMetadata::*;
     private import StandardViewDefinitions::*;
     private import ISQ::*;

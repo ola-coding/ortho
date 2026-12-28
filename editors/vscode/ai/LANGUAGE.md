@@ -661,16 +661,13 @@ package SystemRequirements {
 package Hardware {
     private import SystemRequirements::*;
 
-    part def Thermoblock {
-        satisfy 'Espresso time'.'Heat-up time';
-    }
-    part def WaterTank {
-        satisfy 'Water capacity';
-    }
+    part def Thermoblock;
+    part def WaterTank;
     part def CoffeeMachine {
         part thermoblock : Thermoblock;
         part tank : WaterTank;
         satisfy 'Espresso time';
+        satisfy 'Water capacity';
     }
 }
 
@@ -721,7 +718,11 @@ or with another's.
 
 **Satisfying.** A part or module names the requirements it meets with
 `satisfy`, beside the functions it `perform`s. Satisfying a requirement
-satisfies those nested in it, *through* it. Once a model declares a
+satisfies those nested in it, *through* it. A `satisfy` makes its part the
+requirement's subject (§8.4.17.3), and a requirement nested in another
+without a subject of its own has the other's (§7.21.2): so the machine
+satisfies a requirement whose subject is the machine, and a part meets its
+share through a requirement derived for it. Once a model declares a
 `GridView` and an implementation or physical view, ortho warns of each
 requirement listed that nothing satisfies. A `satisfy` of anything but a
 requirement is an error.
@@ -853,6 +854,7 @@ does, and the JSON gives it as `"rule"`.
 | `allocated-part-not-drawn` | warning | A [deployment](VIEWS.md#deployment-view) allocates to a part the physical view does not draw. | |
 | `unsatisfied-requirement` | warning | No part or module [satisfies](VIEWS.md#requirements) a requirement. | |
 | `unverified-requirement` | warning | No verification case [verifies](VIEWS.md#requirements) a requirement. | |
+| `satisfier-not-subject` | warning | A part or module [satisfies](#requirements) a requirement whose subject it is not, such as one whose subject is the machine. | |
 | `view-too-big` | note | A view is too big to read on landscape A4: [split it into levels](VIEWS.md#levels-and-layers). | |
 | `view-kind-not-drawn` | note | A view is of a kind ortho does not [draw](#views). | |
 
