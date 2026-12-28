@@ -246,7 +246,9 @@ first, and it writes over nothing.
   rejected, obsolete and deleted not imported.
 - **A link is written only where SysML v2 has one:** a derivation, a
   `#refinement`, and a test case's *verifies* as a `verification def` whose
-  objective verifies the requirement. A planned *Verification Method* is a
+  objective verifies the requirement. DOORS's *Satisfies* between
+  requirements, from a lower level to the one above, is a derivation too,
+  since in SysML v2 the design satisfies a requirement; the report says so. A planned *Verification Method* is a
   case of its own, `'Verify KET-12'`, unless a test case in the file verifies
   the requirement, since SysML v2 puts the method on the case. Every other
   link, attribute and picture is left out, and said.

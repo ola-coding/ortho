@@ -495,7 +495,7 @@ impl<'r> Importer<'r> {
             let source = self.paths.get(relation.source.as_str()).cloned();
             let target = self.paths.get(relation.target.as_str()).cloned();
             match kind {
-                Link::Derive => match (source, target) {
+                Link::Derive { derived_is_source } => match in_order(source, target, derived_is_source) {
                     (Some((derived, _)), Some((original, package))) if derived != original => {
                         let at = links.derivations.iter().position(|(_, own, _)| *own == original);
                         let at = at.unwrap_or_else(|| {
@@ -505,6 +505,9 @@ impl<'r> Importer<'r> {
                         if !links.derivations[at].2.contains(&derived) {
                             links.derivations[at].2.push(derived);
                             self.tally.derivations += 1;
+                        }
+                        if type_name.to_lowercase().contains("satisf") {
+                            *self.tally.satisfies_links.entry(type_name).or_default() += 1;
                         }
                     }
                     _ => *self.tally.unwritten_links.entry(type_name).or_default() += 1,
@@ -625,9 +628,14 @@ fn all_objects(nodes: &[Hierarchy]) -> Vec<&str> {
 /// What a link type is written as, by its name: `DeriveReqt` as MagicDraw names it,
 /// Enterprise Architect's *Derive Requirement Relationship* and *Refine Relationship*,
 /// Polarion's `verifies` and DOORS Next's *Validated By*.
+///
+/// *Satisfies* between requirements, as DOORS has it from a lower level to the one
+/// above, is a derivation: in SysML v2 it is the design that satisfies a requirement.
 enum Link {
-    /// The source derived from the target.
-    Derive,
+    /// One requirement derived from the other.
+    Derive {
+        derived_is_source: bool,
+    },
     /// The source refining the target.
     Refine,
     /// A test case verifying a requirement, the case at one end.
@@ -647,12 +655,19 @@ fn link_kind(name: Option<&str>) -> Link {
         | "deriverequirementrelationship"
         | "derivedfrom"
         | "isderivedfrom"
-        | "derivesfrom" => Link::Derive,
+        | "derivesfrom" => Link::Derive { derived_is_source: true },
+        "satisfy" | "satisfies" => Link::Derive { derived_is_source: true },
+        "satisfiedby" | "issatisfiedby" => Link::Derive { derived_is_source: false },
         "refine" | "refines" | "refinerelationship" | "refinement" => Link::Refine,
         "verify" | "verifies" | "validates" => Link::Verify { case_is_source: true },
         "verifiedby" | "isverifiedby" | "validatedby" | "isvalidatedby" => Link::Verify { case_is_source: false },
         _ => Link::Other,
     }
+}
+
+/// A link's two ends, the source first or, for a link named from its other end, last.
+fn in_order<T>(source: T, target: T, source_first: bool) -> (T, T) {
+    if source_first { (source, target) } else { (target, source) }
 }
 
 /// A verifying link's ends: the test case, then the requirement.
@@ -927,6 +942,8 @@ struct Tally {
     refinements: usize,
     test_cases: usize,
     planned_cases: usize,
+    /// Links by which a requirement satisfies another, written as derivations.
+    satisfies_links: BTreeMap<String, usize>,
     /// Link types SysML v2 has nothing for, with how many links of each.
     unmatched_links: BTreeMap<String, usize>,
     /// Links with an end in no item of the file.
@@ -1086,6 +1103,11 @@ impl Report {
     pub fn changed(&self) -> Vec<String> {
         let t = &self.tally;
         let mut lines = Vec::new();
+        if !t.satisfies_links.is_empty() {
+            let links =
+                t.satisfies_links.iter().map(|(name, n)| format!("{name} ({n})")).collect::<Vec<_>>().join(", ");
+            lines.push(format!("Links between requirements written as derivations: {links}"));
+        }
         if t.no_own_id > 0 {
             lines.push(format!(
                 "{} with no ID of their own, given the identifier the file gives them",

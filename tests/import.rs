@@ -266,10 +266,18 @@ fn reads_doors_modules_and_their_derivations() {
         "        end #original ::> doors::'BIKE-1';\n",
         "        end #derive ::> 'Bike lamp'::Light::'LAMP-2';\n",
         "        end #derive ::> 'Bike lamp'::Power::'LAMP-5';\n",
+        // Satisfied By, from the original's end; its Satisfies from LAMP-2 is a derivation above.
+        "        end #derive ::> 'Bike lamp'::Light::'LAMP-2'.'LAMP-3';\n",
         "    }\n",
     )));
+    // A requirement that satisfies another is derived from it.
+    assert!(text.contains(concat!(
+        "        end #original ::> doors::'BIKE-2';\n",
+        "        end #derive ::> 'Bike lamp'::Power::'LAMP-5';\n",
+        "        end #derive ::> 'Bike lamp'::Power::'LAMP-6';\n",
+    )));
     assert_eq!(imported.said.wrote.len(), 1, "no verification");
-    assert!(imported.said.wrote[0].ends_with("(6 requirements, 2 sections, 3 derivations)"));
+    assert!(imported.said.wrote[0].ends_with("(6 requirements, 2 sections, 5 derivations)"));
     assert_eq!(
         imported.said.left_out,
         [
@@ -278,7 +286,10 @@ fn reads_doors_modules_and_their_derivations() {
             "2 attributes SysML v2 has no place for: ReqIF.ForeignCreatedBy, ReqIF.ForeignModifiedOn",
         ]
     );
-    assert!(imported.said.changed.is_empty());
+    assert_eq!(
+        imported.said.changed,
+        ["Links between requirements written as derivations: Satisfied By (1), Satisfies (2)"]
+    );
 }
 
 #[test]
