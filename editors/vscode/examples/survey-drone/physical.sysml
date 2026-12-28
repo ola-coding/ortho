@@ -4,9 +4,9 @@ package Hardware {
     doc /* Topology only: what feeds and wires to what. No geometry, no frame, no
          * placement on it. */
 
-    // A part performs the functions it does itself, and satisfies the
-    // requirements it meets. The computers do both through the software
-    // deployed on them, and satisfy on their own what their hardware meets.
+    // A part performs the functions it does itself, and the computers perform
+    // through the software deployed on them. The system satisfies its
+    // requirements, and allocates each to the parts responsible.
     private import Functions::*;
     private import SystemRequirements::*;
     private import ScalarValues::*;
@@ -90,10 +90,9 @@ package Hardware {
     part def LiPoBattery {
         doc /* Feeds every consumer that needs a supply rail of its own. */
         perform mapping.operateVehicle.supplyPower;
-        satisfy 'Endurance';
 
         attribute cells : Integer = 6;
-        attribute energy : EnergyValue = 222 ['W⋅h'];
+        attribute energy : EnergyValue = 488 ['W⋅h'];
         port powerOut : PowerPort;
     }
 
@@ -112,7 +111,6 @@ package Hardware {
     part def CompanionComputer :> SmartDevice {
         doc /* An NVIDIA Jetson Orin NX: an Arm computer with a GPU for neural
              * networks, for everything above flying. */
-        satisfy 'Safe flight'.'Obstacle avoidance'.'Onboard detection';
 
         port powerIn : ~PowerPort;
         port cameraIn : ~CameraPort;
@@ -155,8 +153,6 @@ package Hardware {
              * base station's corrections. */
         perform mapping.flyMission.navigate;
         perform mapping.acquireSensorData.georeferenceData;
-        satisfy 'Autonomous flight'.'Track accuracy';
-        satisfy 'Layered 3D map'.'Map accuracy';
 
         port fixOut : GnssPort;
         // A second serial port, for the corrections alone.
@@ -173,7 +169,6 @@ package Hardware {
     part def IpRadio {
         doc /* An IP radio: the same unit is fitted at both ends of the link. */
         perform mapping.superviseMission.exchangeTelemetry;
-        satisfy 'Link range';
 
         port ethernet : DataPort;
         port rf : RfPort;
@@ -181,8 +176,12 @@ package Hardware {
 
     // --- assemblies --------------------------------------------------------
     part def SurveyDrone {
-        // What only the drone as a whole meets.
-        satisfy 'Safe flight';
+        // What it draws on average, mapping in wind with all its sensors on: an
+        // estimate, until it is measured. The charge kept in reserve is what the
+        // mission executor returns with.
+        attribute averagePower : PowerValue = 600 [W];
+        attribute reserve : Real = 0.2;
+        attribute flightTime : DurationValue = (1 - reserve) * battery.energy / averagePower;
 
         part motors : PropulsionUnit [4];
         part esc : FourInOneEsc;
@@ -237,6 +236,26 @@ package Hardware {
         part drone : SurveyDrone;
         part ground : GroundStation;
         part cloud : CloudCompute;
+
+        satisfy 'Mission planning';
+        satisfy 'Progress display';
+        satisfy 'Autonomous flight';
+        satisfy 'Endurance' { attribute :>> flightTime = drone.flightTime; }
+        satisfy 'Safe flight' {
+            requirement :>> 'Low battery' { attribute :>> reserve = drone.reserve; }
+        }
+        satisfy 'Layered 3D map';
+        satisfy 'Link range';
+        satisfy 'Link encryption';
+        satisfy 'Flight record';
+
+        // Which part is responsible for each; deployment.sysml says which software is.
+        allocate 'Autonomous flight'.'Track accuracy' to drone.gnss;
+        allocate 'Endurance' to drone.battery;
+        allocate 'Safe flight'.'Obstacle avoidance'.'Onboard detection' to drone.companion;
+        allocate 'Layered 3D map'.'Map accuracy' to drone.gnss;
+        allocate 'Link range' to drone.radio;
+        allocate 'Link range' to ground.radio;
 
         interface : RadioLink connect drone.radio.rf to ground.radio.rf;
         connect ground.gcs.wifi to cloud.internet;

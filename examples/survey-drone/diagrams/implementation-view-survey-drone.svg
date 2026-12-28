@@ -34,31 +34,31 @@
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="130.132" y="140" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">MissionServices</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="206"><rect x="219.264" y="105" width="90" height="12"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="201"><rect x="219.264" y="105" width="90" height="12"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="219.264" y="117" width="126.324" height="38"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="282.426" y="140" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">FlightServices</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="281"><rect x="365.588" y="105" width="90" height="12"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="267"><rect x="365.588" y="105" width="90" height="12"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="365.588" y="117" width="140.736" height="38"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="435.956" y="140" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">SensingServices</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="326"><rect x="526.3240000000001" y="105" width="90" height="12"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="309"><rect x="526.3240000000001" y="105" width="90" height="12"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="526.3240000000001" y="117" width="145.5" height="38"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="599.0740000000001" y="140" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">MappingServices</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="379"><rect x="691.8240000000001" y="105" width="90" height="12"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="358"><rect x="691.8240000000001" y="105" width="90" height="12"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="691.8240000000001" y="117" width="166.836" height="38"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="775.2420000000001" y="140" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">SupervisionServices</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="405"><rect x="36" y="216" width="88.171" height="18"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="382"><rect x="36" y="216" width="88.171" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="36" y="234" width="847.6600000000001" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
@@ -66,31 +66,31 @@
         <rect x="810.811" y="306" width="68.84899999999999" height="18" fill="#000" fill-opacity="0" />
         <text x="814.811" y="318" font-size="9" font-style="italic" fill="#40657e">Middleware</text>
         <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M871.1600000000001,311 L875.1600000000001,315 L871.1600000000001,319" /></g></a></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="413"><rect x="206.39600000000007" y="261" width="90" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="389"><rect x="206.39600000000007" y="261" width="90" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="251.39600000000007" y="278" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="251.39600000000007" y="291" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">Zenoh</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="425"><rect x="316.3960000000001" y="261" width="123.532" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="400"><rect x="316.3960000000001" y="261" width="123.532" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="378.1620000000001" y="278" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="378.1620000000001" y="291" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">ZenohStorage</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="436"><rect x="459.92800000000005" y="261" width="117.784" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="411"><rect x="459.92800000000005" y="261" width="117.784" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="518.82" y="278" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="518.82" y="291" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">DeviceBridge</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="449"><rect x="597.712" y="261" width="115.552" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="424"><rect x="597.712" y="261" width="115.552" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="655.4879999999999" y="278" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="655.4879999999999" y="291" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">GpuCompute</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="457"><rect x="36" y="362" width="148.385" height="18"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="432"><rect x="36" y="362" width="148.385" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="36" y="380" width="847.6600000000001" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
@@ -98,43 +98,43 @@
         <rect x="765.1270000000001" y="452" width="114.533" height="18" fill="#000" fill-opacity="0" />
         <text x="769.1270000000001" y="464" font-size="9" font-style="italic" fill="#40657e">Hardware abstraction</text>
         <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M871.1600000000001,457 L875.1600000000001,461 L871.1600000000001,465" /></g></a></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="462"><rect x="65.80799999999999" y="407" width="123.868" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="437"><rect x="65.80799999999999" y="407" width="123.868" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="127.74199999999999" y="424" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="127.74199999999999" y="437" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">OsAbstraction</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="469"><rect x="209.676" y="407" width="116.308" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="444"><rect x="209.676" y="407" width="116.308" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="267.83" y="424" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="267.83" y="437" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">FlightDrivers</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="476"><rect x="345.984" y="407" width="121.432" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="451"><rect x="345.984" y="407" width="121.432" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="406.7" y="424" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="406.7" y="437" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">CameraDriver</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="482"><rect x="487.416" y="407" width="104.236" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="457"><rect x="487.416" y="407" width="104.236" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="539.534" y="424" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="539.534" y="437" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">LidarDriver</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="489"><rect x="611.652" y="407" width="125.344" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="464"><rect x="611.652" y="407" width="125.344" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="674.3240000000001" y="424" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="674.3240000000001" y="437" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">RtkBaseDriver</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="495"><rect x="756.9960000000001" y="407" width="96.856" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="470"><rect x="756.9960000000001" y="407" width="96.856" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="805.4240000000001" y="424" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="805.4240000000001" y="437" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">GpuDriver</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="502"><rect x="36" y="508" width="130.631" height="18"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="477"><rect x="36" y="508" width="130.631" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="36" y="526" width="847.6600000000001" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
@@ -142,44 +142,44 @@
         <rect x="777.5740000000001" y="598" width="102.086" height="18" fill="#000" fill-opacity="0" />
         <text x="781.5740000000001" y="610" font-size="9" font-style="italic" fill="#40657e">Operating systems</text>
         <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M871.1600000000001,603 L875.1600000000001,607 L871.1600000000001,611" /></g></a></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="507"><rect x="193.164" y="553" width="107.872" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="482"><rect x="193.164" y="553" width="107.872" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="247.1" y="570" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="247.1" y="583" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">RealTimeOs</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="513"><rect x="321.036" y="553" width="135.928" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="488"><rect x="321.036" y="553" width="135.928" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="389" y="570" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="389" y="583" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">EmbeddedLinux</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="519"><rect x="476.964" y="553" width="120.376" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="494"><rect x="476.964" y="553" width="120.376" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="537.152" y="570" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="537.152" y="583" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">DesktopLinux</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="525"><rect x="617.34" y="553" width="109.156" height="40"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="500"><rect x="617.34" y="553" width="109.156" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="671.918" y="570" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="671.918" y="583" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">ServerLinux</text></g>
   
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="166">
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="165">
     <polyline class="hit" points="459.83000000000004,180 459.83000000000004,216" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="459.83000000000004,180 459.83000000000004,216" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="435.4630000000001" y="201" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
     </g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="411">
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="387">
     <polyline class="hit" points="459.83000000000004,326 459.83000000000004,362" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="459.83000000000004,326 459.83000000000004,362" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="435.4630000000001" y="347" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
     </g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="460">
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="435">
     <polyline class="hit" points="459.83000000000004,472 459.83000000000004,508" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="459.83000000000004,472 459.83000000000004,508" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="435.4630000000001" y="493" text-anchor="middle" font-size="9"

@@ -30,7 +30,7 @@ const ALL: &[&str] = &[
 ];
 
 /// The view whose file declares everything it draws, and names no other.
-const SELF_CONTAINED: &[&str] = &["use-case.sysml", "requirements.sysml"];
+const SELF_CONTAINED: &[&str] = &["use-case.sysml"];
 
 fn parse_set(files: &[&str]) -> Workspace {
     common::example("survey-drone", files)

@@ -25,7 +25,7 @@
       <rect x="36" y="78" width="607.6179999999999" height="231"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">MissionServices</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="168"><rect x="61" y="105" width="167.965" height="179"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="167"><rect x="61" y="105" width="167.965" height="179"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M61.5,137 L61.5,105.5 L228.465,105.5 L228.465,137 Z" fill="#ccdce5" />
       <text x="144.98250000000002" y="118" text-anchor="middle"
@@ -54,7 +54,7 @@
           font-size="11" fill="#1a1a1a">mission : MissionTopic</text>
       <text x="69" y="273"
           font-size="11" fill="#1a1a1a">command : CommandTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="185"><rect x="268.96500000000003" y="135" width="147.892" height="119"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="182"><rect x="268.96500000000003" y="135" width="147.892" height="119"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M269.46500000000003,167 L269.46500000000003,135.5 L416.357,135.5 L416.357,167 Z" fill="#ccdce5" />
       <text x="342.91100000000006" y="148" text-anchor="middle"
@@ -75,7 +75,7 @@
           font-size="11" fill="#1a1a1a">area : ~AreaTopic</text>
       <text x="276.96500000000003" y="243"
           font-size="11" fill="#1a1a1a">lines : FlightLinesTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="195"><rect x="456.85699999999997" y="135" width="161.761" height="119"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="191"><rect x="456.85699999999997" y="135" width="161.761" height="119"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M457.35699999999997,167 L457.35699999999997,135.5 L618.1179999999999,135.5 L618.1179999999999,167 Z" fill="#ccdce5" />
       <text x="537.7375" y="148" text-anchor="middle"

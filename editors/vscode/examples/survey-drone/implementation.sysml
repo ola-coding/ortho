@@ -162,7 +162,6 @@ package Services {
     package MissionServices {
         doc /* Planning a mission with the operator, and following it. */
         private import Functions::*;
-        private import SystemRequirements::*;
         private import Middleware;
 
         part def MissionPlanner {
@@ -173,8 +172,6 @@ package Services {
             perform mapping.planMission.defineArea;
             perform mapping.planMission.setConstraints;
             perform mapping.planMission.checkMission;
-            satisfy 'Mission planning';
-            satisfy 'Mission planning'.'Mission constraints';
 
             port area : Apis::AreaTopic;
             port lines : ~Apis::FlightLinesTopic;
@@ -186,7 +183,6 @@ package Services {
             doc /* Covers the area with flight lines, overlapping as the
                  * reconstruction needs. */
             perform mapping.planMission.planFlightLines;
-            satisfy 'Mission planning'.'Image overlap';
 
             port area : ~Apis::AreaTopic;
             port lines : Apis::FlightLinesTopic;
@@ -196,7 +192,6 @@ package Services {
             doc /* Shows the operator where the drone is, and how much of the
                  * area it has mapped. */
             perform mapping.superviseMission.presentProgress;
-            satisfy 'Progress display';
 
             port progress : ~Apis::ProgressTopic;
             port health : ~Apis::HealthTopic;
@@ -207,7 +202,6 @@ package Services {
         doc /* Flying the mission. The flight control is PX4; each comment names
              * the PX4 modules a module here stands for. */
         private import Functions::*;
-        private import SystemRequirements::*;
         private import Middleware;
 
         // navigator, commander
@@ -220,10 +214,6 @@ package Services {
             perform mapping.flyMission.followWaypoints;
             perform mapping.flyMission.returnToLaunch;
             perform mapping.flyMission.land;
-            satisfy 'Autonomous flight';
-            satisfy 'Safe flight'.'Obstacle avoidance';
-            satisfy 'Safe flight'.'Lost link';
-            satisfy 'Safe flight'.'Low battery';
 
             port mission : ~Apis::MissionTopic;
             port command : ~Apis::CommandTopic;
@@ -238,7 +228,6 @@ package Services {
         // ekf2
         part def StateEstimator {
             perform mapping.flyMission.navigate;
-            satisfy 'Autonomous flight'.'Track accuracy';
 
             port vehicleState : Apis::StateTopic;
             port sensors : ~Apis::SensorTopic;
@@ -247,7 +236,6 @@ package Services {
         // mc_pos_control, mc_att_control, mc_rate_control, control_allocator
         part def FlightControl {
             perform mapping.flyMission.control;
-            satisfy 'Autonomous flight'.'Track accuracy';
 
             port target : ~Apis::TargetTopic;
             port vehicleState : ~Apis::StateTopic;
@@ -257,7 +245,6 @@ package Services {
         // navigator's geofence
         part def Geofence {
             perform mapping.flyMission.keepOutOfZones;
-            satisfy 'Autonomous flight'.'Keep-out zones';
 
             port mission : ~Apis::MissionTopic;
             port vehicleState : ~Apis::StateTopic;
@@ -269,7 +256,6 @@ package Services {
                  * with a neural network, and tells the mission executor where they
                  * are. */
             perform mapping.flyMission.avoidObstacles;
-            satisfy 'Safe flight'.'Obstacle avoidance';
 
             port camera : ~Apis::CameraTopic;
             port lidar : ~Apis::LidarTopic;
@@ -282,14 +268,12 @@ package Services {
         doc /* Running the camera and the LiDAR, and recording what they see, each
              * sample where it was taken. */
         private import Functions::*;
-        private import SystemRequirements::*;
         private import Middleware;
 
         part def CameraControl {
             doc /* Triggers the camera every few metres along a flight line, as
                  * often as the overlap calls for. */
             perform mapping.acquireSensorData.captureImages;
-            satisfy 'Mission planning'.'Image overlap';
 
             port sensors : ~Apis::SensorTopic;
             port camera : ~Apis::CameraTopic;
@@ -307,7 +291,6 @@ package Services {
             doc /* Tags every image and scan with the position and attitude it was
                  * taken at, from the RTK fix. */
             perform mapping.acquireSensorData.georeferenceData;
-            satisfy 'Layered 3D map'.'Map accuracy';
 
             port sensors : ~Apis::SensorTopic;
             port tag : Apis::GeoTagTopic;
@@ -326,14 +309,12 @@ package Services {
     package MappingServices {
         doc /* Turning a mission's sensor data into the layered 3D map. */
         private import Functions::*;
-        private import SystemRequirements::*;
         private import Middleware;
 
         part def SceneReconstruction {
             doc /* Photogrammetry and LiDAR fused into one georeferenced point cloud,
                  * and a mesh over it. */
             perform mapping.produceMap.reconstructScene;
-            satisfy 'Layered 3D map'.'Map accuracy';
 
             port job : ~Apis::MapJobTopic;
             port next : Apis::MapJobTopic;
@@ -345,7 +326,6 @@ package Services {
             doc /* Classifies the point cloud and the images: trees, water, roads and
                  * buildings. */
             perform mapping.produceMap.recognizeObjects;
-            satisfy 'Layered 3D map'.'Object recognition';
 
             port job : ~Apis::MapJobTopic;
             port next : Apis::MapJobTopic;
@@ -357,7 +337,6 @@ package Services {
             doc /* Lays the map out in layers: terrain, surface, orthophoto and
                  * objects. */
             perform mapping.produceMap.buildMapLayers;
-            satisfy 'Layered 3D map';
 
             port job : ~Apis::MapJobTopic;
             port next : Apis::MapJobTopic;
@@ -379,7 +358,6 @@ package Services {
     package SupervisionServices {
         doc /* Keeping watch over the system, and keeping its record. */
         private import Functions::*;
-        private import SystemRequirements::*;
         private import Middleware;
 
         part def HealthMonitor {
@@ -393,7 +371,6 @@ package Services {
 
         part def FlightRecorder {
             perform mapping.superviseMission.recordFlight;
-            satisfy 'Flight record';
 
             port health : ~Apis::HealthTopic;
             port progress : ~Apis::ProgressTopic;
@@ -407,7 +384,6 @@ package Middleware {
          * them runs. No service reaches below it: a device is a topic, and the
          * GPU a runtime, here. */
     private import Functions::*;
-    private import SystemRequirements::*;
     private import HardwareAbstraction;
 
     part def Zenoh {
@@ -417,7 +393,6 @@ package Middleware {
              * encrypts and authenticates whatever a radio or a public network
              * carries. */
         perform mapping.superviseMission.exchangeTelemetry;
-        satisfy 'Link encryption';
 
         port os : ~Apis::OsApi;
     }

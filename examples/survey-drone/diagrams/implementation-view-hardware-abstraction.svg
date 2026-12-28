@@ -20,12 +20,12 @@
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="558.968" y="346" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
   
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="457"><rect x="36" y="60" width="148.385" height="18"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="432"><rect x="36" y="60" width="148.385" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="36" y="78" width="502.96799999999996" height="238"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">HardwareAbstraction</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="462"><rect x="61" y="105" width="123.868" height="83"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="437"><rect x="61" y="105" width="123.868" height="83"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M61.5,137 L61.5,105.5 L184.368,105.5 L184.368,137 Z" fill="#ccdce5" />
       <text x="122.934" y="118" text-anchor="middle"
@@ -40,7 +40,7 @@
           font-size="11" fill="#1a1a1a">os : OsApi</text>
       <text x="69" y="177"
           font-size="11" fill="#1a1a1a">posix : ~PosixApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="469"><rect x="225.66199999999998" y="105" width="123.756" height="83"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="444"><rect x="225.66199999999998" y="105" width="123.756" height="83"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M226.16199999999998,137 L226.16199999999998,105.5 L348.918,105.5 L348.918,137 Z" fill="#ccdce5" />
       <text x="287.53999999999996" y="118" text-anchor="middle"
@@ -55,7 +55,7 @@
           font-size="11" fill="#1a1a1a">devices : DeviceApi</text>
       <text x="233.66199999999998" y="177"
           font-size="11" fill="#1a1a1a">os : ~OsApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="476"><rect x="390.212" y="105" width="123.756" height="83"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="451"><rect x="390.212" y="105" width="123.756" height="83"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M390.712,137 L390.712,105.5 L513.468,105.5 L513.468,137 Z" fill="#ccdce5" />
       <text x="452.09" y="118" text-anchor="middle"
@@ -70,7 +70,7 @@
           font-size="11" fill="#1a1a1a">devices : DeviceApi</text>
       <text x="398.212" y="177"
           font-size="11" fill="#1a1a1a">os : ~OsApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="482"><rect x="61.056" y="208" width="123.756" height="83"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="457"><rect x="61.056" y="208" width="123.756" height="83"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M61.556,240 L61.556,208.5 L184.312,208.5 L184.312,240 Z" fill="#ccdce5" />
       <text x="122.934" y="221" text-anchor="middle"
@@ -85,7 +85,7 @@
           font-size="11" fill="#1a1a1a">devices : DeviceApi</text>
       <text x="69.056" y="280"
           font-size="11" fill="#1a1a1a">os : ~OsApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="489"><rect x="224.868" y="208" width="125.344" height="83"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="464"><rect x="224.868" y="208" width="125.344" height="83"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M225.368,240 L225.368,208.5 L349.712,208.5 L349.712,240 Z" fill="#ccdce5" />
       <text x="287.53999999999996" y="221" text-anchor="middle"
@@ -100,7 +100,7 @@
           font-size="11" fill="#1a1a1a">devices : DeviceApi</text>
       <text x="232.868" y="280"
           font-size="11" fill="#1a1a1a">os : ~OsApi</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="495"><rect x="392.09" y="208" width="120" height="83"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="470"><rect x="392.09" y="208" width="120" height="83"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M392.59,240 L392.59,208.5 L511.5899999999999,208.5 L511.5899999999999,240 Z" fill="#ccdce5" />
       <text x="452.09" y="221" text-anchor="middle"
