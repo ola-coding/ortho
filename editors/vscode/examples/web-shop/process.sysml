@@ -19,6 +19,8 @@ package OrderScenarios {
         part provider : SystemUseCases::PaymentProvider;
 
         message checkout from customer to storefront;
+        then message cardDetails of CardDetails from storefront to provider;
+        then message cardToken of CardToken from provider to storefront;
         then message placeOrder of Cart from storefront to orders;
         then message authorise of PaymentRequest from orders to payments;
         then message charge of PaymentRequest from payments to provider;

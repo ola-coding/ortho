@@ -218,7 +218,7 @@ from another view but these, each pointing back towards what users need:
 ```text
 logical                   →  use case
 requirements              →  use case
-implementation            →  logical, requirements
+implementation            →  logical, use case, requirements
 physical                  →  logical, use case, requirements
 deployment                →  implementation, physical, requirements
 process                   →  implementation, use case

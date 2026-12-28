@@ -148,12 +148,19 @@ fn process_view_an_order_paid_for_with_the_provider_then_fulfilled() {
         [
             "customer : Customer",
             "storefront : StorefrontApp",
+            "provider : PaymentProvider",
             "orders : OrderFunction",
             "payments : PaymentFunction",
-            "provider : PaymentProvider",
         ]
     );
     assert_eq!(placed.messages[0].label, "checkout");
+    // The card goes from the browser to the provider, and the shop gets a token for it.
+    let label_of = |id: &str| placed.lifelines.iter().find(|l| l.id == id).unwrap().label.as_str();
+    let card = placed.messages.iter().find(|m| m.label == "cardDetails of CardDetails").unwrap();
+    assert_eq!(
+        [label_of(&card.source_id), label_of(&card.target_id)],
+        ["storefront : StorefrontApp", "provider : PaymentProvider"]
+    );
     assert_eq!(placed.messages.last().unwrap().label, "showConfirmation");
 
     // After: fulfilment and the notifier hear of it on EventBridge, the clerk gets a

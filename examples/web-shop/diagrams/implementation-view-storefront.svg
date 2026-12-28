@@ -1,5 +1,5 @@
-<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="287.004" height="306"
-     viewBox="0 0 287.004 306" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
+<svg data-kind="implementation" xmlns="http://www.w3.org/2000/svg" width="287.004" height="321"
+     viewBox="0 0 287.004 321" font-family="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif">
   <title>Implementation view — Storefront (generated from examples/web-shop/implementation.sysml)</title>
   <defs>
     <marker id="openArrow" markerWidth="12" markerHeight="12" refX="10" refY="5"
@@ -11,21 +11,21 @@
       <path d="M0,4 L6,0 L12,4 L6,8 z" fill="#1a1a1a" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="287.004" height="306" fill="white" />
-  <rect x="8" y="8" width="271.004" height="290" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
+  <rect x="0" y="0" width="287.004" height="321" fill="white" />
+  <rect x="8" y="8" width="271.004" height="305" rx="10" ry="10" fill="#f9fbfc" stroke="#40657e" stroke-width="1.25" />
   <path d="M8,30 L8,18 A10,10 0 0 1 18,8 L284.023,8 L284.023,22 A8,8 0 0 1 276.023,30 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="18" y="23" font-size="11" fill="#1a1a1a"><tspan font-style="italic" fill="#40657e">&#171;view&#187;</tspan><tspan font-weight="600"> Implementation view — Storefront</tspan></text>
-  <path d="M69.72000000000003,298 L69.72000000000003,289 A6,6 0 0 1 75.72000000000003,283 L279.004,283 L279.004,288 A10,10 0 0 1 269.004,298 Z"
+  <path d="M69.72000000000003,313 L69.72000000000003,304 A6,6 0 0 1 75.72000000000003,298 L279.004,298 L279.004,303 A10,10 0 0 1 269.004,313 Z"
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-  <text x="271.004" y="294" text-anchor="end" font-size="9" fill="#1a1a1a">examples/web-shop/implementation.sysml</text>
+  <text x="271.004" y="309" text-anchor="end" font-size="9" fill="#1a1a1a">examples/web-shop/implementation.sysml</text>
   
-    <g data-file="examples/web-shop/implementation.sysml" data-line="78"><rect x="36" y="60" width="80.471" height="18"
+    <g data-file="examples/web-shop/implementation.sysml" data-line="90"><rect x="36" y="60" width="80.471" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
-      <rect x="36" y="78" width="215.004" height="186"
+      <rect x="36" y="78" width="215.004" height="201"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">Storefront</text></g>
-    <g data-file="examples/web-shop/implementation.sysml" data-line="85"><rect x="61" y="105" width="165.004" height="134"
+    <g data-file="examples/web-shop/implementation.sysml" data-line="96"><rect x="61" y="105" width="165.004" height="149"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M61.5,137 L61.5,105.5 L225.504,105.5 L225.504,137 Z" fill="#ccdce5" />
       <text x="143.502" y="118" text-anchor="middle"
@@ -47,6 +47,8 @@
       <text x="69" y="213"
           font-size="11" fill="#1a1a1a">catalogue : ~CatalogueApi</text>
       <text x="69" y="228"
-          font-size="11" fill="#1a1a1a">orders : ~OrderApi</text></g>
+          font-size="11" fill="#1a1a1a">orders : ~OrderApi</text>
+      <text x="69" y="243"
+          font-size="11" fill="#1a1a1a">card : ~CardApi</text></g>
   
 </svg>
