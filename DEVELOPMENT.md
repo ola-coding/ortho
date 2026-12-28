@@ -82,6 +82,17 @@ astronomical unit, which it gives a factor 10⁶ and 10¹¹ out. A unit of the
 wrong kind is a warning, not an error (decided with Ola on 2026-12-26):
 SysML v2 makes such a value fail its type, but OMG's pilot implementation does not check it.
 
+**Requirements met** (`src/model/verdict.rs`). A `satisfy` asserts that its
+requirement holds, so its constraints are evaluated with the values its body
+gives, in a *scene*: what declares the features, the most specific first, the
+`satisfy`, the requirement, its defs, then the part, so a redefinition counts
+before what it redefines, found by following `:>>` and never by name. A wrong
+*met* is the worst answer, so whatever is not known is said instead: a `:=`,
+several parts, °C beside K (the library's `'°C'` has no zero of its own), a
+value through the subject. Bound in the `satisfy` only, for now (decided with
+Ola on 2026-12-28): the spec's §7.21.4 and Annex A do so, and a verification
+gives its measured values the same way.
+
 ## Layout and rendering
 
 - **Text is measured without a browser:** `src/render/text_metrics.rs` embeds
@@ -553,18 +564,16 @@ Done:
   parts. The standard fixes no columns, and DOORS and Polarion leave the links
   to each project. Each section has a table of its own, with only the links
   it has, since the machine's requirements are allocated and the parts' derived.
+- [x] **Numbers that compute** (2026-12-28, cut down with Ola on 12-26): the
+  library's units with `wrong-unit`, and whether each requirement is met, in
+  the table and as `requirement-not-met`: [Parsing](#parsing).
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):
 
-- [ ] **Numbers that compute,** in the next release with the import (cut
-  down with Ola on 2026-12-26): the library's [units](#parsing) and the
-  `wrong-unit` warning; then a requirement whose values the model binds,
-  such as REQ-5's `capacity >= 1.5 [L]`, shown met or not in the table.
 - [ ] **Questions an agent can ask:** `ortho mcp`, on the engine `ortho lsp`
   uses, answering *what satisfies REQ-5?* or *what breaks if this part is
-  renamed?* without searching the text. After numbers that compute, which
-  give it more to answer.
+  renamed?* without searching the text.
 - [ ] **Interop:** reading `.kpar` and Sysand projects and the SysML v2 API;
   also PNG and PDF, and a formatter.
 

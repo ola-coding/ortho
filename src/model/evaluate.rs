@@ -63,6 +63,21 @@ pub struct Evaluator<'a> {
     typing: HashSet<NodeId>,
     /// Expressions whose units do not agree, and what is wrong.
     pub wrong_units: HashMap<NodeId, String>,
+    /// What an expression is evaluated for, when that is one part or one satisfied
+    /// requirement: what declares its features, the most specific first, so that a
+    /// redefinition counts before what it redefines. Empty for a definition as it stands.
+    pub(super) scene: Vec<NodeId>,
+    /// The values being read in a scene, so one naming itself ends.
+    reading: Vec<NodeId>,
+    /// Why a value in the scene is not known, the first reason first.
+    pub(super) unknown: Vec<String>,
+}
+
+/// A feature in a scene: the scene its value is read in, the feature, and the value.
+struct Placed {
+    scene: Vec<NodeId>,
+    feature: NodeId,
+    value: Option<NodeId>,
 }
 
 /// Every expression in the model whose units do not agree: a feature's value of
@@ -93,6 +108,9 @@ impl<'a> Evaluator<'a> {
             evaluating: HashSet::new(),
             typing: HashSet::new(),
             wrong_units: HashMap::new(),
+            scene: Vec::new(),
+            reading: Vec::new(),
+            unknown: Vec::new(),
         }
     }
 
@@ -119,6 +137,10 @@ impl<'a> Evaluator<'a> {
                 let chain = chain_of(ast, node)?;
                 if units {
                     return self.unit(node, &chain);
+                }
+                if !self.scene.is_empty() {
+                    let placed = self.placed(node)?;
+                    return self.value_of(placed);
                 }
                 let names: Vec<(bool, &str)> = chain.iter().map(|(dotted, name)| (*dotted, name.as_str())).collect();
                 let feature = self.linker.names_in_chain(Written::In(owner_of(ast, node)), &names, None, false);
@@ -169,6 +191,9 @@ impl<'a> Evaluator<'a> {
             Type::OperatorExpression => {
                 let left = self.evaluate_as(part(Prop::Left)?, units);
                 let right = self.evaluate_as(part(Prop::Right)?, units);
+                if !units && self.zeros_differ(node) {
+                    return Some(Known::Truth(None));
+                }
                 self.operate(node, ast.text(node, Prop::Operator)?, left?, right?)
             }
             _ => None,
@@ -306,6 +331,183 @@ impl<'a> Evaluator<'a> {
         self.evaluating.remove(&feature);
         self.features.insert(feature, known);
         known
+    }
+
+    /// The feature a reference or chain names, as the scene has it: each name's most
+    /// specific redefinition, and after a dot the scene of the part before it.
+    fn placed(&mut self, reference: NodeId) -> Option<Placed> {
+        let ast = self.ast;
+        let chain = chain_of(ast, reference)?;
+        let names: Vec<(bool, &str)> = chain.iter().map(|(dotted, name)| (*dotted, name.as_str())).collect();
+        let found = self.linker.names_in_chain(Written::In(owner_of(ast, reference)), &names, None, false);
+        let mut scene = self.scene.clone();
+        for (i, node) in found.iter().enumerate() {
+            let node = (*node)?;
+            // The subject is whatever satisfies the requirement, not its type as it stands.
+            if ast[node].ty == Type::SubjectUsage {
+                self.unknown.push("its value comes through the subject, which ortho does not follow".to_string());
+                return None;
+            }
+            let same = self.redefinitions(&scene, node);
+            let feature = same.first().copied().unwrap_or(node);
+            if i + 1 == found.len() {
+                let value =
+                    same.iter().chain([&node]).find_map(|f| ast.child(*f, Prop::Value).map(|value| (*f, value)));
+                // `:=` is only the value it starts with.
+                let value = value.filter(|(f, _)| !ast.flag(*f, Prop::IsInitial)).map(|(_, value)| value);
+                return Some(Placed { scene, feature, value });
+            }
+            if ast[feature].ty.is_feature() {
+                // Several parts have as many values.
+                let one = |many: NodeId| {
+                    ast.text(many, Prop::Lower) == Some("1")
+                        && ast.text(many, Prop::Upper).is_none_or(|upper| upper == "1")
+                };
+                if !ast.children(feature, Prop::Multiplicities).all(one) {
+                    let name = effective_name(ast, feature).map(name_as_written).unwrap_or_default();
+                    self.unknown.push(format!("{name} is more than one part"));
+                    return None;
+                }
+                scene = self.layers(feature);
+            }
+        }
+        None
+    }
+
+    fn value_of(&mut self, placed: Placed) -> Option<Known> {
+        let name = effective_name(self.ast, placed.feature).unwrap_or("").to_string();
+        let dimension = self.quantity_type(placed.feature).map(|(_, value_type)| value_type.dimension);
+        let itself = placed.value.is_some_and(|value| self.reading.contains(&value));
+        if itself {
+            self.unknown.push(format!("{} is given as itself", name_as_written(&name)));
+        }
+        let Some(value) = placed.value.filter(|_| !itself) else {
+            self.unknown.push(format!("no value for {}", name_as_written(&name)));
+            return dimension.map(|dimension| Known::Quantity { dimension, size: None });
+        };
+        let outer = std::mem::replace(&mut self.scene, placed.scene);
+        self.reading.push(value);
+        let known = self.evaluate(value);
+        self.reading.pop();
+        self.scene = outer;
+        match (dimension, known) {
+            (Some(dimension), Some(Known::Quantity { dimension: other, .. })) if other != dimension => {
+                self.unknown.push(format!("the value of {} is of another kind", name_as_written(&name)));
+                None
+            }
+            (_, known) => known,
+        }
+    }
+
+    /// What a scene has for `feature`: each declaration that redefines the same one, the
+    /// most specific first.
+    fn redefinitions(&mut self, scene: &[NodeId], feature: NodeId) -> Vec<NodeId> {
+        let ast = self.ast;
+        let first = self.first_declared(feature);
+        let members: Vec<NodeId> = scene.iter().flat_map(|layer| ast.children(*layer, Prop::Members)).collect();
+        members.into_iter().filter(|m| ast[*m].ty.is_feature() && self.first_declared(*m) == first).collect()
+    }
+
+    /// The feature that `feature` redefines, through every redefinition between.
+    pub(super) fn first_declared(&mut self, feature: NodeId) -> NodeId {
+        let mut seen = vec![feature];
+        loop {
+            let last = seen[seen.len() - 1];
+            let Some(chain) = self.ast.texts(last, Prop::Redefines).next().map(split_chain) else {
+                return last;
+            };
+            let names: Vec<(bool, &str)> = chain.iter().map(|(dotted, name)| (*dotted, name.as_str())).collect();
+            let redefined = self.linker.names_in_chain(Written::On(last), &names, Some(last), false);
+            match redefined.last().copied().flatten() {
+                Some(redefined) if !seen.contains(&redefined) => seen.push(redefined),
+                _ => return last,
+            }
+        }
+    }
+
+    /// What declares the features of an element, the most specific first: itself, what
+    /// it redefines, and its types with what they specialize.
+    pub(super) fn layers(&mut self, element: NodeId) -> Vec<NodeId> {
+        let ast = self.ast;
+        let mut layers = vec![element];
+        let mut at = 0;
+        while at < layers.len() {
+            let layer = layers[at];
+            at += 1;
+            let mut general: Vec<Option<NodeId>> = Vec::new();
+            for chain in ast.texts(layer, Prop::Redefines).map(split_chain).collect::<Vec<_>>() {
+                let names: Vec<(bool, &str)> = chain.iter().map(|(dotted, name)| (*dotted, name.as_str())).collect();
+                let redefined = self.linker.names_in_chain(Written::On(layer), &names, Some(layer), false);
+                general.push(redefined.last().copied().flatten());
+            }
+            for prop in [Prop::Type, Prop::Types, Prop::Supertypes] {
+                for name in ast.texts(layer, prop) {
+                    let names: Vec<(bool, &str)> = name.split("::").map(|part| (false, part)).collect();
+                    let exclude = (prop == Prop::Supertypes).then_some(layer);
+                    let found = self.linker.names_in_chain(Written::On(layer), &names, exclude, true);
+                    general.push(found.last().copied().flatten());
+                }
+            }
+            for general in general.into_iter().flatten() {
+                if !layers.contains(&general) {
+                    layers.push(general);
+                }
+            }
+        }
+        layers
+    }
+
+    /// The unit a value is written in, followed through what it names, and its size:
+    /// `L` and 0.001 for a `capacity` that is `tank.volume`, given as `1.9 [L]`.
+    pub(super) fn written_unit(&mut self, expression: NodeId) -> Option<(String, f64)> {
+        let ast = self.ast;
+        match ast[expression].ty {
+            Type::BracketExpression => {
+                let unit = ast.children(expression, Prop::Index).next()?;
+                let Known::Quantity { size: Some(size), .. } = self.evaluate_as(unit, true)? else {
+                    return None;
+                };
+                Some((expression_text(ast, unit).replace(['\'', ' '], ""), size))
+            }
+            Type::FeatureReferenceExpression | Type::FeatureChainExpression => {
+                let placed = self.placed(expression)?;
+                let value = placed.value.filter(|value| !self.reading.contains(value))?;
+                let outer = std::mem::replace(&mut self.scene, placed.scene);
+                self.reading.push(value);
+                let unit = self.written_unit(value);
+                self.reading.pop();
+                self.scene = outer;
+                unit
+            }
+            Type::PrefixExpression => self.written_unit(ast.child(expression, Prop::Operand)?),
+            Type::SequenceExpression => self.written_unit(ast.children(expression, Prop::Items).next()?),
+            Type::OperatorExpression if matches!(ast.text(expression, Prop::Operator), Some("+" | "-")) => {
+                let sides = [Prop::Left, Prop::Right].map(|side| ast.child(expression, side));
+                sides.into_iter().flatten().find_map(|side| self.written_unit(side))
+            }
+            _ => None,
+        }
+    }
+
+    /// Whether a comparison is of temperatures in scales with different zeros. The
+    /// library's `'°C'` is a difference of temperatures, as large as a kelvin, so 92 °C
+    /// would come out below 300 K.
+    fn zeros_differ(&mut self, node: NodeId) -> bool {
+        let ast = self.ast;
+        let compares = matches!(ast.text(node, Prop::Operator), Some("<" | ">" | "<=" | ">=" | "==" | "!="));
+        if self.scene.is_empty() || !compares {
+            return false;
+        }
+        let sides = [Prop::Left, Prop::Right].map(|side| ast.child(node, side));
+        let [Some(left), Some(right)] = sides.map(|side| side.and_then(|side| self.written_unit(side))) else {
+            return false;
+        };
+        let scale = |unit: &str| ["°C", "°F", "K", "°R"].contains(&unit);
+        let differ = left.0 != right.0 && scale(&left.0) && scale(&right.0);
+        if differ {
+            self.unknown.push(format!("{} and {} start from different zeros", left.0, right.0));
+        }
+        differ
     }
 
     /// The quantity value type of a feature: its own type, or else that of what it

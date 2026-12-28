@@ -723,6 +723,48 @@ package Hardware {
 }
 ```
 
+### A requirement's value given as itself
+
+In a `satisfy`'s braces, a name the requirement has is the requirement's own, so
+`width = width` gives its width as itself, and nothing is checked. Name the
+part's attribute by another name, or by its path, `tank.volume`.
+
+```sysml wrong
+package Cabinet {
+    private import ISQ::*;
+    private import SI::*;
+
+    requirement <'REQ-10'> 'Machine width' {
+        doc /* The machine shall be at most 300 mm wide. */
+        attribute width : LengthValue;
+        require constraint { width <= 300 [mm] }
+    }
+    part def Machine {
+        attribute width : LengthValue = 280 [mm];
+        satisfy 'Machine width' { attribute :>> width = width; }
+    }
+}
+```
+
+ortho prints nothing.
+
+```sysml
+package Cabinet {
+    private import ISQ::*;
+    private import SI::*;
+
+    requirement <'REQ-10'> 'Machine width' {
+        doc /* The machine shall be at most 300 mm wide. */
+        attribute width : LengthValue;
+        require constraint { width <= 300 [mm] }
+    }
+    part def Machine {
+        attribute bodyWidth : LengthValue = 280 [mm];
+        satisfy 'Machine width' { attribute :>> width = bodyWidth; }
+    }
+}
+```
+
 ## Levels and layers
 
 ### One package around all the software

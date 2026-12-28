@@ -700,7 +700,7 @@ package SystemVerification {
 | `@Rationale { text = "..."; }`, from `ModelingMetadata` | its rationale |
 | `@StatusInfo { status = StatusKind::tbr; }`, from `ModelingMetadata` | its status, TBD, TBR or TBC in capitals, Open, Done or Closed as words, a dash where none is set; an open one is listed at the top |
 | a `requirement` nested in another | a subrequirement, a heading level deeper |
-| `satisfy name;` in a part def, or `satisfy name by part;` | the part def, or the `part`, under *Satisfied by*, linked to its line |
+| `satisfy name;` in a part def, or `satisfy name by part;` | the part def, or the `part`, under *Satisfied by*, linked to its line, and whether it meets the requirement's constraints |
 | `allocate name to water.tank;`, a part by its path from there | its type, `WaterTank`, under *Allocated to*, linked, once a requirement in its table is allocated; its path, for two of one type |
 | `verify name;` in the `objective` of a `verification def`, from `VerificationCases` | the case under *Verified by*, linked, once the model has a verification case |
 | `@VerificationMethod { kind = VerificationMethodKind::test; }` in the case | its method after it: Inspection, Analysis, Demonstration or Test; a list of kinds gives several |
@@ -728,6 +728,39 @@ share through a requirement derived for it. Once a model declares a
 `GridView` and an implementation or physical view, ortho warns of each
 requirement listed that nothing satisfies. A `satisfy` of anything but a
 requirement is an error.
+
+**Checking the numbers.** Give a requirement's attributes their values where
+it is satisfied, as §7.21.4 does, and ortho checks its constraints with them:
+
+```sysml
+package Kettles {
+    private import ISQ::*;
+    private import SI::*;
+
+    requirement <'REQ-1'> 'Water capacity' {
+        doc /* The kettle shall hold at least 1.5 L of water. */
+        attribute capacity : VolumeValue;
+        require constraint { capacity >= 1.5 [L] }
+    }
+
+    part def Tank {
+        attribute volume : VolumeValue = 1.9 [L];
+    }
+    part def Kettle {
+        part tank : Tank;
+        satisfy 'Water capacity' { attribute :>> capacity = tank.volume; }
+    }
+}
+```
+
+The table then says *Kettle: met, 1.9 L ≥ 1.5 L*. Of one that the numbers do
+not meet, it says *not met*, and ortho warns; of one it cannot tell, why:
+*no value for capacity*. The values are the satisfying part's own, with what it
+redefines. A constraint counts only if the requirement's `assume` constraints
+hold. In the braces, a name the requirement has is the requirement's:
+`capacity = capacity` gives it as itself, so name the part's by another name or
+by its path. A value read through the subject, `machine.width`, is not
+followed yet.
 
 **Allocating.** Where the system satisfies a requirement, `allocate 'Water
 capacity' to tank;` says which part is responsible for it (§7.15). It does
@@ -815,8 +848,8 @@ package SystemRequirements {
 Every other definition and usage, from calculations to metadata, parses, but
 no view draws it, and what it names is kept as written rather
 than checked. So are values and expressions (KerML §8.2.5.8), `mass = 1500
-[kg]`, but for their [units](#the-standard-library); the table of
-requirements shows a requirement's as written.
+[kg]`, but for their [units](#the-standard-library) and a satisfied
+requirement's [constraints](#requirements).
 
 ## The standard library
 
@@ -890,6 +923,7 @@ does, and the JSON gives it as `"rule"`.
 | `unverified-requirement` | warning | No verification case [verifies](VIEWS.md#requirements) a requirement. | |
 | `satisfier-not-subject` | warning | A part or module [satisfies](#requirements) a requirement whose subject it is not, such as one whose subject is the machine. | |
 | `wrong-unit` | warning | A value's [unit](#the-standard-library) is of another dimension than its type, `capacity : VolumeValue = 1.9 [kg]`, or a comparison, sum or difference has sides of two dimensions, or nothing names the unit, `1.9 [l]`. | |
+| `requirement-not-met` | warning | A `satisfy` gives a requirement values that do not meet its [constraints](#requirements). | |
 | `view-too-big` | note | A view is too big to read on landscape A4: [split it into levels](VIEWS.md#levels-and-layers). | |
 | `view-kind-not-drawn` | note | A view is of a kind ortho does not [draw](#views). | |
 

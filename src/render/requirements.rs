@@ -4,7 +4,8 @@
 //! under them, then a table for each section of what each is derived from, allocated
 //! to, satisfied by and verified by: its traceability. GitHub renders it, and lists its
 //! headings as an outline.
-use crate::diagrams::requirements::Row;
+use crate::diagrams::requirements::{Checked, Row};
+use crate::model::verdict::{Outcome, Verdict};
 use crate::parser::ast::NodeId;
 use std::collections::HashMap;
 
@@ -64,6 +65,11 @@ pub fn render_requirements_markdown(
     let unverified: Vec<String> =
         rows.iter().filter(|row| row.verified_by.is_empty()).map(|row| cross_reference(row.element)).collect();
     let mut summary = summary_sentence(rows.len(), &unsatisfied, specification.verification.then_some(&unverified));
+    let not_met: Vec<String> =
+        rows.iter().filter(|row| row.is_not_met()).map(|row| cross_reference(row.element)).collect();
+    if !not_met.is_empty() {
+        summary.push_str(&format!(" Not met: {}.", not_met.join(", ")));
+    }
     for (status, words) in OPEN_STATUSES {
         let open: Vec<String> = rows
             .iter()
@@ -148,9 +154,13 @@ fn traceability_table(
         if allocation {
             cells.push(linked_names(&row.allocated_to, link));
         }
-        cells.push(match row.covered_by {
-            Some(above) if row.satisfied_by.is_empty() => format!("through {}", cross_reference(above)),
-            _ => linked_names(&row.satisfied_by, link),
+        cells.push(match &row.covered_by {
+            Some((above, checked)) => {
+                let through = format!("through {}", cross_reference(*above));
+                let checked: Vec<String> = checked.iter().map(checked_words).collect();
+                if checked.is_empty() { through } else { format!("{through}: {}", checked.join("<br>")) }
+            }
+            None => satisfied_by(row, link),
         });
         if verification {
             cells.push(verified_by(row, link));
@@ -158,6 +168,32 @@ fn traceability_table(
         table.push_str(&format!("| {} |\n", cells.join(" | ")));
     }
     table
+}
+
+/// What satisfies a requirement, each linked, with what the model's numbers say of it,
+/// on a line of its own once they say something: `CoffeeMachine: met, 1.9 L ≥ 1.5 L`.
+fn satisfied_by(row: &Row, link: &dyn Fn(NodeId) -> Option<String>) -> String {
+    let each = row.satisfied_by.iter().map(|satisfaction| {
+        let name = linked_names(&[(satisfaction.by, satisfaction.name.clone())], link);
+        match &satisfaction.checked {
+            Some(checked) => format!("{name}: {}", checked_words(checked)),
+            None => name,
+        }
+    });
+    let each: Vec<String> = each.collect();
+    let checked = row.satisfied_by.iter().any(|satisfaction| satisfaction.checked.is_some());
+    if each.is_empty() { "—".to_string() } else { each.join(if checked { "<br>" } else { ", " }) }
+}
+
+/// What the numbers say in words: `met, 1.9 L ≥ 1.5 L`, or `no value for capacity`.
+fn checked_words(checked: &Checked) -> String {
+    escape(&match checked {
+        Checked::Is(Verdict { outcome: Outcome::Met, figures }) => format!("met, {figures}"),
+        Checked::Is(Verdict { outcome: Outcome::NotMet, figures }) => format!("not met, {figures}"),
+        Checked::Is(Verdict { outcome: Outcome::Unknown, figures }) => figures.clone(),
+        Checked::MetItself(figures) => format!("met itself, {figures}"),
+        Checked::NotMetBelow(below) => format!("not met, as {} is not", below.join(" and ")),
+    })
 }
 
 /// Elements by the names given, each linked to its line: `[Grinder](../physical.sysml#L92)`.
@@ -246,6 +282,10 @@ pub fn requirements_summary(rows: &[Row], verification: bool) -> String {
     if verification {
         let verified = rows.iter().filter(|row| !row.verified_by.is_empty()).count();
         summary.push_str(&format!(", {verified} verified"));
+    }
+    let not_met = rows.iter().filter(|row| row.is_not_met()).count();
+    if not_met > 0 {
+        summary.push_str(&format!(", {not_met} not met"));
     }
     summary
 }
