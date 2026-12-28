@@ -3,7 +3,7 @@
 use crate::model::expression::{expression_text, name_as_written};
 use crate::model::graph::{effective_name, qualified_name};
 use crate::model::packages::exposed_members;
-use crate::model::views::is_requirement;
+use crate::model::views::{allocated_requirement, is_requirement};
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
 use std::collections::{HashMap, HashSet};
 
@@ -19,6 +19,9 @@ pub struct Row {
     pub text: Vec<String>,
     /// The text of each `Rationale` metadata it holds.
     pub rationale: Vec<String>,
+    /// The parts and modules responsible for it: what each `allocate` of it names, by
+    /// type. That says who has to meet it, not that it is met.
+    pub allocated_to: Vec<(NodeId, String)>,
     /// What satisfies it, as each `satisfy` that names it writes it, and the element that is.
     pub satisfied_by: Vec<(NodeId, String)>,
     /// The requirement it is nested in that is satisfied, when nothing satisfies it itself:
@@ -121,6 +124,7 @@ pub fn tabled_requirements(ast: &Ast, exposed: &[NodeId]) -> Vec<(NodeId, usize)
 
 /// The rows of a GridView exposing `exposed`, in a model whose files' roots are `roots`.
 pub fn extract_requirements(ast: &Ast, roots: &[NodeId], exposed: &[NodeId]) -> Vec<Row> {
+    let allocated = allocations(ast, roots);
     let satisfied = satisfactions(ast, roots);
     let verified = verifications(ast, roots);
     let derived = derivations(ast, roots);
@@ -137,6 +141,7 @@ pub fn extract_requirements(ast: &Ast, roots: &[NodeId], exposed: &[NodeId]) -> 
                 depth,
                 text: documentation(ast, element),
                 rationale: rationale(ast, element),
+                allocated_to: allocated.get(&element).cloned().unwrap_or_default(),
                 satisfied_by,
                 covered_by,
                 status: status(ast, element),
@@ -313,6 +318,38 @@ fn constraint_text(ast: &Ast, constraint: NodeId) -> String {
     Declared::of(ast, constraint).to_string()
 }
 
+/// What each requirement of the model is allocated to, each once, in the order the
+/// allocations are declared. A part goes by its type, `WaterTank`, as what satisfies a
+/// requirement does; one with no type of the model, or of the same type as another the
+/// requirement is allocated to, by its path as written, `water.tank`.
+fn allocations(ast: &Ast, roots: &[NodeId]) -> HashMap<NodeId, Vec<(NodeId, String)>> {
+    let mut paths: HashMap<NodeId, Vec<(NodeId, String)>> = HashMap::new();
+    for allocation in roots.iter().flat_map(|root| ast.with_all_contents(*root)) {
+        if let Some(requirement) = allocated_requirement(ast, allocation)
+            && let Some(end) = ast.child(allocation, Prop::Target)
+            && let Some(responsible) = chain_target(ast, end)
+        {
+            let listed = paths.entry(requirement).or_default();
+            if !listed.iter().any(|(other, _)| *other == responsible) {
+                listed.push((responsible, written_chain(ast, end)));
+            }
+        }
+    }
+    let type_of = |part: NodeId| ast.target(part, Prop::Type);
+    let by_type = |listed: Vec<(NodeId, String)>| {
+        let types: Vec<Option<NodeId>> = listed.iter().map(|(part, _)| type_of(*part)).collect();
+        let named = |(part, path): (NodeId, String)| {
+            let only = type_of(part).filter(|ty| types.iter().filter(|other| **other == Some(*ty)).count() == 1);
+            match only.and_then(|ty| effective_name(ast, ty).map(|name| (ty, name.to_string()))) {
+                Some(named) => named,
+                None => (part, path),
+            }
+        };
+        listed.into_iter().map(named).collect()
+    };
+    paths.into_iter().map(|(requirement, listed)| (requirement, by_type(listed))).collect()
+}
+
 /// What each requirement of the model is satisfied by, for every `satisfy` that
 /// names it: the feature its `by` names, or else the element the `satisfy` is in,
 /// with its name as written there.
@@ -357,11 +394,6 @@ fn section(ast: &Ast, requirement: NodeId) -> Section {
         name: package.and_then(|package| effective_name(ast, package)).unwrap_or("").to_string(),
         introduction: package.map(|package| documentation(ast, package)).unwrap_or_default(),
     }
-}
-
-/// Whether the model has a derivation.
-pub fn has_derivation(ast: &Ast, roots: &[NodeId]) -> bool {
-    roots.iter().flat_map(|root| ast.with_all_contents(*root)).any(|node| is_derivation(ast, node))
 }
 
 /// The originals each requirement of the model is derived from, each once, in the

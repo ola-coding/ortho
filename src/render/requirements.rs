@@ -1,8 +1,8 @@
 //! A table of requirements as Markdown, laid out as a requirements specification
 //! is: a section for each requirement, nested ones under the one they are in, with
 //! its ID, statement, rationale and status in a box of its own, and its formal part
-//! under them, then a table of what satisfies each, and what verifies each once the
-//! model has verification cases: its traceability. GitHub renders it, and lists its
+//! under them, then a table for each section of what each is derived from, allocated
+//! to, satisfied by and verified by: its traceability. GitHub renders it, and lists its
 //! headings as an outline.
 use crate::diagrams::requirements::Row;
 use crate::parser::ast::NodeId;
@@ -19,9 +19,6 @@ pub struct Specification<'a> {
     /// Whether the model has a verification case, so that the table says what
     /// verifies each requirement.
     pub verification: bool,
-    /// Whether the model has a derivation, so that the table says what each
-    /// requirement is derived from.
-    pub derivation: bool,
 }
 
 /// The Markdown of a table of requirements. `link` gives where an element is
@@ -93,55 +90,84 @@ pub fn render_requirements_markdown(
     }
 
     if !rows.is_empty() {
-        let mut columns = vec!["ID", "Requirement"];
-        if specification.derivation {
-            columns.push("Derived from");
+        out.push_str("## Traceability\n\n");
+    }
+    // A table for each section, as the requirements of one level are traced alike: the
+    // system's are allocated to parts, and a part's derived from the system's.
+    for section in rows.chunk_by(|row, next| row.section == next.section) {
+        if sectioned {
+            out.push_str(&format!("### {}\n\n", escape(&section[0].section.name)));
         }
-        columns.push("Satisfied by");
-        if specification.verification {
-            columns.push("Verified by");
-        }
-        out.push_str(&format!("## Traceability\n\n| {} |\n|{}\n", columns.join(" | "), ":---|".repeat(columns.len())));
-        for row in rows {
-            let anchor = &anchor_of[&row.element];
-            let id = row.id.as_deref().map(|id| format!("[{}](#{anchor})", escape(id))).unwrap_or_default();
-            let indent = "&emsp;".repeat(row.depth);
-            let name = row.name.as_deref().map(escape).unwrap_or_default();
-            let name = if row.id.is_none() { format!("[{name}](#{anchor})") } else { name };
-            let satisfied_by = if !row.satisfied_by.is_empty() {
-                let by = row.satisfied_by.iter().map(|(satisfier, by)| match link(*satisfier) {
-                    Some(target) => format!("[{}]({target})", escape(by)),
-                    None => escape(by),
-                });
-                by.collect::<Vec<_>>().join(", ")
-            } else if let Some(above) = row.covered_by {
-                format!("through {}", cross_reference(above))
-            } else {
-                "—".to_string()
-            };
-            out.push_str(&format!("| {id} | {indent}{name} |"));
-            if specification.derivation {
-                let originals: Vec<String> = row
-                    .derived_from
-                    .iter()
-                    .map(|(original, label)| {
-                        let linked = cross_reference(*original);
-                        if linked.is_empty() { escape(label) } else { linked }
-                    })
-                    .collect();
-                let cell = if originals.is_empty() { "—".to_string() } else { originals.join(", ") };
-                out.push_str(&format!(" {cell} |"));
-            }
-            out.push_str(&format!(" {satisfied_by} |"));
-            if specification.verification {
-                out.push_str(&format!(" {} |", verified_by(row, link)));
-            }
-            out.push('\n');
-        }
+        out.push_str(&traceability_table(section, specification.verification, &anchor_of, &cross_reference, link));
+        out.push('\n');
     }
     out.truncate(out.trim_end().len());
     out.push('\n');
     out
+}
+
+/// What each requirement of a section is derived from and allocated to, once one of
+/// them is, what satisfies it, and what verifies it once the model has verification
+/// cases. A dash under the last two is a gap, so those columns stay when empty.
+fn traceability_table(
+    rows: &[Row],
+    verification: bool,
+    anchor_of: &HashMap<NodeId, String>,
+    cross_reference: &dyn Fn(NodeId) -> String,
+    link: &dyn Fn(NodeId) -> Option<String>,
+) -> String {
+    let derivation = rows.iter().any(|row| !row.derived_from.is_empty());
+    let allocation = rows.iter().any(|row| !row.allocated_to.is_empty());
+    let mut columns = vec!["ID", "Requirement"];
+    for (shown, column) in [
+        (derivation, "Derived from"),
+        (allocation, "Allocated to"),
+        (true, "Satisfied by"),
+        (verification, "Verified by"),
+    ] {
+        if shown {
+            columns.push(column);
+        }
+    }
+    let mut table = format!("| {} |\n|{}\n", columns.join(" | "), ":---|".repeat(columns.len()));
+    for row in rows {
+        let anchor = &anchor_of[&row.element];
+        let id = row.id.as_deref().map(|id| format!("[{}](#{anchor})", escape(id))).unwrap_or_default();
+        let indent = "&emsp;".repeat(row.depth);
+        let name = row.name.as_deref().map(escape).unwrap_or_default();
+        let name = if row.id.is_none() { format!("[{name}](#{anchor})") } else { name };
+        let mut cells = vec![id, format!("{indent}{name}")];
+        if derivation {
+            let originals = row.derived_from.iter().map(|(original, label)| {
+                let linked = cross_reference(*original);
+                if linked.is_empty() { escape(label) } else { linked }
+            });
+            let originals = originals.collect::<Vec<_>>().join(", ");
+            cells.push(if originals.is_empty() { "—".to_string() } else { originals });
+        }
+        if allocation {
+            cells.push(linked_names(&row.allocated_to, link));
+        }
+        cells.push(match row.covered_by {
+            Some(above) if row.satisfied_by.is_empty() => format!("through {}", cross_reference(above)),
+            _ => linked_names(&row.satisfied_by, link),
+        });
+        if verification {
+            cells.push(verified_by(row, link));
+        }
+        table.push_str(&format!("| {} |\n", cells.join(" | ")));
+    }
+    table
+}
+
+/// Elements by the names given, each linked to its line: `[Grinder](../physical.sysml#L92)`.
+fn linked_names(elements: &[(NodeId, String)], link: &dyn Fn(NodeId) -> Option<String>) -> String {
+    let names = elements.iter().map(|(element, name)| match link(*element) {
+        Some(target) => format!("[{}]({target})", escape(name)),
+        None => escape(name),
+    });
+    let names = names.collect::<Vec<_>>().join(", ");
+    if names.is_empty() { "—".to_string() } else { names }
 }
 
 /// A requirement's box: a table with its ID and statement, its `text`, and its

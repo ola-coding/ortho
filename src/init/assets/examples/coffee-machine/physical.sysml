@@ -222,6 +222,15 @@ package Hardware {
         satisfy 'Mains power';
         satisfy 'Machine width';
 
+        // Which part is responsible for each of them; deployment.sysml says which
+        // software is.
+        allocate 'Espresso time'.'Heat-up time' to water.heater;
+        allocate 'Espresso time'.'Brew pressure' to water.pump;
+        allocate 'Dose range' to coffee.brewUnit;
+        allocate 'Water capacity' to water.tank;
+        allocate 'Bean capacity' to coffee.hopper;
+        allocate 'Mains power' to electronics.psu;
+
         attribute width : LengthValue = 280 [mm];
         exhibit state machineStates : MachineStates;
 

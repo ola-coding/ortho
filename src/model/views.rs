@@ -70,6 +70,22 @@ pub fn is_requirement(ast: &Ast, element: NodeId) -> bool {
     ast[element].ty == Type::OtherUsage && ast.text(element, Prop::Kind) == Some("requirement")
 }
 
+/// The requirement an `allocate` gives a part or module responsibility for, `allocate
+/// 'Water capacity' to machine.tank;`, and nothing for any other allocation.
+pub fn allocated_requirement(ast: &Ast, allocation: NodeId) -> Option<NodeId> {
+    if ast[allocation].ty != Type::AllocationUsage {
+        return None;
+    }
+    let source = ast.references_of(ast.child(allocation, Prop::Source)?, Prop::Segments);
+    source.last().and_then(|segment| ast.reference_target(*segment)).filter(|source| is_requirement(ast, *source))
+}
+
+/// Whether `node` allocates software to its host, as a deployment view shows: any
+/// allocation but a requirement's.
+pub fn is_deployment_allocation(ast: &Ast, node: NodeId) -> bool {
+    ast[node].ty == Type::AllocationUsage && allocated_requirement(ast, node).is_none()
+}
+
 /// Whether `element` is a state, `state heating;`, or a state machine, `state def MachineStates`.
 pub fn is_state(ast: &Ast, element: NodeId) -> bool {
     matches!(ast[element].ty, Type::OtherUsage | Type::OtherDefinition)
@@ -196,11 +212,10 @@ pub fn diagram_kind_of(ast: &Ast, definition: Option<StandardView>, exposed: &[N
     if exposed.iter().any(|element| ast[*element].ty == Type::ActionDef || is_sub_function(ast, *element)) {
         return DiagramKind::Logical;
     }
-    let contents: Vec<Type> =
-        exposed.iter().flat_map(|element| ast.with_all_contents(*element)).map(|node| ast[node].ty).collect();
-    if contents.iter().any(|ty| matches!(ty, Type::UseCaseDef | Type::UseCaseUsage)) {
+    let contents: Vec<NodeId> = exposed.iter().flat_map(|element| ast.with_all_contents(*element)).collect();
+    if contents.iter().any(|node| matches!(ast[*node].ty, Type::UseCaseDef | Type::UseCaseUsage)) {
         DiagramKind::UseCase
-    } else if contents.contains(&Type::AllocationUsage) {
+    } else if contents.iter().any(|node| is_deployment_allocation(ast, *node)) {
         DiagramKind::Deployment
     } else {
         DiagramKind::Implementation

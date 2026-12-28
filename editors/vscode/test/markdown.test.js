@@ -58,8 +58,9 @@ for (const example of ['coffee-machine', 'survey-drone', 'web-shop']) {
       assert.match(plainText(box.rows[0][0]), /^(REQ|PART)-\d+(\.\d+)*$/);
       assert.match(plainText(box.rows[0][1]), /\bshall\b/);
     }
-    const trace = blocks.find((block) => block.type === 'table' && plainText(block.head[1]) === 'Requirement');
-    assert.equal(trace?.rows.length, boxes.length);
+    // A traceability table for each section, which list every requirement between them.
+    const traces = blocks.filter((block) => block.type === 'table' && plainText(block.head[1]) === 'Requirement');
+    assert.equal(traces.flatMap((trace) => trace.rows).length, boxes.length);
     assertAnchorsResolve(markdown);
     for (const href of links(blocks).filter((target) => !target.startsWith('#'))) {
       assert.match(href, /^\.\.\/[a-z-]+\.sysml(#L\d+)?$/);

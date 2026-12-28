@@ -164,19 +164,19 @@ person or module, and the messages between them from top to bottom.
 What the system shall do, and how well, each requirement stated once. The use
 cases say what people ask for; the requirements add what a reviewer can check:
 within 60 s, at least 1.5 L, 99.9 % of every month. Not a diagram but a
-specification, a heading and a box for each, and a traceability table of what
-satisfies and verifies each.
+specification, a heading and a box for each, and a traceability table for each
+section, of what satisfies and verifies each.
 
 Like a use case, a requirement is stated of the system as a black box and
 names no part or program: the machine shall hold at least 1.5 L of water, not
 the tank. What meets it says so, so the requirement outlives the design that
 first met it. One whose subject is the system, as a [formal
-part](LANGUAGE.md#requirements) gives it, is met by the system, and a part or
-module meets its share through a requirement derived for it. Its ID says
-where it sits, as in OMG's own examples: REQ-1.2 is the second in REQ-1. Its
-name is its title, in plain words: *Heat-up time*. A requirement on a lower
-level, a part's share of the machine's power, is derived from the one above
-it, not nested in it.
+part](LANGUAGE.md#requirements) gives it, is met by the system and allocated
+to the part or module responsible for it, or to several. Its ID says where it
+sits, as in OMG's own examples: REQ-1.2 is the second in REQ-1. Its name is
+its title, in plain words: *Heat-up time*. A requirement on a lower level, a
+part's share of the machine's power, is derived from the one above it, not
+nested in it.
 
 Each statement takes one of the patterns of EARS, the Easy Approach to
 Requirements Syntax, so each says *shall*, and what it depends on comes first:

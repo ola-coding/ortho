@@ -172,23 +172,30 @@ What each part shall do, derived from what the machine shall do.
 
 ## Traceability
 
-| ID | Requirement | Derived from | Satisfied by | Verified by |
+### SystemRequirements
+
+| ID | Requirement | Allocated to | Satisfied by | Verified by |
 |:---|:---|:---|:---|:---|
 | [REQ-1](#espresso-time) | Espresso time | — | [CoffeeMachine](../physical.sysml#L215) | [Espresso timing test](../verification.sysml#L11) (Test) |
-| [REQ-1.1](#heat-up-time) | &emsp;Heat-up time | — | through [REQ-1](#espresso-time) | [Espresso timing test](../verification.sysml#L11) (Test) |
-| [REQ-1.2](#brew-temperature) | &emsp;Brew temperature | — | through [REQ-1](#espresso-time) | [Brew test](../verification.sysml#L22) (Test) |
-| [REQ-1.3](#brew-pressure) | &emsp;Brew pressure | — | through [REQ-1](#espresso-time) | [Brew test](../verification.sysml#L22) (Test) |
+| [REQ-1.1](#heat-up-time) | &emsp;Heat-up time | [Thermoblock](../physical.sysml#L73) | through [REQ-1](#espresso-time) | [Espresso timing test](../verification.sysml#L11) (Test) |
+| [REQ-1.2](#brew-temperature) | &emsp;Brew temperature | [TemperatureController](../implementation.sysml#L108) | through [REQ-1](#espresso-time) | [Brew test](../verification.sysml#L22) (Test) |
+| [REQ-1.3](#brew-pressure) | &emsp;Brew pressure | [WaterPump](../physical.sysml#L63) | through [REQ-1](#espresso-time) | [Brew test](../verification.sysml#L22) (Test) |
 | [REQ-2](#freshly-ground-coffee) | Freshly ground coffee | — | [RecipeEngine](../implementation.sysml#L88), [Grinder](../physical.sysml#L92) | [Grind and dose test](../verification.sysml#L33) (Test) |
-| [REQ-3](#dose-range) | Dose range | — | [CoffeeMachine](../physical.sysml#L215) | [Grind and dose test](../verification.sysml#L33) (Test) |
+| [REQ-3](#dose-range) | Dose range | [BrewController](../implementation.sysml#L115), [BrewUnit](../physical.sysml#L103) | [CoffeeMachine](../physical.sysml#L215) | [Grind and dose test](../verification.sysml#L33) (Test) |
 | [REQ-4](#milk-from-the-carton) | Milk from the carton | — | [MilkTube](../physical.sysml#L115), [SteamWand](../physical.sysml#L126) | [Milk and menu demonstration](../verification.sysml#L45) (Demonstration) |
-| [REQ-5](#water-capacity) | Water capacity | — | [CoffeeMachine](../physical.sysml#L215) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
-| [REQ-6](#bean-capacity) | Bean capacity | — | [CoffeeMachine](../physical.sysml#L215) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
+| [REQ-5](#water-capacity) | Water capacity | [WaterTank](../physical.sysml#L56) | [CoffeeMachine](../physical.sysml#L215) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
+| [REQ-6](#bean-capacity) | Bean capacity | [BeanHopper](../physical.sysml#L85) | [CoffeeMachine](../physical.sysml#L215) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
 | [REQ-7](#choice-of-beverage) | Choice of beverage | — | [UiApp](../implementation.sysml#L78), [TouchDisplay](../physical.sysml#L150) | [Milk and menu demonstration](../verification.sysml#L45) (Demonstration) |
 | [REQ-8](#safety) | Safety | — | [CoffeeMachine](../physical.sysml#L215) | [Safety test](../verification.sysml#L67) (Test) |
 | [REQ-8.1](#brew-group-interlock) | &emsp;Brew group interlock | — | [BrewController](../implementation.sysml#L115) | [Safety test](../verification.sysml#L67) (Test) |
-| [REQ-8.2](#dry-run-cut-off) | &emsp;Dry-run cut-off | — | through [REQ-8](#safety) | [Safety test](../verification.sysml#L67) (Test) |
-| [REQ-9](#mains-power) | Mains power | — | [CoffeeMachine](../physical.sysml#L215) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
+| [REQ-8.2](#dry-run-cut-off) | &emsp;Dry-run cut-off | [TemperatureController](../implementation.sysml#L108) | through [REQ-8](#safety) | [Safety test](../verification.sysml#L67) (Test) |
+| [REQ-9](#mains-power) | Mains power | [MainsSupply](../physical.sysml#L159) | [CoffeeMachine](../physical.sysml#L215) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
 | [REQ-10](#machine-width) | Machine width | — | [CoffeeMachine](../physical.sysml#L215) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
+
+### Part requirements
+
+| ID | Requirement | Derived from | Satisfied by | Verified by |
+|:---|:---|:---|:---|:---|
 | [PART-1](#heater-power) | Heater power | [REQ-9](#mains-power) | [Thermoblock](../physical.sysml#L73) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
 | [PART-2](#pump-power) | Pump power | [REQ-9](#mains-power) | [WaterPump](../physical.sysml#L63) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
 | [PART-3](#grind-time) | Grind time | [REQ-1](#espresso-time) | [Grinder](../physical.sysml#L92) | [Grind and dose test](../verification.sysml#L33) (Test) |
