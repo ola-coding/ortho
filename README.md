@@ -234,7 +234,7 @@ Settings → Pages → Source to *GitHub Actions*. On Enterprise Cloud the site
 can be private, seen only by those who can read the repository, and on
 GHE.com it must be; where Pages is not allowed, upload `site` with
 `actions/upload-artifact` for readers to download. A new release may redraw
-a diagram, so pin the version, `releases/download/v1.1.0/`.
+a diagram, so pin the version, `releases/download/v1.2.0/`.
 
 ## Examples
 

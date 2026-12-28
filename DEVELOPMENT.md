@@ -564,6 +564,8 @@ Done:
   them, and requirements with figures have constraints. Mistakes no tool finds
   are gone too, such as an availability beyond what the AWS services it needs
   promise together.
+- [x] **1.2.0** (2026-12-28): `ortho import`, requirements checked against the
+  design, and who is responsible for each.
 - [x] **Who is responsible for a requirement,** under *Allocated to* in the
   table (decided with Ola on 2026-12-28), as SysML v2's Annex A allocates one:
   the machine satisfies its requirements, so the table no longer named the

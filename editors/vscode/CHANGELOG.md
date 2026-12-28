@@ -2,6 +2,22 @@
 
 The extension has the version of the ortho it carries.
 
+## 1.2.0 (2026-12-28)
+
+- **One click goes down a level** in the preview, where it took a
+  double-click. A box with no level below still opens its line.
+- **The table of requirements** says who is responsible for each requirement,
+  once one is allocated, and whether the model's own numbers meet it: *met,
+  1.9 L ≥ 1.5 L*. Each section has a traceability table of its own.
+- **New problems as you type:** a value with the wrong unit or none, a
+  requirement the numbers do not meet, and a part that satisfies a requirement
+  of the whole system. A model that had no problems may show some.
+- **Requirements from other tools:** `ortho import list.xlsx -o model` in the
+  terminal reads Excel, CSV, and what DOORS and Polarion export as ReqIF.
+
+It carries ortho 1.2.0. Run *Ortho: Add AI Instructions* again, so that agents
+know the new rules.
+
 ## 1.1.0 (2026-12-25)
 
 The preview is unchanged. The AI instructions the extension writes now list
