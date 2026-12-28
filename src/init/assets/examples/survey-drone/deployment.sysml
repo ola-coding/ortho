@@ -1,5 +1,5 @@
-// Deployment view: which computer runs which software, and on which operating
-// system.
+// Deployment view: which computer runs which software, on which operating system,
+// and which requirements the software is responsible for.
 package Deployment {
     doc /* The mapping between the modules of implementation.sysml and the computers
          * of physical.sysml, so it is rendered together with both. Each computer
@@ -7,6 +7,7 @@ package Deployment {
          * the same stack as implementation.sysml's, from the operating system up. */
 
     private import Hardware::*;
+    private import SystemRequirements::*;
     private import StandardViewDefinitions::*;
 
     // The deployable software, for the allocations below to start from: for each
@@ -132,6 +133,30 @@ package Deployment {
         allocate sw.cloud.layerBuilder to system.cloud;
         allocate sw.cloud.mapServer to system.cloud;
     }
+
+    // The requirements a program is responsible for, beside the parts
+    // physical.sysml names. The table of requirements lists both; this file's
+    // view does not draw them.
+    allocate 'Mission planning' to sw.gcs.missionPlanner;
+    allocate 'Mission planning'.'Mission constraints' to sw.gcs.missionPlanner;
+    allocate 'Mission planning'.'Image overlap' to sw.gcs.flightLinePlanner;
+    allocate 'Mission planning'.'Image overlap' to sw.companion.cameraControl;
+    allocate 'Progress display' to sw.gcs.operatorConsole;
+    allocate 'Autonomous flight' to sw.fc.missionExecutor;
+    allocate 'Autonomous flight'.'Track accuracy' to sw.fc.stateEstimator;
+    allocate 'Autonomous flight'.'Track accuracy' to sw.fc.flightControl;
+    allocate 'Autonomous flight'.'Keep-out zones' to sw.fc.geofence;
+    allocate 'Safe flight'.'Obstacle avoidance' to sw.companion.obstacleAvoidance;
+    allocate 'Safe flight'.'Obstacle avoidance' to sw.fc.missionExecutor;
+    allocate 'Safe flight'.'Lost link' to sw.fc.missionExecutor;
+    allocate 'Safe flight'.'Low battery' to sw.fc.missionExecutor;
+    allocate 'Layered 3D map' to sw.cloud.layerBuilder;
+    allocate 'Layered 3D map'.'Map accuracy' to sw.companion.georeferencer;
+    allocate 'Layered 3D map'.'Map accuracy' to sw.cloud.sceneReconstruction;
+    allocate 'Layered 3D map'.'Object recognition' to sw.cloud.objectRecognition;
+    allocate 'Link encryption' to sw.companion.zenoh;
+    allocate 'Link encryption' to sw.gcs.zenoh;
+    allocate 'Flight record' to sw.companion.flightRecorder;
 
     view 'Deployment view — Survey Drone' : GeneralView {
         expose Flight;

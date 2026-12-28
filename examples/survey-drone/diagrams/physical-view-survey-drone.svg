@@ -20,7 +20,7 @@
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="957.3839721679688" y="364" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/physical.sysml</text>
   
-    <g data-file="examples/survey-drone/physical.sysml" data-line="247"><rect x="36" y="60" width="901.3839721679688" height="274" rx="10" ry="10"
+    <g data-file="examples/survey-drone/physical.sysml" data-line="266"><rect x="36" y="60" width="901.3839721679688" height="274" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M36.5,92 L36.5,70 A9.5,9.5 0 0 1 46,60.5 L927.3839721679688,60.5 A9.5,9.5 0 0 1 936.8839721679688,70 L936.8839721679688,92 Z" fill="#ccdce5" />
       <text x="486.6919860839844" y="73" text-anchor="middle"
@@ -29,7 +29,7 @@
           font-size="12" font-weight="600" fill="#1a1a1a">system : SurveyDroneSystem</text>
       <line x1="36" y1="92" x2="937.3839721679688" y2="92"
           stroke="#40657e" stroke-width="1" /></g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="237"><rect x="61" y="105" width="205.464" height="204" rx="10" ry="10"
+    <g data-file="examples/survey-drone/physical.sysml" data-line="236"><rect x="61" y="105" width="205.464" height="204" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M61.5,153 L61.5,115 A9.5,9.5 0 0 1 71,105.5 L256.464,105.5 A9.5,9.5 0 0 1 265.964,115 L265.964,153 Z" fill="#ccdce5" />
       <text x="163.732" y="118" text-anchor="middle"
@@ -64,7 +64,7 @@
           font-size="11" fill="#1a1a1a">radio : IpRadio</text>
       <rect x="261.464" y="202" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="238"><rect x="441.87098876953127" y="150" width="188.392" height="114" rx="10" ry="10"
+    <g data-file="examples/survey-drone/physical.sysml" data-line="237"><rect x="441.87098876953127" y="150" width="188.392" height="114" rx="10" ry="10"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M442.37098876953127,198 L442.37098876953127,160 A9.5,9.5 0 0 1 451.87098876953127,150.5 L620.2629887695313,150.5 A9.5,9.5 0 0 1 629.7629887695313,160 L629.7629887695313,198 Z" fill="#ccdce5" />
       <text x="536.0669887695312" y="163" text-anchor="middle"
@@ -89,7 +89,7 @@
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <rect x="625.2629887695313" y="202" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="239"><rect x="735.7520004882813" y="187" width="176.632" height="40" rx="10" ry="10"
+    <g data-file="examples/survey-drone/physical.sysml" data-line="238"><rect x="735.7520004882813" y="187" width="176.632" height="40" rx="10" ry="10"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="824.0680004882813" y="204" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part&#187;</text>
@@ -98,30 +98,30 @@
       <rect x="730.7520004882813" y="202" width="10" height="10" rx="2" ry="2"
           fill="white" stroke="#40657e" stroke-width="1.25" /></g>
   
-    <g data-file="examples/survey-drone/physical.sysml" data-line="241">
+    <g data-file="examples/survey-drone/physical.sysml" data-line="260">
     <polyline class="hit" points="271.464,207 436.87098876953127,207" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="271.464,207 436.87098876953127,207" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
     <text x="354.1675026855469" y="219" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">: RadioLink</text>
     </g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="242">
+    <g data-file="examples/survey-drone/physical.sysml" data-line="261">
     <polyline class="hit" points="635.2629887695313,207 730.7520004882813,207" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="635.2629887695313,207 730.7520004882813,207" fill="none" stroke="#1a1a1a" stroke-width="1.25" />
     </g>
   
-    <g data-file="examples/survey-drone/physical.sysml" data-line="179">
+    <g data-file="examples/survey-drone/physical.sysml" data-line="174">
     <rect class="hit" x="261.464" y="202" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="272.464" y="222" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">radio.rf</text>
     </g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="179">
+    <g data-file="examples/survey-drone/physical.sysml" data-line="174">
     <rect class="hit" x="436.87098876953127" y="202" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="401.20098876953125" y="222" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">radio.rf</text>
     </g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="129">
+    <g data-file="examples/survey-drone/physical.sysml" data-line="127">
     <rect class="hit" x="625.2629887695313" y="202" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="636.2629887695313" y="222" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">gcs.wifi</text>
     </g>
-    <g data-file="examples/survey-drone/physical.sysml" data-line="135">
+    <g data-file="examples/survey-drone/physical.sysml" data-line="133">
     <rect class="hit" x="730.7520004882813" y="202" width="10" height="10" fill="#40657e" fill-opacity="0" />
     <text x="692.0130004882813" y="222" font-size="9" fill="#1a1a1a" paint-order="stroke" stroke="#f9fbfc" stroke-width="2.5">internet</text>
     </g>

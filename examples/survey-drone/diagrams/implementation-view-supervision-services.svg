@@ -20,12 +20,12 @@
         fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
   <text x="453.47299999999996" y="294" text-anchor="end" font-size="9" fill="#1a1a1a">examples/survey-drone/implementation.sysml</text>
   
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="379"><rect x="36" y="60" width="141.433" height="18"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="358"><rect x="36" y="60" width="141.433" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="36" y="78" width="397.47299999999996" height="186"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <text x="44" y="73" font-size="11" font-weight="600" fill="#1a1a1a">SupervisionServices</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="385"><rect x="61" y="112.5" width="145.712" height="119"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="363"><rect x="61" y="112.5" width="145.712" height="119"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M61.5,144.5 L61.5,113 L206.212,113 L206.212,144.5 Z" fill="#ccdce5" />
       <text x="133.856" y="125.5" text-anchor="middle"
@@ -46,7 +46,7 @@
           font-size="11" fill="#1a1a1a">sensors : ~SensorTopic</text>
       <text x="69" y="220.5"
           font-size="11" fill="#1a1a1a">health : HealthTopic</text></g>
-    <g data-file="examples/survey-drone/implementation.sysml" data-line="394"><rect x="246.712" y="105" width="161.761" height="134"
+    <g data-file="examples/survey-drone/implementation.sysml" data-line="372"><rect x="246.712" y="105" width="161.761" height="134"
           fill="white" stroke="#40657e" stroke-width="1.25" />
       <path d="M247.212,137 L247.212,105.5 L407.97299999999996,105.5 L407.97299999999996,137 Z" fill="#ccdce5" />
       <text x="327.5925" y="118" text-anchor="middle"
