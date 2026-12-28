@@ -776,9 +776,11 @@ one has no status recorded, which is not the same as open.
 each requirement it verifies with `verify` in its `objective`, and how with
 `@VerificationMethod`; keep the cases in a package and file of their own,
 `verification.sysml`. Verifying a requirement does not verify those nested in
-it, each needing its own `verify`. Once a model has a verification case, ortho
-warns of each requirement listed that none verifies. A `verify` of anything
-but a requirement is an error.
+it, each needing its own `verify`. A `verify` makes the case's subject the
+requirement's (§7.24.2), so for a requirement derived for a part, name the
+part: `verify 'Heater power' { subject :>> thermoblock = machine.heater; }`.
+Once a model has a verification case, ortho warns of each requirement listed
+that none verifies. A `verify` of anything but a requirement is an error.
 
 **Deriving.** A requirement derived from another, a part's budget from the
 system's, is a `#derivation connection` whose end tagged `#original` names

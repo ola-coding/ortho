@@ -4,9 +4,10 @@ package Hardware {
          * where a part sits or how big it is. */
 
     // A part performs the functions it does itself, and satisfies the
-    // requirements stated of it: a `satisfy` makes its part the requirement's
-    // subject, so the machine satisfies those whose subject is the machine. The
-    // control board does both through the software deployed on it.
+    // requirements derived for it. The machine satisfies its own, since a
+    // `satisfy` makes its part the requirement's subject, and allocates each to
+    // the parts responsible. The control board performs through the software
+    // deployed on it.
     private import Functions::*;
     private import SystemRequirements::*;
     private import ScalarValues::*;
@@ -91,7 +92,6 @@ package Hardware {
 
     part def Grinder {
         perform beverage.prepareCoffee.grindBeans;
-        satisfy 'Freshly ground coffee';
         satisfy 'Part requirements'::'Grind time';
 
         attribute burrs : BurrKind = BurrKind::conicalCeramic;
@@ -117,7 +117,6 @@ package Hardware {
              * the machine, so the pickup end connects to nothing here: it is where
              * the product meets whatever the kitchen provides. */
         perform beverage.prepareMilk.drawMilk;
-        satisfy 'Milk from the carton';
 
         port pickup : ~MilkPort;
         port milkOut : MilkPort;
@@ -127,7 +126,6 @@ package Hardware {
         doc /* Steam through the wand pulls milk up the tube; nothing pumps it.
              * The milk leaves the machine here. */
         perform beverage.prepareMilk.frothMilk;
-        satisfy 'Milk from the carton';
 
         port steamIn : ~SteamPort;
         port milkIn : ~MilkPort;
@@ -150,7 +148,6 @@ package Hardware {
     part def TouchDisplay {
         doc /* A touch panel with a processor of its own, for the user interface. */
         perform beverage.controlMachine.selectBeverage;
-        satisfy 'Choice of beverage';
 
         attribute diagonal : LengthValue = 109 [mm];
         port ctrlIn : ~ControlPort;
@@ -213,11 +210,14 @@ package Hardware {
     // --- the machine -------------------------------------------------------
     // The machine as built: the subject of every use case, opened up.
     part def CoffeeMachine :> SystemUseCases::CoffeeMachine {
-        // The requirements whose subject is the machine, and those nested in them.
+        // The machine's requirements, and with each those nested in it.
         satisfy 'Espresso time';
+        satisfy 'Freshly ground coffee';
         satisfy 'Dose range';
+        satisfy 'Milk from the carton';
         satisfy 'Water capacity' { attribute :>> capacity = water.tank.capacity; }
         satisfy 'Bean capacity' { attribute :>> capacity = coffee.hopper.capacity; }
+        satisfy 'Choice of beverage' { attribute :>> diagonal = electronics.display.diagonal; }
         satisfy 'Safety';
         satisfy 'Mains power';
         satisfy 'Machine width' { attribute :>> width = bodyWidth; }
@@ -226,9 +226,13 @@ package Hardware {
         // software is.
         allocate 'Espresso time'.'Heat-up time' to water.heater;
         allocate 'Espresso time'.'Brew pressure' to water.pump;
+        allocate 'Freshly ground coffee' to coffee.grinder;
         allocate 'Dose range' to coffee.brewUnit;
+        allocate 'Milk from the carton' to milk.milkTube;
+        allocate 'Milk from the carton' to milk.wand;
         allocate 'Water capacity' to water.tank;
         allocate 'Bean capacity' to coffee.hopper;
+        allocate 'Choice of beverage' to electronics.display;
         allocate 'Mains power' to electronics.psu;
 
         attribute bodyWidth : LengthValue = 280 [mm];

@@ -28,19 +28,19 @@
         <rect x="492.363" y="150" width="67.301" height="18" fill="#000" fill-opacity="0" />
         <text x="496.363" y="162" font-size="9" font-style="italic" fill="#40657e">Application</text>
         <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M551.164,155 L555.164,159 L551.164,163" /></g></a></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="78"><rect x="185.1" y="105" width="90" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="77"><rect x="185.1" y="105" width="90" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="230.1" y="122" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="230.1" y="135" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">UiApp</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="88"><rect x="295.1" y="105" width="119.464" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="86"><rect x="295.1" y="105" width="119.464" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="354.832" y="122" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="354.832" y="135" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">RecipeEngine</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="102"><rect x="36" y="206" width="61.474" height="18"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="99"><rect x="36" y="206" width="61.474" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="36" y="224" width="527.664" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
@@ -48,25 +48,25 @@
         <rect x="509.71500000000003" y="296" width="49.949" height="18" fill="#000" fill-opacity="0" />
         <text x="513.715" y="308" font-size="9" font-style="italic" fill="#40657e">Control</text>
         <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M551.164,301 L555.164,305 L551.164,309" /></g></a></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="108"><rect x="61" y="251" width="183.676" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="104"><rect x="61" y="251" width="183.676" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="152.838" y="268" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="152.838" y="281" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">TemperatureController</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="115"><rect x="264.676" y="251" width="130.06" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="111"><rect x="264.676" y="251" width="130.06" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="329.706" y="268" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="329.706" y="281" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">BrewController</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="125"><rect x="414.736" y="251" width="123.928" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="120"><rect x="414.736" y="251" width="123.928" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="476.7" y="268" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="476.7" y="281" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">MilkController</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="133"><rect x="36" y="352" width="69.74600000000001" height="18"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="128"><rect x="36" y="352" width="69.74600000000001" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="36" y="370" width="527.664" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
@@ -74,25 +74,25 @@
         <rect x="503.97299999999996" y="442" width="55.691" height="18" fill="#000" fill-opacity="0" />
         <text x="507.97299999999996" y="454" font-size="9" font-style="italic" fill="#40657e">Platform</text>
         <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M551.164,447 L555.164,451 L551.164,455" /></g></a></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="138"><rect x="126.03" y="397" width="90" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="133"><rect x="126.03" y="397" width="90" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="171.03" y="414" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="171.03" y="427" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">UiToolkit</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="144"><rect x="236.03" y="397" width="122.296" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="139"><rect x="236.03" y="397" width="122.296" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="297.178" y="414" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="297.178" y="427" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">DeviceDrivers</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="151"><rect x="378.326" y="397" width="95.308" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="146"><rect x="378.326" y="397" width="95.308" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="425.98" y="414" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="425.98" y="427" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">SerialLink</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="159"><rect x="36" y="498" width="130.631" height="18"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="154"><rect x="36" y="498" width="130.631" height="18"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <rect x="36" y="516" width="527.664" height="92"
           fill="white" stroke="#40657e" stroke-width="1.25" />
@@ -100,38 +100,38 @@
         <rect x="457.578" y="588" width="102.086" height="18" fill="#000" fill-opacity="0" />
         <text x="461.578" y="600" font-size="9" font-style="italic" fill="#40657e">Operating systems</text>
         <g fill="none" stroke="#40657e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M551.164,593 L555.164,597 L551.164,601" /></g></a></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="164"><rect x="167.932" y="543" width="107.872" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="159"><rect x="167.932" y="543" width="107.872" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="221.868" y="560" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="221.868" y="573" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">RealTimeOs</text></g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="169"><rect x="295.804" y="543" width="135.928" height="40"
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="164"><rect x="295.804" y="543" width="135.928" height="40"
           fill="#ccdce5" stroke="#40657e" stroke-width="1.25" />
       <text x="363.768" y="560" text-anchor="middle"
           font-size="9" font-style="italic" fill="#40657e">&#171;part def&#187;</text>
       <text x="363.768" y="573" text-anchor="middle"
           font-size="12" font-weight="600" fill="#1a1a1a">EmbeddedLinux</text></g>
   
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="75">
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="74">
     <polyline class="hit" points="299.832,170 299.832,206" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="299.832,170 299.832,206" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="275.465" y="191" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
     </g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="76">
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="75">
     <polyline class="hit" points="563.664,115 587.664,115 587.664,407 563.664,407" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="563.664,115 587.664,115 587.664,407 563.664,407" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="612.031" y="264" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
     </g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="106">
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="102">
     <polyline class="hit" points="299.832,316 299.832,352" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="299.832,316 299.832,352" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="275.465" y="337" text-anchor="middle" font-size="9"
           fill="#40657e" paint-order="stroke" stroke="#f9fbfc" stroke-width="3">&#171;import&#187;</text>
     </g>
-    <g data-file="examples/coffee-machine/implementation.sysml" data-line="136">
+    <g data-file="examples/coffee-machine/implementation.sysml" data-line="131">
     <polyline class="hit" points="299.832,462 299.832,498" fill="none" stroke="#1a1a1a" stroke-opacity="0" stroke-width="8" stroke-linejoin="round" />
     <polyline points="299.832,462 299.832,498" fill="none" stroke="#1a1a1a" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#openArrow)" />
     <text x="275.465" y="483" text-anchor="middle" font-size="9"

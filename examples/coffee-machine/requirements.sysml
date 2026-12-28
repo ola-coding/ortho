@@ -2,9 +2,9 @@
 package SystemRequirements {
     doc /* Stated of the machine as a black box, like the use cases: no part or
          * program is named here. A `satisfy` makes its part the requirement's
-         * subject, so the machine satisfies a requirement whose subject is the
-         * machine, and a part or module one with no subject, or derived for it,
-         * where it is declared, beside its `perform`. */
+         * subject, so the machine satisfies these, and an `allocate` says which
+         * part or module is responsible. A part satisfies only the requirements
+         * derived for it, at the end. */
     private import ModelingMetadata::*;
     private import StandardViewDefinitions::*;
     private import ISQ::*;
@@ -63,6 +63,10 @@ package SystemRequirements {
             doc /* While it extracts a shot, the machine shall hold the pressure at
                  * the coffee bed at 9 bar, plus or minus 1 bar. */
             @Rationale { text = "Espresso is extracted at about 9 bar: much less leaves it thin, much more makes it bitter."; }
+            subject machine : CoffeeMachine;
+            // A bar is 1E5 Pa.
+            attribute pressure : PressureValue;
+            require constraint { pressure >= 8E5 [Pa] and pressure <= 10E5 [Pa] }
         }
     }
 
@@ -70,6 +74,7 @@ package SystemRequirements {
         doc /* When it brews a shot, the machine shall first grind whole beans for
              * it. */
         @Rationale { text = "Ground coffee loses most of its aroma within a quarter of an hour."; }
+        subject machine : CoffeeMachine;
     }
 
     requirement <'REQ-3'> 'Dose range' {
@@ -84,6 +89,7 @@ package SystemRequirements {
         doc /* The machine shall froth milk drawn straight from the user's own
              * carton. */
         @Rationale { text = "A milk container has to be emptied, cleaned and kept cold every day; a tube in the carton needs only a rinse."; }
+        subject machine : CoffeeMachine;
     }
 
     // --- filling and choosing ----------------------------------------------
@@ -105,14 +111,18 @@ package SystemRequirements {
 
     requirement <'REQ-7'> 'Choice of beverage' {
         doc /* The machine shall let the user choose an espresso or a cappuccino on a
-             * touch display at least 100 mm across. */
+             * touch display at least 100 mm in diagonal. */
         @StatusInfo { status = StatusKind::tbr; }
+        subject machine : CoffeeMachine;
+        attribute diagonal : LengthValue;
+        require constraint { diagonal >= 100 [mm] }
     }
 
     // --- safety ------------------------------------------------------------
     requirement <'REQ-8'> 'Safety' {
         doc /* The machine shall protect its user, and itself, from hot water,
              * steam and overheating. */
+        subject machine : CoffeeMachine;
 
         requirement <'REQ-8.1'> 'Brew group interlock' {
             doc /* While the brew group is under pressure, the machine shall keep it
@@ -120,9 +130,9 @@ package SystemRequirements {
             @Rationale { text = "Opened under pressure, it would spray scalding water and grounds."; }
         }
         requirement <'REQ-8.2'> 'Dry-run cut-off' : TimeLimit {
-            doc /* If no water flows through the heater, then the machine shall
-                 * switch the heater off within 2 s. */
-            @Rationale { text = "Heated dry, a thermoblock overheats within seconds and can damage the machine."; }
+            doc /* If no water flows while it heats, then the machine shall stop
+                 * heating within 2 s. */
+            @Rationale { text = "Heated dry, the machine overheats within seconds and is damaged."; }
             subject machine : CoffeeMachine;
             attribute :>> limit = 2 [s];
         }

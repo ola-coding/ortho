@@ -51,7 +51,7 @@ for (const example of ['coffee-machine', 'survey-drone', 'web-shop']) {
     assert.equal(blocks[0].type, 'heading');
     assert.equal(blocks[0].level, 1);
     // A box under each requirement's heading: its ID and statement, and its rationale where it has one.
-    const boxes = blocks.filter((block) => block.type === 'table' && plainText(block.head[1]) === 'Statement');
+    const boxes = blocks.filter((block) => block.type === 'table' && plainText(block.head[1] ?? []) === 'Statement');
     assert.ok(boxes.length >= 14);
     for (const box of boxes) {
       assert.deepEqual(box.head.map(plainText).slice(0, 2), ['ID', 'Statement']);
@@ -59,7 +59,7 @@ for (const example of ['coffee-machine', 'survey-drone', 'web-shop']) {
       assert.match(plainText(box.rows[0][1]), /\bshall\b/);
     }
     // A traceability table for each section, which list every requirement between them.
-    const traces = blocks.filter((block) => block.type === 'table' && plainText(block.head[1]) === 'Requirement');
+    const traces = blocks.filter((block) => block.type === 'table' && plainText(block.head[1] ?? []) === 'Requirement');
     assert.equal(traces.flatMap((trace) => trace.rows).length, boxes.length);
     assertAnchorsResolve(markdown);
     for (const href of links(blocks).filter((target) => !target.startsWith('#'))) {
