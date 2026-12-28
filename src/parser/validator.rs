@@ -17,7 +17,8 @@ use crate::model::graph::effective_name;
 use crate::model::library::{LIBRARY, LibraryPackage};
 use crate::model::packages::{collect_packages, exposed_members};
 use crate::model::views::{
-    DiagramKind, declared_views, diagram_kind, exposed_elements, is_requirement, is_sub_function, why_undrawable,
+    DiagramKind, declared_views, diagram_kind, exposed_elements, is_deployment_allocation, is_requirement,
+    is_sub_function, why_undrawable,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -521,7 +522,7 @@ fn foreign_allocation_ends(ast: &Ast, roots: &[NodeId]) -> (HashSet<NodeId>, Has
         .into_iter()
         .flat_map(|view| exposed_elements(ast, view))
         .flat_map(|element| ast.with_all_contents(element))
-        .filter(|node| ast[*node].ty == Type::AllocationUsage);
+        .filter(|node| is_deployment_allocation(ast, *node));
     for allocation in allocations {
         if let (Some(modules), Some(end)) = (&modules, ast.child(allocation, Prop::Source))
             && let Some(usage) = named(end)
@@ -567,7 +568,7 @@ fn unhosted_software(ast: &Ast, roots: &[NodeId]) -> HashSet<NodeId> {
         .into_iter()
         .flat_map(|view| exposed_elements(ast, view))
         .flat_map(|element| ast.with_all_contents(element))
-        .filter(|node| ast[*node].ty == Type::AllocationUsage)
+        .filter(|node| is_deployment_allocation(ast, *node))
         .filter_map(|allocation| ast.child(allocation, Prop::Source))
         .filter_map(|end| ast.references_of(end, Prop::Segments).pop())
         .filter_map(|segment| ast.reference_target(segment))

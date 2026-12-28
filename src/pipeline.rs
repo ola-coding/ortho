@@ -3,7 +3,7 @@ use crate::diagrams::deployment::extract_deployment_graph;
 use crate::diagrams::implementation::extract_folded_implementation_graph;
 use crate::diagrams::logical::extract_folded_logical_graph;
 use crate::diagrams::physical::extract_folded_physical_graph;
-use crate::diagrams::requirements::{documentation, extract_requirements, has_derivation, has_verification_case};
+use crate::diagrams::requirements::{documentation, extract_requirements, has_verification_case};
 use crate::diagrams::sequence::extract_sequence_model;
 use crate::diagrams::states::extract_folded_state_graph;
 use crate::diagrams::use_case::extract_use_case_graph;
@@ -220,7 +220,6 @@ fn render_requirements(workspace: &Workspace, view: NodeId, out: &str) -> Render
         source: (name, link_path(file, out)),
         introduction: documentation(ast, view),
         verification: has_verification_case(ast, &roots),
-        derivation: has_derivation(ast, &roots),
     };
     RenderResult {
         content: render_requirements_markdown(&specification, &rows, &link),

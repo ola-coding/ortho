@@ -209,7 +209,7 @@ logical                   →  use case
 requirements              →  use case
 implementation            →  logical, requirements
 physical                  →  logical, use case, requirements
-deployment                →  implementation, physical
+deployment                →  implementation, physical, requirements
 process                   →  implementation, use case
 ```
 
@@ -545,6 +545,12 @@ Done:
   machine's parts no longer satisfy the machine's requirements, and
   `satisfier-not-subject` warns of one that does. The standard comes before
   the six views and ortho's conventions (decided with Ola).
+- [x] **Who is responsible for a requirement,** under *Allocated to* in the
+  table (decided with Ola on 2026-12-28), as SysML v2's Annex A allocates one:
+  the machine satisfies its requirements, so the table no longer named the
+  parts. The standard fixes no columns, and DOORS and Polarion leave the links
+  to each project. Each section has a table of its own, with only the links
+  it has, since the machine's requirements are allocated and the parts' derived.
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):

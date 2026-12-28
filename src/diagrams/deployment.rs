@@ -1,6 +1,7 @@
 //! The deployment view: the hosts, what is allocated to each, and the devices they are fitted in.
 use super::connector_ends::{box_size, end_part, usage_label};
 use crate::model::graph::{Compartment, DiagramGraph, GraphNode, box_of, qualified_name};
+use crate::model::views::is_deployment_allocation;
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
 use crate::render::text_metrics::{Weight, measure_text};
 use std::collections::HashMap;
@@ -138,7 +139,7 @@ pub fn extract_deployment_graph(ast: &Ast, exposed: &[NodeId], packages: &[NodeI
     let allocations: Vec<NodeId> = exposed
         .iter()
         .flat_map(|element| ast.with_all_contents(*element).into_iter().skip(1))
-        .filter(|node| ast[*node].ty == Type::AllocationUsage)
+        .filter(|node| is_deployment_allocation(ast, *node))
         .collect();
 
     let mut usages_of: HashMap<NodeId, Vec<NodeId>> = HashMap::new();

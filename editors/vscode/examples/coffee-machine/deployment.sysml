@@ -1,9 +1,11 @@
-// Deployment view: which processor runs which software.
+// Deployment view: which processor runs which software, and which requirements the
+// software is responsible for.
 package Deployment {
     doc /* The mapping between the modules of implementation.sysml and the parts
          * of physical.sysml, so it is rendered together with both. */
 
     private import Hardware::*;
+    private import SystemRequirements::*;
     private import StandardViewDefinitions::*;
 
     // The deployable software: for each processor, a part of its own holding a
@@ -43,6 +45,13 @@ package Deployment {
     allocate sw.controller.temperatureController to machine.electronics.controller;
     allocate sw.controller.brewController to machine.electronics.controller;
     allocate sw.controller.milkController to machine.electronics.controller;
+
+    // The machine's requirements a control program is responsible for, beside the
+    // parts physical.sysml names. The table of requirements lists both; this
+    // file's view does not draw them.
+    allocate 'Espresso time'.'Brew temperature' to sw.controller.temperatureController;
+    allocate 'Safety'.'Dry-run cut-off' to sw.controller.temperatureController;
+    allocate 'Dose range' to sw.controller.brewController;
 
     view 'Deployment view — Coffee Machine' : GeneralView {
         expose Deployment;

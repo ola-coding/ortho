@@ -667,6 +667,8 @@ package Hardware {
         part tank : WaterTank;
         satisfy 'Espresso time';
         satisfy 'Water capacity';
+        allocate 'Espresso time'.'Heat-up time' to thermoblock;
+        allocate 'Water capacity' to tank;
     }
 }
 
@@ -699,10 +701,11 @@ package SystemVerification {
 | `@StatusInfo { status = StatusKind::tbr; }`, from `ModelingMetadata` | its status, TBD, TBR or TBC in capitals, Open, Done or Closed as words, a dash where none is set; an open one is listed at the top |
 | a `requirement` nested in another | a subrequirement, a heading level deeper |
 | `satisfy name;` in a part def, or `satisfy name by part;` | the part def, or the `part`, under *Satisfied by*, linked to its line |
+| `allocate name to water.tank;`, a part by its path from there | its type, `WaterTank`, under *Allocated to*, linked, once a requirement in its table is allocated; its path, for two of one type |
 | `verify name;` in the `objective` of a `verification def`, from `VerificationCases` | the case under *Verified by*, linked, once the model has a verification case |
 | `@VerificationMethod { kind = VerificationMethodKind::test; }` in the case | its method after it: Inspection, Analysis, Demonstration or Test; a list of kinds gives several |
-| a `package` nested in the one exposed | a section of its own, headed by its name and introduced by its `doc`, once the requirements are in more than one package |
-| `#derivation connection { end #original ::> a; end #derive ::> b; }`, from `RequirementDerivation` | `a` under *Derived from* for `b`, linked, or by its ID where the table does not list it |
+| a `package` nested in the one exposed | a section of its own, headed by its name and introduced by its `doc`, and a traceability table of its own, once the requirements are in more than one package |
+| `#derivation connection { end #original ::> a; end #derive ::> b; }`, from `RequirementDerivation` | `a` under *Derived from* for `b`, linked, or by its ID where the view does not list it; no such column in a table with none derived |
 | `subject machine : CoffeeMachine;` in the requirement | under *Subject*, in a second table under its box with a column for each of these it has |
 | `attribute capacity : VolumeValue;`, or `attribute :>> limit = 30 [s];` | under *Attributes*, with its type and value |
 | `assume constraint { ... }`, `require constraint { ... }` | under *Assume constraints* and *Require constraints*, each its expression |
@@ -725,6 +728,12 @@ share through a requirement derived for it. Once a model declares a
 `GridView` and an implementation or physical view, ortho warns of each
 requirement listed that nothing satisfies. A `satisfy` of anything but a
 requirement is an error.
+
+**Allocating.** Where the system satisfies a requirement, `allocate 'Water
+capacity' to tank;` says which part is responsible for it (§7.15). It does
+not say that the part meets it: that is the `satisfy`. An `allocate` ends at a
+usage, never a definition, so allocate to a module where its usage is, in the
+deployment view's `part sw`. No diagram draws it.
 
 **Status.** `@StatusInfo` marks a figure still assumed or waiting on someone:
 `tbd`, `tbr` or `tbc`, or `open`, `done` and `closed`. A requirement without

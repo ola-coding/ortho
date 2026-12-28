@@ -220,6 +220,78 @@ fn warns_of_a_satisfier_that_is_not_the_requirements_subject_since_satisfying_ma
 }
 
 #[test]
+fn says_what_each_requirement_is_allocated_to_once_one_is_and_draws_it_on_no_deployment_view() {
+    let model = |allocated: &str| {
+        build(&[(
+            "model.sysml",
+            &format!(
+                "package Model {{
+            private import StandardViewDefinitions::*;
+            requirement <'R-1'> capacity {{ requirement <'R-1.1'> refill; }}
+            requirement <'R-2'> dose;
+            part def Tank;
+            part def Pump;
+            package Software {{ part def Control {{ satisfy capacity; satisfy dose; }} }}
+            part def Machine {{ part tank : Tank; part spare : Tank; part pump : Pump; {allocated} }}
+            part machine : Machine;
+            package Deployed {{
+                part sw {{ part control : Software::Control; }}
+                allocate sw.control to machine.pump;
+                allocate dose to sw.control;
+            }}
+            view table : GridView {{ expose capacity; {} }}
+            view software : GeneralView {{ expose Software; }}
+            view deployed : GeneralView {{ expose Deployed; }}
+        }}",
+                if allocated.is_empty() { "" } else { "expose dose;" }
+            ),
+        )])
+    };
+    let traceability = |workspace: &Workspace| {
+        let rendering = render_views(workspace, &LIGHT, ".").unwrap();
+        let table = rendering.rendered.iter().find(|r| r.file == "table.md").unwrap();
+        table.result.content.split("## Traceability\n\n").nth(1).unwrap().to_string()
+    };
+    let allocated = model(
+        "allocate capacity.refill to tank; allocate capacity.refill to pump; allocate capacity.refill to tank; allocate capacity to tank; allocate capacity to spare;",
+    );
+    assert_eq!(reported(&allocated, Severity::Error), Vec::<String>::new());
+    // An allocated requirement is not software that the implementation view lacks.
+    assert_eq!(reported(&allocated, Severity::Warning), Vec::<String>::new());
+    assert_eq!(
+        traceability(&allocated),
+        "| ID | Requirement | Allocated to | Satisfied by |
+|:---|:---|:---|:---|
+| [R-1](#capacity) | capacity | [tank](model.sysml#L8), [spare](model.sysml#L8) | [Control](model.sysml#L7) |
+| [R-1.1](#refill) | &emsp;refill | [Tank](model.sysml#L5), [Pump](model.sysml#L6) | through [R-1](#capacity) |
+| [R-2](#dose) | dose | [Control](model.sysml#L7) | [Control](model.sysml#L7) |
+"
+    );
+    let rendering = render_views(&allocated, &LIGHT, ".").unwrap();
+    let deployed = &rendering.rendered.iter().find(|r| r.file == "deployed.svg").unwrap().result.content;
+    assert!(deployed.contains("sw::control") && !deployed.contains("dose"), "{deployed}");
+    // A table with no allocated requirement has no such column.
+    assert!(traceability(&model("")).starts_with("| ID | Requirement | Satisfied by |\n"));
+}
+
+#[test]
+fn keeps_a_view_of_modules_an_implementation_view_when_a_requirement_is_allocated_there() {
+    let workspace = build(&[(
+        "model.sysml",
+        "package Software {
+            private import StandardViewDefinitions::*;
+            requirement <'R-1'> quick;
+            part def App { part cache; allocate quick to cache; }
+            view software : GeneralView { expose Software; }
+        }",
+    )]);
+    let ast = &workspace.ast;
+    let views = ast.with_all_contents(workspace.documents[0].root);
+    let view = views.into_iter().find(|node| ast[*node].ty == ortho::parser::ast::Type::ViewUsage).unwrap();
+    assert_eq!(diagram_kind(ast, view), DiagramKind::Implementation);
+}
+
+#[test]
 fn skips_a_grid_view_of_anything_but_requirements() {
     let workspace =
         build(&[("model.sysml", "package P { part def A; part a : A; view parts : GridView { expose a; } }")]);
@@ -506,9 +578,16 @@ What each part shall do.
 
 ## Traceability
 
+### SystemRequirements
+
+| ID | Requirement | Satisfied by |
+|:---|:---|:---|
+| [REQ-1](#mains-power) | Mains power | — |
+
+### Part requirements
+
 | ID | Requirement | Derived from | Satisfied by |
 |:---|:---|:---|:---|
-| [REQ-1](#mains-power) | Mains power | — | — |
 | [PART-1](#heater-power) | Heater power | [REQ-1](#mains-power) | — |
 | [PART-2](#pump-power) | Pump power | [REQ-1](#mains-power) | — |
 ";
