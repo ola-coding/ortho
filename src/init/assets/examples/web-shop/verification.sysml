@@ -6,7 +6,7 @@ package SystemVerification {
          * does not verify those nested in it, so each is named on its own. */
     private import VerificationCases::*;
     private import SystemRequirements::*;
-    private import SystemUseCases::WebShop;
+    private import Shop::WebShop;
 
     verification def 'Search test' {
         doc /* Load 10 000 products, then time searches for words in their names and
@@ -57,8 +57,8 @@ package SystemVerification {
     }
 
     verification def 'Availability analysis' {
-        doc /* Combine the availability AWS commits to for each service the shop
-             * runs on. */
+        doc /* Multiply the availability AWS commits to for each service an order
+             * passes through, as the model does. */
         @VerificationMethod { kind = VerificationMethodKind::analyze; }
         subject shop : WebShop;
         objective {
