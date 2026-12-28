@@ -25,6 +25,10 @@ one model.
 - **Standard SysML v2, in and out.** ortho reads OMG SysML v2.0's textual
   notation, loading all 252 of OMG's models, and draws in its graphical
   notation (§8.2.3), so another SysML v2 tool reads the same model.
+- **Requirements checked against the design.** A table says who is
+  responsible for each and whether the model's own numbers meet it: *met,
+  1.9 L ≥ 1.5 L*. Requirements kept in DOORS, Polarion or Excel can be
+  imported.
 - **Written by agents, reviewed by people.** `ortho init` tells an agent the
   SysML v2 ortho reads and has it check its work; people review the text, the
   diagrams, or the model as a website.
@@ -145,7 +149,8 @@ The models are `.sysml` files and folders, read as one model.
   `view <logical> 'Logical view'` writes `logical.svg`. A table of
   requirements is written as Markdown. `--watch` renders on every save.
 - **`check`** writes nothing and prints every problem with its file, line
-  and [code](LANGUAGE.md#problem-codes). It exits 1 on an error or a
+  and [code](LANGUAGE.md#problem-codes), such as two views that disagree, a
+  unit of the wrong kind or a requirement the numbers do not meet. It exits 1 on an error or a
   warning, 2 when the files cannot be read, and 0 otherwise. `--format json`
   is for agents, `--format github` for the lines of a pull request.
 - **`site`** writes the model as one web page, `index.html`, to click
@@ -252,11 +257,13 @@ first two beside the model source.
 
 ## Limits
 
-- **Six views, not every SysML v2 diagram.** Calculations, constraints and
-  the rest of SysML v2 load, but no view draws them
+- **Six views, not every SysML v2 diagram.** Calculations and the rest of
+  SysML v2 load, but no view draws them
   ([LANGUAGE.md](LANGUAGE.md#parsed-not-drawn)).
-- **No standard library.** ortho knows the library's names, so a model may
-  use them, but does not load it, so no value is computed.
+- **Arithmetic, not analysis.** ortho knows the standard library's names,
+  units and quantities, but does not load it. It works out values and
+  constraints made of numbers, units and attributes, not calculations,
+  functions or simulations.
 
 [STABILITY.md](STABILITY.md) says what stays the same from release to
 release, [DEVELOPMENT.md](DEVELOPMENT.md) how ortho works inside and what

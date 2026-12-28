@@ -992,7 +992,7 @@ fn warn_unsatisfied(ast: &Ast, requirement: NodeId, diagnostics: &mut Vec<Diagno
         severity: Severity::Warning,
         offset: offset_of(ast, requirement, Prop::Name),
         message: format!(
-            "No part or module of the implementation or physical view satisfies {named}. Satisfy it, or a requirement it is in, by the one that meets it."
+            "Nothing satisfies {named}. Satisfy it, or a requirement it is in, by what it is a requirement of: the system, or for a derived one its part."
         ),
     });
 }

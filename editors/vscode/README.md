@@ -44,14 +44,15 @@ to install.
   diagram leads back up.
 - **The requirements as a table,** in a tab of its own, as GitHub shows the
   Markdown ortho writes: a box for each requirement, with its formal part,
-  and what satisfies each. Click a requirement, or a part that satisfies it,
-  to open its line.
+  who is responsible for it, and whether the model's own numbers meet it:
+  *met, 1.9 L ≥ 1.5 L*. Click a requirement, or a part, to open its line.
 - **Drawn as you type,** from what the editor holds, saved or not. While the
   model does not load, as when a line is half typed, the last views stay,
   faded.
 - **Problems where you write.** A name that does not resolve, a syntax error,
-  or two views that disagree, such as a function nothing performs, is
-  underlined and listed in the Problems panel as you type.
+  two views that disagree, such as a function nothing performs, a value with
+  the wrong unit, or a requirement the numbers do not meet, is underlined and
+  listed in the Problems panel as you type.
 - **Go to definition.** F12, or Ctrl+click, on a name opens the line that
   declares it, in whichever file of the model it is.
 - **Hover, references and rename.** Hover over a name for its declaration and
@@ -88,7 +89,8 @@ shows.
 | `ortho.theme` | `light` | `light` for documents, or `dark-glass`, a transparent version for dark slides. |
 
 VS Code's terminals get the same ortho first on their PATH, so `ortho render`
-there draws what the preview does. In a folder you have not trusted, its own
+there draws what the preview does, and `ortho import list.xlsx -o model` brings
+in requirements from Excel, CSV, DOORS or Polarion. In a folder you have not trusted, its own
 `ortho.path` is ignored, so a cloned repository cannot choose what the
 extension runs.
 
