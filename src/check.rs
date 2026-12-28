@@ -157,6 +157,7 @@ pub const CODES: &[(&str, Level, &[&str])] = &[
     ("unverified-requirement", Level::Warning, &[]),
     ("satisfier-not-subject", Level::Warning, &[]),
     ("wrong-unit", Level::Warning, &[]),
+    ("requirement-not-met", Level::Warning, &[]),
     // About the drawing only.
     ("view-too-big", Level::Note, &[]),
     ("view-kind-not-drawn", Level::Note, &[]),

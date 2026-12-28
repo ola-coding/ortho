@@ -216,11 +216,11 @@ package Hardware {
         // The requirements whose subject is the machine, and those nested in them.
         satisfy 'Espresso time';
         satisfy 'Dose range';
-        satisfy 'Water capacity';
-        satisfy 'Bean capacity';
+        satisfy 'Water capacity' { attribute :>> capacity = water.tank.capacity; }
+        satisfy 'Bean capacity' { attribute :>> capacity = coffee.hopper.capacity; }
         satisfy 'Safety';
         satisfy 'Mains power';
-        satisfy 'Machine width';
+        satisfy 'Machine width' { attribute :>> width = bodyWidth; }
 
         // Which part is responsible for each of them; deployment.sysml says which
         // software is.
@@ -231,7 +231,7 @@ package Hardware {
         allocate 'Bean capacity' to coffee.hopper;
         allocate 'Mains power' to electronics.psu;
 
-        attribute width : LengthValue = 280 [mm];
+        attribute bodyWidth : LengthValue = 280 [mm];
         exhibit state machineStates : MachineStates;
 
         part water : WaterSystem;

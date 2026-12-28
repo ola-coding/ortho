@@ -3,6 +3,7 @@
 use crate::model::expression::{expression_text, name_as_written};
 use crate::model::graph::{effective_name, qualified_name};
 use crate::model::packages::exposed_members;
+use crate::model::verdict::{Outcome, Verdict, verdicts};
 use crate::model::views::{allocated_requirement, is_requirement};
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
 use std::collections::{HashMap, HashSet};
@@ -23,10 +24,11 @@ pub struct Row {
     /// type. That says who has to meet it, not that it is met.
     pub allocated_to: Vec<(NodeId, String)>,
     /// What satisfies it, as each `satisfy` that names it writes it, and the element that is.
-    pub satisfied_by: Vec<(NodeId, String)>,
+    pub satisfied_by: Vec<Satisfaction>,
     /// The requirement it is nested in that is satisfied, when nothing satisfies it itself:
-    /// satisfying a requirement satisfies the requirements nested in it.
-    pub covered_by: Option<NodeId>,
+    /// satisfying a requirement satisfies the requirements nested in it. With it, what each
+    /// `satisfy` of that one comes to for this one.
+    pub covered_by: Option<(NodeId, Vec<Checked>)>,
     /// Its `StatusInfo`'s status as written, `tbr`, when it has one.
     pub status: Option<String>,
     /// The verification cases whose objective verifies it, each with its name and
@@ -41,6 +43,34 @@ pub struct Row {
     pub section: Section,
     /// What it says formally, besides its text.
     pub formal: Formal,
+}
+
+/// What satisfies a requirement.
+#[derive(Clone)]
+pub struct Satisfaction {
+    /// The `satisfy` that says so.
+    pub satisfy: NodeId,
+    pub by: NodeId,
+    /// Its name, as the `satisfy` writes it.
+    pub name: String,
+    /// What the model's numbers say of it, for a requirement with constraints.
+    pub checked: Option<Checked>,
+}
+
+/// What the model's numbers say of a satisfied requirement.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Checked {
+    Is(Verdict),
+    /// Met itself, though one nested in it cannot be told, by the figures.
+    MetItself(String),
+    /// Not met, as these nested in it are not, by ID or name.
+    NotMetBelow(Vec<String>),
+}
+
+impl Checked {
+    pub fn is_not_met(&self) -> bool {
+        matches!(self, Checked::Is(Verdict { outcome: Outcome::NotMet, .. }) | Checked::NotMetBelow(_))
+    }
 }
 
 /// What a requirement says formally, in the compartments SysML's requirement
@@ -93,6 +123,12 @@ impl Row {
     pub fn is_satisfied(&self) -> bool {
         !self.satisfied_by.is_empty() || self.covered_by.is_some()
     }
+
+    /// Whether the model's numbers show that what satisfies it does not meet it.
+    pub fn is_not_met(&self) -> bool {
+        let own = self.satisfied_by.iter().filter_map(|satisfaction| satisfaction.checked.as_ref());
+        own.chain(self.covered_by.iter().flat_map(|(_, checked)| checked)).any(Checked::is_not_met)
+    }
 }
 
 /// The requirements a GridView exposing `exposed` lists, in the order they are
@@ -126,14 +162,21 @@ pub fn tabled_requirements(ast: &Ast, exposed: &[NodeId]) -> Vec<(NodeId, usize)
 pub fn extract_requirements(ast: &Ast, roots: &[NodeId], exposed: &[NodeId]) -> Vec<Row> {
     let allocated = allocations(ast, roots);
     let satisfied = satisfactions(ast, roots);
+    let verdicts = verdicts(ast, roots);
+    let checked = |satisfy, requirement| checked(ast, &verdicts, &satisfied, satisfy, requirement);
     let verified = verifications(ast, roots);
     let derived = derivations(ast, roots);
     let definitions = requirement_definitions(ast, roots);
     tabled_requirements(ast, exposed)
         .into_iter()
         .map(|(element, depth)| {
-            let satisfied_by = satisfied.get(&element).cloned().unwrap_or_default();
-            let covered_by = if satisfied_by.is_empty() { covering(ast, element, &satisfied) } else { None };
+            let mut satisfied_by = satisfied.get(&element).cloned().unwrap_or_default();
+            for satisfaction in &mut satisfied_by {
+                satisfaction.checked = checked(satisfaction.satisfy, element);
+            }
+            let above = if satisfied_by.is_empty() { covering(ast, element, &satisfied) } else { None };
+            let covered_by = above
+                .map(|above| (above, satisfied[&above].iter().filter_map(|s| checked(s.satisfy, element)).collect()));
             Row {
                 element,
                 id: ast.text(element, Prop::ShortName).map(String::from),
@@ -353,8 +396,8 @@ fn allocations(ast: &Ast, roots: &[NodeId]) -> HashMap<NodeId, Vec<(NodeId, Stri
 /// What each requirement of the model is satisfied by, for every `satisfy` that
 /// names it: the feature its `by` names, or else the element the `satisfy` is in,
 /// with its name as written there.
-pub fn satisfactions(ast: &Ast, roots: &[NodeId]) -> HashMap<NodeId, Vec<(NodeId, String)>> {
-    let mut satisfied: HashMap<NodeId, Vec<(NodeId, String)>> = HashMap::new();
+pub fn satisfactions(ast: &Ast, roots: &[NodeId]) -> HashMap<NodeId, Vec<Satisfaction>> {
+    let mut satisfied: HashMap<NodeId, Vec<Satisfaction>> = HashMap::new();
     for satisfy in roots.iter().flat_map(|root| ast.with_all_contents(*root)) {
         if ast[satisfy].ty != Type::SatisfyUsage || ast.flag(satisfy, Prop::Negated) {
             continue;
@@ -369,7 +412,8 @@ pub fn satisfactions(ast: &Ast, roots: &[NodeId]) -> HashMap<NodeId, Vec<(NodeId
                 (owner, owner.and_then(|owner| effective_name(ast, owner)).unwrap_or("").to_string())
             }
         };
-        satisfied.entry(requirement).or_default().push((by.0.unwrap_or(satisfy), by.1));
+        let satisfaction = Satisfaction { satisfy, by: by.0.unwrap_or(satisfy), name: by.1, checked: None };
+        satisfied.entry(requirement).or_default().push(satisfaction);
     }
     satisfied
 }
@@ -383,6 +427,39 @@ pub fn is_derivation(ast: &Ast, connection: NodeId) -> bool {
     connects
         && (ast.texts(connection, Prop::PrefixMetadata).any(|tag| last_name(tag) == "derivation")
             || ast.text(connection, Prop::Type).is_some_and(|ty| last_name(ty) == "Derivation"))
+}
+
+/// What a `satisfy` comes to for a requirement and those nested in it, which it
+/// satisfies too: each by the `satisfy` that names it, or else by this one.
+fn checked(
+    ast: &Ast,
+    verdicts: &HashMap<(NodeId, NodeId), Verdict>,
+    satisfied: &HashMap<NodeId, Vec<Satisfaction>>,
+    satisfy: NodeId,
+    requirement: NodeId,
+) -> Option<Checked> {
+    let own = verdicts.get(&(satisfy, requirement));
+    if own.is_some_and(|own| own.outcome != Outcome::Met) {
+        return own.cloned().map(Checked::Is);
+    }
+    let (mut not_met, mut unknown) = (Vec::new(), false);
+    for nested in ast.children(requirement, Prop::Members).filter(|member| is_requirement(ast, *member)) {
+        let by = satisfied.get(&nested).map_or(vec![satisfy], |by| by.iter().map(|s| s.satisfy).collect());
+        for below in by.into_iter().filter_map(|by| checked(ast, verdicts, satisfied, by, nested)) {
+            if below.is_not_met() {
+                let label = ast.text(nested, Prop::ShortName).or(effective_name(ast, nested)).unwrap_or("");
+                if !not_met.iter().any(|other| other == label) {
+                    not_met.push(label.to_string());
+                }
+            }
+            unknown |= !matches!(below, Checked::Is(Verdict { outcome: Outcome::Met, .. }));
+        }
+    }
+    match own {
+        _ if !not_met.is_empty() => Some(Checked::NotMetBelow(not_met)),
+        Some(own) if unknown => Some(Checked::MetItself(own.figures.clone())),
+        own => own.cloned().map(Checked::Is),
+    }
 }
 
 /// The package a requirement is declared in, its nested requirements' too.

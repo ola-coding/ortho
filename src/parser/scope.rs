@@ -545,7 +545,10 @@ impl<'a> Linker<'a> {
         let ty = self.ast[namespace].ty;
         let reachable = if !inherited {
             Vec::new()
-        } else if ty == Type::PartDef {
+        } else if ty.is_definition() && exclude.is_some_and(|own| self.ast[own].parent == Some(namespace)) {
+            // What `attribute :>> limit` names is what it hides from everything else.
+            self.definition_features(namespace, &mut HashSet::new())?
+        } else if ty.is_definition() {
             self.inherited_features(namespace)?
         } else if ty.is_feature() {
             self.features_of(Some(namespace), false)?
@@ -697,6 +700,13 @@ impl<'a> Linker<'a> {
             let followed = self.follow(last)?;
             features.extend(self.features_of(followed, true)?);
         }
+        // A `satisfy` or `verify` has the features of the requirement it names, which its
+        // body redefines: `satisfy waterCapacity { attribute :>> capacity = tank.volume; }`.
+        if let Some(requirement) = ast.child(feature, Prop::Requirement) {
+            let last = ast.references_of(requirement, Prop::Segments).pop();
+            let followed = self.follow(last)?;
+            features.extend(self.features_of(followed, true)?);
+        }
         // A connector's named end has the features of what it references.
         if ast[feature].ty == Type::ConnectorEnd {
             let last = ast.references_of(feature, Prop::Segments).pop();
@@ -738,7 +748,24 @@ impl<'a> Linker<'a> {
                 features.extend(self.definition_features(resolved, seen)?);
             }
         }
+        for supertype in self.written_supertypes(definition)? {
+            features.extend(self.definition_features(supertype, seen)?);
+        }
         Ok(features)
+    }
+
+    /// What a definition specializes where ortho keeps that as written, `requirement def
+    /// Strict :> Limit`, and not as references.
+    fn written_supertypes(&mut self, definition: NodeId) -> R<Vec<NodeId>> {
+        if !self.ast.references_of(definition, Prop::Supertypes).is_empty() {
+            return Ok(Vec::new());
+        }
+        let from = self.ast[definition].parent.unwrap_or(definition);
+        let mut found = Vec::new();
+        for name in self.ast.texts(definition, Prop::Supertypes) {
+            found.extend(self.resolve(from, name, None, Some(definition))?);
+        }
+        Ok(found)
     }
 
     /// Features a definition inherits through `:>` but does not declare itself.
@@ -749,10 +776,11 @@ impl<'a> Linker<'a> {
         let mut taken: HashSet<Option<&str>> =
             own_features(ast, definition).iter().map(|f| effective_name(ast, *f)).collect();
         let mut inherited = Vec::new();
+        let mut supertypes = self.written_supertypes(definition)?;
         for supertype in ast.references_of(definition, Prop::Supertypes) {
-            let Some(resolved) = self.follow(Some(supertype))? else {
-                continue;
-            };
+            supertypes.extend(self.follow(Some(supertype))?);
+        }
+        for resolved in supertypes {
             for feature in self.definition_features(resolved, &mut HashSet::new())? {
                 let name = effective_name(ast, feature);
                 if name.is_some_and(|name| !name.is_empty()) && taken.insert(name) {

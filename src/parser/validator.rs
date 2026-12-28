@@ -16,6 +16,7 @@ use crate::diagrams::use_case::drawn_use_cases;
 use crate::model::graph::effective_name;
 use crate::model::library::{LIBRARY, LibraryPackage};
 use crate::model::packages::{collect_packages, exposed_members};
+use crate::model::verdict::{Outcome, verdicts};
 use crate::model::views::{
     DiagramKind, declared_views, diagram_kind, exposed_elements, is_deployment_allocation, is_requirement,
     is_sub_function, why_undrawable,
@@ -48,6 +49,9 @@ pub struct Gaps {
     not_subject: HashMap<NodeId, NodeId>,
     /// Expressions whose units do not agree, and what is wrong.
     wrong_units: HashMap<NodeId, String>,
+    /// Each `satisfy` of a requirement that the model's numbers do not meet, with the
+    /// requirement, or one nested in it, and the figures.
+    not_met: HashMap<NodeId, Vec<(NodeId, String)>>,
 }
 
 impl Gaps {
@@ -67,6 +71,7 @@ impl Gaps {
             same_id,
             not_subject: satisfiers_not_subject(ast, roots),
             wrong_units: crate::model::evaluate::wrong_units(ast, roots),
+            not_met: requirements_not_met(ast, roots),
         }
     }
 }
@@ -124,6 +129,9 @@ pub fn validate(ast: &Ast, root: NodeId, _text: &str, log: &[Logged], gaps: &Gap
         }
         if let Some(subject) = gaps.not_subject.get(&node) {
             warn_not_subject(ast, node, *subject, &mut diagnostics);
+        }
+        for (requirement, figures) in gaps.not_met.get(&node).into_iter().flatten() {
+            warn_not_met(ast, node, *requirement, figures, &mut diagnostics);
         }
         if let Some(message) = gaps.wrong_units.get(&node) {
             diagnostics.push(Diagnostic {
@@ -936,6 +944,42 @@ fn warn_not_subject(ast: &Ast, satisfy: NodeId, subject: NodeId, diagnostics: &m
         offset: ast[satisfy].offset as usize,
         message: format!(
             "{satisfier} satisfies {required}, whose subject is a {subject}, which {satisfier} is not: a satisfy makes its satisfier the requirement's subject. Satisfy it in {subject}, or in what specializes it, and give {satisfier} a requirement derived from it to satisfy."
+        ),
+    });
+}
+
+/// Each `satisfy` that the model's own numbers contradict: it asserts that the
+/// requirement holds (§7.21.4), and with the values it gives, a constraint does not.
+fn requirements_not_met(ast: &Ast, roots: &[NodeId]) -> HashMap<NodeId, Vec<(NodeId, String)>> {
+    let mut found: HashMap<NodeId, Vec<(NodeId, String)>> = HashMap::new();
+    for ((satisfy, requirement), verdict) in verdicts(ast, roots) {
+        if verdict.outcome == Outcome::NotMet {
+            found.entry(satisfy).or_default().push((requirement, verdict.figures));
+        }
+    }
+    // As declared, since a map has no order.
+    for requirements in found.values_mut() {
+        requirements.sort_by_key(|(requirement, _)| ast[*requirement].offset);
+    }
+    found
+}
+
+fn warn_not_met(ast: &Ast, satisfy: NodeId, requirement: NodeId, figures: &str, diagnostics: &mut Vec<Diagnostic>) {
+    let named = effective_name(ast, requirement).map_or("a requirement".to_string(), |name| format!("'{name}'"));
+    let satisfier = match ast.child(satisfy, Prop::Satisfier) {
+        Some(end) => format!("'{}'", written_chain(ast, end)),
+        None => ast[satisfy]
+            .parent
+            .and_then(|owner| effective_name(ast, owner))
+            .map_or("What satisfies it".to_string(), |name| format!("'{name}'")),
+    };
+    diagnostics.push(Diagnostic {
+        code: "requirement-not-met",
+        rule: None,
+        severity: Severity::Warning,
+        offset: ast[satisfy].offset as usize,
+        message: format!(
+            "{satisfier} does not meet {named}: {figures}. Change the design, or the value if it is wrong; the requirement only with those who own it."
         ),
     });
 }
