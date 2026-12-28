@@ -165,7 +165,8 @@ What the system shall do, and how well, each requirement stated once. The use
 cases say what people ask for; the requirements add what a reviewer can check:
 within 60 s, at least 1.5 L, 99.9 % of every month. Not a diagram but a
 specification, a heading and a box for each, and a traceability table for each
-section, of what satisfies and verifies each.
+section: who is responsible for each requirement, what satisfies it, whether
+the model's numbers meet it, and what verifies it.
 
 Like a use case, a requirement is stated of the system as a black box and
 names no part or program: the machine shall hold at least 1.5 L of water, not

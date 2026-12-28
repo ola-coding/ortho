@@ -15,13 +15,13 @@ How ortho works inside, and why. For using it, see [README.md](README.md).
 ```
 
 ortho is one Rust binary with no runtime, reached only through the commands in
-`src/main.rs`: `render`, `check` (`src/check.rs`), `site` (`src/site/`),
-`lsp` (`src/lsp/`), `init` (`src/init/`) and `import` (`src/import/`). The library in `src/lib.rs` serves the tests and
-`xtask/`. `src/model/views.rs` says which diagram a view is and names its
-file, and `src/pipeline.rs` runs that diagram's extractor, layout and
-renderer on what the view exposes. A `GridView` of requirements is written as
-Markdown, with no layout (`src/diagrams/requirements.rs`,
-`src/render/requirements.rs`).
+`src/main.rs`: `render`, `check` (`src/check.rs`), `site` (`src/site/`), `lsp`
+(`src/lsp/`), `init` (`src/init/`) and `import` (`src/import/`). The library
+in `src/lib.rs` serves the tests and `xtask/`. `src/model/views.rs` says which
+diagram a view is and names its file, and `src/pipeline.rs` runs that
+diagram's extractor, layout and renderer on what the view exposes. A
+`GridView` of requirements is written as Markdown, with no layout
+(`src/diagrams/requirements.rs`, `src/render/requirements.rs`).
 
 - **The parser is ortho's own,** written from the OMG specification, not
   copied from the EPL-licensed pilot implementation: `sysml-v2-lsp` offers no
@@ -72,15 +72,15 @@ skipped with the reason (`why_undrawable`). Variability, `variation` and
 `variant` (§7.6), is parsed but not yet read.
 
 **Units** (`src/model/evaluate.rs`). Expressions are evaluated with the
-standard library's units, which `cargo xtask library-units` reads with
-ortho's parser into `src/model/units.rs`, facts only: each unit's names,
-dimension and size in the coherent SI unit, and each quantity's dimension and
-unit type, by which a fix suggests a unit people use (`EVERYDAY_UNITS`:
-litres before `m^3`). It leaves out eight units whose value OMG's library
-gives another dimension than their type, and puts right the tonne and the
-astronomical unit, which it gives a factor 10⁶ and 10¹¹ out. A unit of the
-wrong kind is a warning, not an error (decided with Ola on 2026-12-26):
-SysML v2 makes such a value fail its type, but OMG's pilot implementation does not check it.
+standard library's units, which `cargo xtask library-units` reads with ortho's
+parser into `src/model/units.rs`, facts only: each unit's names, dimension and
+size in the coherent SI unit, and each quantity's dimension and unit type, by
+which a fix suggests a unit people use (`EVERYDAY_UNITS`: litres before
+`m^3`). It leaves out eight units whose value OMG's library gives another
+dimension than their type, and puts right the tonne and the astronomical unit,
+which it gives a factor 10⁶ and 10¹¹ out. A unit of the wrong kind is a
+warning, not an error (decided with Ola on 2026-12-26): SysML v2 makes such a
+value fail its type, but OMG's pilot implementation does not check it.
 
 **Requirements met** (`src/model/verdict.rs`). A `satisfy` asserts that its
 requirement holds, so its constraints are evaluated with the values its body
@@ -259,10 +259,11 @@ first, and it writes over nothing.
   `#refinement`, and a test case's *verifies* as a `verification def` whose
   objective verifies the requirement. DOORS's *Satisfies* between
   requirements, from a lower level to the one above, is a derivation too,
-  since in SysML v2 the design satisfies a requirement; the report says so. A planned *Verification Method* is a
-  case of its own, `'Verify KET-12'`, unless a test case in the file verifies
-  the requirement, since SysML v2 puts the method on the case. Every other
-  link, attribute and picture is left out, and said.
+  since in SysML v2 the design satisfies a requirement; the report says so. A
+  planned *Verification Method* is a case of its own, `'Verify KET-12'`,
+  unless a test case in the file verifies the requirement, since SysML v2 puts
+  the method on the case. Every other link, attribute and picture is left out,
+  and said.
 - **A sheet is a specification,** with no standard to follow: `table.rs`
   finds the header row, in the first 20, by a column for the text, such as
   *Requirement*, and the others by their English headers: ID, title,
@@ -558,6 +559,11 @@ Done:
   machine's parts no longer satisfy the machine's requirements, and
   `satisfier-not-subject` warns of one that does. The standard comes before
   the six views and ortho's conventions (decided with Ola).
+- [x] **The examples reviewed** (2026-12-28) against the standard and the rules
+  above: in all three the system satisfies its requirements and allocates
+  them, and requirements with figures have constraints. Mistakes no tool finds
+  are gone too, such as an availability beyond what the AWS services it needs
+  promise together.
 - [x] **Who is responsible for a requirement,** under *Allocated to* in the
   table (decided with Ola on 2026-12-28), as SysML v2's Annex A allocates one:
   the machine satisfies its requirements, so the table no longer named the

@@ -130,7 +130,7 @@ fn warns_of_a_requirement_nothing_satisfies_once_the_model_has_a_solution_view()
     assert_eq!(
         reported(&workspace, Severity::Warning),
         [
-            "No part or module of the implementation or physical view satisfies 'dryRunCutoff'. Satisfy it, or a requirement it is in, by the one that meets it."
+            "Nothing satisfies 'dryRunCutoff'. Satisfy it, or a requirement it is in, by what it is a requirement of: the system, or for a derived one its part."
         ]
     );
     // Without a solution view, the requirements wait for one.

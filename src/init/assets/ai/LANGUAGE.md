@@ -720,16 +720,16 @@ give its ID to another: a document that cites `REQ-1.2` has to find the same
 requirement next year. ortho warns of a requirement a table lists with no ID,
 or with another's.
 
-**Satisfying.** A part or module names the requirements it meets with
-`satisfy`, beside the functions it `perform`s. Satisfying a requirement
-satisfies those nested in it, *through* it. A `satisfy` makes its part the
+**Satisfying.** The system's part def names each of its requirements with
+`satisfy`, and a part those derived for it. A `satisfy` makes what it is in the
 requirement's subject (§8.4.17.3), and a requirement nested in another
-without a subject of its own has the other's (§7.21.2): so the machine
-satisfies a requirement whose subject is the machine, and a part meets its
-share through a requirement derived for it. Once a model declares a
-`GridView` and an implementation or physical view, ortho warns of each
-requirement listed that nothing satisfies. A `satisfy` of anything but a
-requirement is an error.
+without a subject of its own has the other's (§7.21.2): so a part that
+satisfied a requirement of the machine would be that machine. Satisfying a
+requirement satisfies those nested in it, *through* it. In a model of software
+alone, define the system from its modules in a package of its own, which no
+view exposes, as the web shop does. Once a model declares a `GridView` and an
+implementation or physical view, ortho warns of each requirement listed that
+nothing satisfies. A `satisfy` of anything but a requirement is an error.
 
 **Checking the numbers.** Give a requirement's attributes their values where
 it is satisfied, as §7.21.4 does, and ortho checks its constraints with them:
@@ -764,8 +764,8 @@ hold. In the braces, a name the requirement has is the requirement's:
 by its path. A value read through the subject, `machine.width`, is not
 followed yet.
 
-**Allocating.** Where the system satisfies a requirement, `allocate 'Water
-capacity' to tank;` says which part is responsible for it (§7.15). It does
+**Allocating.** `allocate 'Water capacity' to tank;` beside the system's
+`satisfy` says which part is responsible for the requirement (§7.15). It does
 not say that the part meets it: that is the `satisfy`. An `allocate` ends at a
 usage, never a definition, so allocate to a module where its usage is, in the
 deployment view's `part sw`. No diagram draws it.
@@ -923,7 +923,7 @@ does, and the JSON gives it as `"rule"`.
 | `unhosted-software` | warning | No deployment view [allocates](VIEWS.md#deployment-view) a module to a host. | |
 | `allocated-module-not-drawn` | warning | A [deployment](VIEWS.md#deployment-view) allocates a module the implementation view does not draw. | |
 | `allocated-part-not-drawn` | warning | A [deployment](VIEWS.md#deployment-view) allocates to a part the physical view does not draw. | |
-| `unsatisfied-requirement` | warning | No part or module [satisfies](VIEWS.md#requirements) a requirement. | |
+| `unsatisfied-requirement` | warning | Nothing [satisfies](#requirements) a requirement. | |
 | `unverified-requirement` | warning | No verification case [verifies](VIEWS.md#requirements) a requirement. | |
 | `satisfier-not-subject` | warning | A part or module [satisfies](#requirements) a requirement whose subject it is not, such as one whose subject is the machine. | |
 | `wrong-unit` | warning | A value's [unit](#the-standard-library) is of another dimension than its type, `capacity : VolumeValue = 1.9 [kg]`, or a comparison, sum or difference has sides of two dimensions, or nothing names the unit, `1.9 [l]`. | |

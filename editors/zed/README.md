@@ -18,7 +18,8 @@ It is made for models that AI agents write and people review.
   Nomograph's [tree-sitter-sysml](https://gitlab.com/nomograph/tree-sitter-sysml), MIT.
 - **A live preview.** Open a `.sysml` file and the model's diagrams open in
   your browser, a tab for each kind of view, drawn again as you type. The
-  requirements are a tab of their own, a table as GitHub shows it. Open or
+  requirements are a tab of their own, a table as GitHub shows it, which says who
+  is responsible for each and whether the model's own numbers meet it. Open or
   edit a file of another model and the page turns to it. Close the page, and
   the next model file you open opens it again. While the model has a problem
   the last views stay, faded, with the problem above them.
@@ -32,9 +33,10 @@ It is made for models that AI agents write and people review.
   Click the box and the same tab shows that level; the path above the
   diagram leads back up.
 - **Problems as you type,** in every file of the model, not only the one
-  open: a name that does not resolve, a syntax error, or two views that
-  disagree, such as a function nothing performs. Zed's project diagnostics
-  list them all.
+  open: a name that does not resolve, a syntax error, two views that
+  disagree, such as a function nothing performs, a value with the wrong unit,
+  or a requirement the numbers do not meet. Zed's project diagnostics list
+  them all.
 - **Go to definition** (F12) from any name, in whichever file declares it,
   each segment of a chain such as `beverage.prepareCoffee.grindBeans`
   included.
@@ -55,6 +57,7 @@ In Zed's terminal:
 ```sh
 ortho init                           # AI instructions, into this folder
 ortho init --example coffee-machine  # and an example model, or survey-drone, or web-shop
+ortho import list.xlsx -o model      # requirements from Excel, CSV, DOORS or Polarion
 ```
 
 The AI instructions are a skill for Claude Code, instructions for GitHub

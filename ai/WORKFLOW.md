@@ -11,7 +11,7 @@ A model answers its questions in this order, one view each:
 1. **Use case view:** what people ask the system for, and who asks.
 2. **Requirements:** what the system shall do, and how well, listed by a `GridView`, each with an ID that says where it sits, `<'REQ-1.2'>` inside `<'REQ-1'>`, a title in plain words, `'Heat-up time'`, and one statement in an EARS pattern, always with *shall*: *The machine shall …*, *When …*, *While …*, *Where …* or *If … then …*. Like a use case, a requirement names no part or program. Requirements kept in DOORS, Polarion, another tool or a spreadsheet come in once, `ortho import export.reqifz -o model` or `ortho import list.xlsx -o model`, and are edited here from then on.
 3. **Logical view:** what the system does, as trees of functions, each refining the use case it details, and the states it runs them in. A function names what is done, never what does it.
-4. **Implementation view** and **physical view:** the software modules and the hardware parts, each naming the functions it realizes with `perform` and the requirements it meets with `satisfy`; a requirement whose subject is the system is satisfied by the system, and `allocate` says which part or module is responsible for it. Where the requirement has a constraint and the design a figure, bind it there, `satisfy 'Water capacity' { attribute :>> capacity = water.tank.capacity; }`, and `ortho check` compares them. Use a figure the design has, never one made up to pass; if it is not met, say so rather than change the requirement.
+4. **Implementation view** and **physical view:** the software modules and the hardware parts, each naming the functions it realizes with `perform`. The system's part def, which holds them, names each of its requirements with `satisfy`, and with `allocate` the part or module responsible; a part satisfies only a requirement derived for it. Where the requirement has a constraint and the design a figure, bind it there, `satisfy 'Water capacity' { attribute :>> capacity = water.tank.capacity; }`, and `ortho check` compares them. Use a figure the design has, never one made up to pass; if it is not met, say so rather than change the requirement.
 5. **Deployment view:** which computer runs which software, and beside it the requirements allocated to software.
 6. **Process view:** one scenario at a time, who sends what to whom.
 
@@ -37,10 +37,10 @@ ortho check <model folder>
 It writes nothing, prints each problem with its file, line and code, such as `[unrefined-use-case]`, and exits 0 only when there is no error or warning; `--format json` gives the problems as JSON. To see the diagrams, run `ortho render <model folder> -o <a temporary folder>`; render into the model's own folder only when asked to update its diagrams.
 
 - **Errors** are what SysML v2 forbids, or a name that resolves to nothing. ortho draws nothing until they are fixed.
-- **Warnings** are views that disagree, or a requirement without an ID. The model draws, but it is not finished.
+- **Warnings** are views that disagree, a requirement without an ID or that nothing satisfies, a value with the wrong unit or none, or a requirement the model's numbers do not meet. The model draws, but it is not finished.
 - **Notes** pass the check. A view *too wide for landscape A4*, or too tall, cannot be read: split it into levels as above, or side by side. Never merge, shorten, rename or delete model elements to make it fit: the model is the truth, and a view is a window onto part of it. A view *ortho does not draw* is valid SysML v2.
 
-Fix every error and every warning before you finish, and split every view too big for its page. If you leave one, say which one and why.
+Fix every error and every warning before you finish, and split every view too big for its page. If you leave one, say which one and why. One to leave is `requirement-not-met`, unless a figure was mistyped: it is a finding, not a slip. Report the requirement and both figures, and let people decide whether the design or the requirement changes.
 
 ## Fix the cause, not the line
 
