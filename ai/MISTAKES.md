@@ -146,6 +146,35 @@ package Hardware {
 }
 ```
 
+### A value with no unit
+
+A number with no unit is of no dimension: a quantity's value needs a unit of
+the quantity's dimension.
+
+```sysml wrong
+package Hardware {
+    private import ISQ::*;
+    private import SI::*;
+
+    part def Tank {
+        attribute capacity : VolumeValue = 1.9;
+    }
+}
+```
+
+ortho prints: `'capacity' is typed by VolumeValue, but 1.9 has no unit. Give it one typed by VolumeUnit, such as mL, L or m^3. [wrong-unit]`
+
+```sysml
+package Hardware {
+    private import ISQ::*;
+    private import SI::*;
+
+    part def Tank {
+        attribute capacity : VolumeValue = 1.9 [L];
+    }
+}
+```
+
 ## Typing and references
 
 ### A part typed by an action

@@ -31,11 +31,12 @@ package Hardware {
 }
 ```
 
-Attribute types are not resolved, but import the library packages they come
-from anyway, so that other tools find them: `ScalarValues` for `Real`,
-`String`, `Integer` and `Boolean`, `ISQ` for quantities such as `MassValue`,
-and `SI` for units such as `[g]`, `[mm]` and `['°C']`. A value with its unit,
-`capacity : VolumeValue = 1.9 [L]`, says more than a unit in the name.
+Import the library packages that attribute types and units come from, so
+that ortho and other tools find them: `ScalarValues` for `Real`, `String`,
+`Integer` and `Boolean`, `ISQ` for quantities such as `MassValue`, and `SI`
+for units such as `[g]`, `[mm]` and `['°C']`. A value with its unit,
+`capacity : VolumeValue = 1.9 [L]`, says more than a unit in the name, and
+ortho checks the [unit](#the-standard-library) against the type.
 
 **Definitions and usages** (§7.6). `part def Motor` defines a kind of part;
 `part motor : Motor` uses one, optionally with a multiplicity: `[4]`,
@@ -807,8 +808,8 @@ package SystemRequirements {
 Every other definition and usage, from calculations to metadata, parses, but
 no view draws it, and what it names is kept as written rather
 than checked. So are values and expressions (KerML §8.2.5.8), `mass = 1500
-[kg]`, which no view evaluates; the table of requirements shows a
-requirement's as written.
+[kg]`, but for their [units](#the-standard-library); the table of
+requirements shows a requirement's as written.
 
 ## The standard library
 
@@ -816,6 +817,32 @@ ortho does not load the standard library, so importing one of its packages
 imports nothing. It knows the library's names, though, so a model may name a
 library element, such as a part typed `SpatialItems::SpatialItem`; a name the
 library does not have is an error.
+
+It knows the library's units too, those of `SI` and `USCustomaryUnits`, and
+the dimension of each quantity of `ISQ`, so it reads `1.5 [kW]` as 1500 W
+wherever an import makes `kW` visible. It warns of a unit of the wrong kind:
+a value of another dimension than its feature's type, or than the type of
+what the feature redefines or subsets, as `:>> limit` or `:> mass`; and a
+comparison, sum or difference of two dimensions. A number with no unit is of
+none. It warns too of a unit nothing names where it is written, such as `[l]`
+for `[L]`, or one whose package is not imported.
+
+A unit made of others needs no name of its own, `5 [N*m]` or `90 [km/h]`. The
+library has few with a prefix, `kW` but no `kHz` or `ms`, so declare those you
+need, as OMG's own models do, once, in a package the others import:
+
+```sysml
+package Radio {
+    private import ISQ::*;
+    private import SI::*;
+
+    attribute <GHz> gigahertz : FrequencyUnit = giga*Hz;
+
+    part def Transceiver {
+        attribute band : FrequencyValue = 2.4 [GHz];
+    }
+}
+```
 
 ## Problem codes
 
@@ -855,6 +882,7 @@ does, and the JSON gives it as `"rule"`.
 | `unsatisfied-requirement` | warning | No part or module [satisfies](VIEWS.md#requirements) a requirement. | |
 | `unverified-requirement` | warning | No verification case [verifies](VIEWS.md#requirements) a requirement. | |
 | `satisfier-not-subject` | warning | A part or module [satisfies](#requirements) a requirement whose subject it is not, such as one whose subject is the machine. | |
+| `wrong-unit` | warning | A value's [unit](#the-standard-library) is of another dimension than its type, `capacity : VolumeValue = 1.9 [kg]`, or a comparison, sum or difference has sides of two dimensions, or nothing names the unit, `1.9 [l]`. | |
 | `view-too-big` | note | A view is too big to read on landscape A4: [split it into levels](VIEWS.md#levels-and-layers). | |
 | `view-kind-not-drawn` | note | A view is of a kind ortho does not [draw](#views). | |
 
