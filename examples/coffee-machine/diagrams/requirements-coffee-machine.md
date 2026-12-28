@@ -8,7 +8,7 @@ What the coffee machine shall do for a household making espresso and cappuccino 
 
 ## SystemRequirements
 
-Stated of the machine as a black box, like the use cases: no part or program is named here. A \`satisfy\` makes its part the requirement's subject, so the machine satisfies a requirement whose subject is the machine, and a part or module one with no subject, or derived for it, where it is declared, beside its \`perform\`.
+Stated of the machine as a black box, like the use cases: no part or program is named here. A \`satisfy\` makes its part the requirement's subject, so the machine satisfies these, and an \`allocate\` says which part or module is responsible. A part satisfies only the requirements derived for it, at the end.
 
 ### Espresso time
 
@@ -46,11 +46,19 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 |:---|:---|:---|:---|
 | REQ-1.3 | While it extracts a shot, the machine shall hold the pressure at the coffee bed at 9 bar, plus or minus 1 bar. | Espresso is extracted at about 9 bar: much less leaves it thin, much more makes it bitter. | — |
 
+| Subject | Attributes | Require constraints |
+|:---|:---|:---|
+| `machine : CoffeeMachine` | `pressure : PressureValue` | `pressure >= 8E5 [Pa] and pressure <= 10E5 [Pa]` |
+
 ### Freshly ground coffee
 
 | ID | Statement | Rationale | Status |
 |:---|:---|:---|:---|
 | REQ-2 | When it brews a shot, the machine shall first grind whole beans for it. | Ground coffee loses most of its aroma within a quarter of an hour. | — |
+
+| Subject |
+|:---|
+| `machine : CoffeeMachine` |
 
 ### Dose range
 
@@ -67,6 +75,10 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 | ID | Statement | Rationale | Status |
 |:---|:---|:---|:---|
 | REQ-4 | The machine shall froth milk drawn straight from the user's own carton. | A milk container has to be emptied, cleaned and kept cold every day; a tube in the carton needs only a rinse. | — |
+
+| Subject |
+|:---|
+| `machine : CoffeeMachine` |
 
 ### Water capacity
 
@@ -92,13 +104,21 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 
 | ID | Statement | Status |
 |:---|:---|:---|
-| REQ-7 | The machine shall let the user choose an espresso or a cappuccino on a touch display at least 100 mm across. | TBR |
+| REQ-7 | The machine shall let the user choose an espresso or a cappuccino on a touch display at least 100 mm in diagonal. | TBR |
+
+| Subject | Attributes | Require constraints |
+|:---|:---|:---|
+| `machine : CoffeeMachine` | `diagonal : LengthValue` | `diagonal >= 100 [mm]` |
 
 ### Safety
 
 | ID | Statement | Status |
 |:---|:---|:---|
 | REQ-8 | The machine shall protect its user, and itself, from hot water, steam and overheating. | — |
+
+| Subject |
+|:---|
+| `machine : CoffeeMachine` |
 
 #### Brew group interlock
 
@@ -110,7 +130,7 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 
 | ID | Statement | Rationale | Status |
 |:---|:---|:---|:---|
-| REQ-8.2 | If no water flows through the heater, then the machine shall switch the heater off within 2 s. | Heated dry, a thermoblock overheats within seconds and can damage the machine. | — |
+| REQ-8.2 | If no water flows while it heats, then the machine shall stop heating within 2 s. | Heated dry, the machine overheats within seconds and is damaged. | — |
 
 | Defined by | Subject | Attributes | Require constraints |
 |:---|:---|:---|:---|
@@ -176,26 +196,26 @@ What each part shall do, derived from what the machine shall do.
 
 | ID | Requirement | Allocated to | Satisfied by | Verified by |
 |:---|:---|:---|:---|:---|
-| [REQ-1](#espresso-time) | Espresso time | — | [CoffeeMachine](../physical.sysml#L215): no value for actual | [Espresso timing test](../verification.sysml#L11) (Test) |
-| [REQ-1.1](#heat-up-time) | &emsp;Heat-up time | [Thermoblock](../physical.sysml#L73) | through [REQ-1](#espresso-time): no value for actual | [Espresso timing test](../verification.sysml#L11) (Test) |
-| [REQ-1.2](#brew-temperature) | &emsp;Brew temperature | [TemperatureController](../implementation.sysml#L108) | through [REQ-1](#espresso-time): no value for temperature | [Brew test](../verification.sysml#L22) (Test) |
-| [REQ-1.3](#brew-pressure) | &emsp;Brew pressure | [WaterPump](../physical.sysml#L63) | through [REQ-1](#espresso-time) | [Brew test](../verification.sysml#L22) (Test) |
-| [REQ-2](#freshly-ground-coffee) | Freshly ground coffee | — | [RecipeEngine](../implementation.sysml#L88), [Grinder](../physical.sysml#L92) | [Grind and dose test](../verification.sysml#L33) (Test) |
-| [REQ-3](#dose-range) | Dose range | [BrewController](../implementation.sysml#L115), [BrewUnit](../physical.sysml#L103) | [CoffeeMachine](../physical.sysml#L215): no value for dose | [Grind and dose test](../verification.sysml#L33) (Test) |
-| [REQ-4](#milk-from-the-carton) | Milk from the carton | — | [MilkTube](../physical.sysml#L115), [SteamWand](../physical.sysml#L126) | [Milk and menu demonstration](../verification.sysml#L45) (Demonstration) |
-| [REQ-5](#water-capacity) | Water capacity | [WaterTank](../physical.sysml#L56) | [CoffeeMachine](../physical.sysml#L215): met, 1.9 L ≥ 1.5 L | [Capacity inspection](../verification.sysml#L56) (Inspection) |
-| [REQ-6](#bean-capacity) | Bean capacity | [BeanHopper](../physical.sysml#L85) | [CoffeeMachine](../physical.sysml#L215): met, 280 g ≥ 250 g | [Capacity inspection](../verification.sysml#L56) (Inspection) |
-| [REQ-7](#choice-of-beverage) | Choice of beverage | — | [UiApp](../implementation.sysml#L78), [TouchDisplay](../physical.sysml#L150) | [Milk and menu demonstration](../verification.sysml#L45) (Demonstration) |
-| [REQ-8](#safety) | Safety | — | [CoffeeMachine](../physical.sysml#L215) | [Safety test](../verification.sysml#L67) (Test) |
-| [REQ-8.1](#brew-group-interlock) | &emsp;Brew group interlock | — | [BrewController](../implementation.sysml#L115) | [Safety test](../verification.sysml#L67) (Test) |
-| [REQ-8.2](#dry-run-cut-off) | &emsp;Dry-run cut-off | [TemperatureController](../implementation.sysml#L108) | through [REQ-8](#safety): no value for actual | [Safety test](../verification.sysml#L67) (Test) |
-| [REQ-9](#mains-power) | Mains power | [MainsSupply](../physical.sysml#L159) | [CoffeeMachine](../physical.sysml#L215): no value for actual | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
-| [REQ-10](#machine-width) | Machine width | — | [CoffeeMachine](../physical.sysml#L215): met, 280 mm ≤ 300 mm | [Capacity inspection](../verification.sysml#L56) (Inspection) |
+| [REQ-1](#espresso-time) | Espresso time | — | [CoffeeMachine](../physical.sysml#L212): no value for actual | [Espresso timing test](../verification.sysml#L13) (Test) |
+| [REQ-1.1](#heat-up-time) | &emsp;Heat-up time | [Thermoblock](../physical.sysml#L74) | through [REQ-1](#espresso-time): no value for actual | [Espresso timing test](../verification.sysml#L13) (Test) |
+| [REQ-1.2](#brew-temperature) | &emsp;Brew temperature | [TemperatureController](../implementation.sysml#L104) | through [REQ-1](#espresso-time): no value for temperature | [Brew test](../verification.sysml#L24) (Test) |
+| [REQ-1.3](#brew-pressure) | &emsp;Brew pressure | [WaterPump](../physical.sysml#L64) | through [REQ-1](#espresso-time): no value for pressure | [Brew test](../verification.sysml#L24) (Test) |
+| [REQ-2](#freshly-ground-coffee) | Freshly ground coffee | [RecipeEngine](../implementation.sysml#L86), [Grinder](../physical.sysml#L93) | [CoffeeMachine](../physical.sysml#L212) | [Grind and dose test](../verification.sysml#L35) (Test) |
+| [REQ-3](#dose-range) | Dose range | [BrewController](../implementation.sysml#L111), [BrewUnit](../physical.sysml#L103) | [CoffeeMachine](../physical.sysml#L212): no value for dose | [Grind and dose test](../verification.sysml#L35) (Test) |
+| [REQ-4](#milk-from-the-carton) | Milk from the carton | [MilkTube](../physical.sysml#L115), [SteamWand](../physical.sysml#L125) | [CoffeeMachine](../physical.sysml#L212) | [Milk and menu demonstration](../verification.sysml#L47) (Demonstration) |
+| [REQ-5](#water-capacity) | Water capacity | [WaterTank](../physical.sysml#L57) | [CoffeeMachine](../physical.sysml#L212): met, 1.9 L ≥ 1.5 L | [Capacity inspection](../verification.sysml#L58) (Inspection) |
+| [REQ-6](#bean-capacity) | Bean capacity | [BeanHopper](../physical.sysml#L86) | [CoffeeMachine](../physical.sysml#L212): met, 280 g ≥ 250 g | [Capacity inspection](../verification.sysml#L58) (Inspection) |
+| [REQ-7](#choice-of-beverage) | Choice of beverage | [UiApp](../implementation.sysml#L77), [TouchDisplay](../physical.sysml#L148) | [CoffeeMachine](../physical.sysml#L212): met, 109 mm ≥ 100 mm | [Milk and menu demonstration](../verification.sysml#L47) (Demonstration) |
+| [REQ-8](#safety) | Safety | — | [CoffeeMachine](../physical.sysml#L212) | [Safety test](../verification.sysml#L69) (Test) |
+| [REQ-8.1](#brew-group-interlock) | &emsp;Brew group interlock | [BrewController](../implementation.sysml#L111) | through [REQ-8](#safety) | [Safety test](../verification.sysml#L69) (Test) |
+| [REQ-8.2](#dry-run-cut-off) | &emsp;Dry-run cut-off | [TemperatureController](../implementation.sysml#L104) | through [REQ-8](#safety): no value for actual | [Safety test](../verification.sysml#L69) (Test) |
+| [REQ-9](#mains-power) | Mains power | [MainsSupply](../physical.sysml#L156) | [CoffeeMachine](../physical.sysml#L212): no value for actual | [Power analysis](../verification.sysml#L81) (Analysis, Test) |
+| [REQ-10](#machine-width) | Machine width | — | [CoffeeMachine](../physical.sysml#L212): met, 280 mm ≤ 300 mm | [Capacity inspection](../verification.sysml#L58) (Inspection) |
 
 ### Part requirements
 
 | ID | Requirement | Derived from | Satisfied by | Verified by |
 |:---|:---|:---|:---|:---|
-| [PART-1](#heater-power) | Heater power | [REQ-9](#mains-power) | [Thermoblock](../physical.sysml#L73): no value for actual | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
-| [PART-2](#pump-power) | Pump power | [REQ-9](#mains-power) | [WaterPump](../physical.sysml#L63): no value for actual | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
-| [PART-3](#grind-time) | Grind time | [REQ-1](#espresso-time) | [Grinder](../physical.sysml#L92): no value for actual | [Grind and dose test](../verification.sysml#L33) (Test) |
+| [PART-1](#heater-power) | Heater power | [REQ-9](#mains-power) | [Thermoblock](../physical.sysml#L74): no value for actual | [Power analysis](../verification.sysml#L81) (Analysis, Test) |
+| [PART-2](#pump-power) | Pump power | [REQ-9](#mains-power) | [WaterPump](../physical.sysml#L64): no value for actual | [Power analysis](../verification.sysml#L81) (Analysis, Test) |
+| [PART-3](#grind-time) | Grind time | [REQ-1](#espresso-time) | [Grinder](../physical.sysml#L93): no value for actual | [Grind and dose test](../verification.sysml#L35) (Test) |

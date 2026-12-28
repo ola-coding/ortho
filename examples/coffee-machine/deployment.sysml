@@ -46,12 +46,15 @@ package Deployment {
     allocate sw.controller.brewController to machine.electronics.controller;
     allocate sw.controller.milkController to machine.electronics.controller;
 
-    // The machine's requirements a control program is responsible for, beside the
+    // The machine's requirements a program is responsible for, beside the
     // parts physical.sysml names. The table of requirements lists both; this
     // file's view does not draw them.
     allocate 'Espresso time'.'Brew temperature' to sw.controller.temperatureController;
-    allocate 'Safety'.'Dry-run cut-off' to sw.controller.temperatureController;
+    allocate 'Freshly ground coffee' to sw.controller.recipeEngine;
     allocate 'Dose range' to sw.controller.brewController;
+    allocate 'Choice of beverage' to sw.display.uiApp;
+    allocate 'Safety'.'Brew group interlock' to sw.controller.brewController;
+    allocate 'Safety'.'Dry-run cut-off' to sw.controller.temperatureController;
 
     view 'Deployment view — Coffee Machine' : GeneralView {
         expose Deployment;

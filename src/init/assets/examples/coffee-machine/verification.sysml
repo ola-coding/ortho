@@ -3,7 +3,9 @@ package SystemVerification {
     doc /* Each verification case names the requirements it shows are met with
          * `verify`, in its objective, and its method with `VerificationMethod`:
          * inspection, analysis, demonstration or test. A test of a requirement
-         * does not verify those nested in it, so each is named on its own. */
+         * does not verify those nested in it, so each is named on its own. The
+         * case's subject becomes that of each requirement it verifies, so one
+         * derived for a part names the part. */
     private import VerificationCases::*;
     private import SystemRequirements::*;
     private import Hardware::CoffeeMachine;
@@ -38,7 +40,7 @@ package SystemVerification {
         objective {
             verify 'Freshly ground coffee';
             verify 'Dose range';
-            verify 'Part requirements'::'Grind time';
+            verify 'Part requirements'::'Grind time' { subject :>> grinder = machine.coffee.grinder; }
         }
     }
 
@@ -83,8 +85,8 @@ package SystemVerification {
         subject machine : CoffeeMachine;
         objective {
             verify 'Mains power';
-            verify 'Part requirements'::'Heater power';
-            verify 'Part requirements'::'Pump power';
+            verify 'Part requirements'::'Heater power' { subject :>> thermoblock = machine.water.heater; }
+            verify 'Part requirements'::'Pump power' { subject :>> pump = machine.water.pump; }
         }
     }
 }

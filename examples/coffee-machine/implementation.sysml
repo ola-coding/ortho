@@ -71,14 +71,12 @@ package Application {
          * other way round: on the control, and on the platform for its screens and
          * its link, past the control. */
     private import Functions::*;
-    private import SystemRequirements::*;
     private import Control;
     private import Platform;
 
     part def UiApp {
         doc /* The screens the user picks a beverage on, and the order it sends. */
         perform beverage.controlMachine.selectBeverage;
-        satisfy 'Choice of beverage';
 
         port recipe : ~Apis::RecipeApi;
         port screen : ~Apis::ScreenApi;
@@ -89,7 +87,6 @@ package Application {
         doc /* Offers one API and drives three: the whole of the machine's
              * control is this module calling those. */
         perform beverage.controlMachine.sequenceRecipe;
-        satisfy 'Freshly ground coffee';
 
         port recipe : Apis::RecipeApi;
         port temperature : ~Apis::TemperatureApi;
@@ -102,7 +99,6 @@ package Application {
 package Control {
     doc /* Drives one device each, through its driver. */
     private import Functions::*;
-    private import SystemRequirements::*;
     private import Platform;
 
     part def TemperatureController {
@@ -116,7 +112,6 @@ package Control {
         doc /* Doses, tamps and extracts, and keeps the brew group shut while it
              * is under pressure. */
         perform beverage.prepareCoffee.extractShot;
-        satisfy 'Safety'.'Brew group interlock';
 
         port brew : Apis::BrewApi;
         port devices : ~Apis::DeviceApi;
