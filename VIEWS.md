@@ -169,11 +169,14 @@ satisfies and verifies each.
 
 Like a use case, a requirement is stated of the system as a black box and
 names no part or program: the machine shall hold at least 1.5 L of water, not
-the tank. The part or module that meets it says so, so the requirement
-outlives the design that first met it. Its ID says where it sits, as in OMG's
-own examples: REQ-1.2 is the second in REQ-1. Its name is its title, in plain
-words: *Heat-up time*. A requirement on a lower level, a part's share of the
-machine's power, is derived from the one above it, not nested in it.
+the tank. What meets it says so, so the requirement outlives the design that
+first met it. One whose subject is the system, as a [formal
+part](LANGUAGE.md#requirements) gives it, is met by the system, and a part or
+module meets its share through a requirement derived for it. Its ID says
+where it sits, as in OMG's own examples: REQ-1.2 is the second in REQ-1. Its
+name is its title, in plain words: *Heat-up time*. A requirement on a lower
+level, a part's share of the machine's power, is derived from the one above
+it, not nested in it.
 
 Each statement takes one of the patterns of EARS, the Easy Approach to
 Requirements Syntax, so each says *shall*, and what it depends on comes first:

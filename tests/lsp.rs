@@ -656,7 +656,7 @@ fn the_preview_draws_the_model_again_as_it_is_typed_and_its_table_opens_lines() 
     live.send(&change(&requirements, &text.replace("at least 1.5 L of water", "at least 1.8 L of water")));
     let typed = shows(port, |state| table(state).contains("at least 1.8 L of water"));
     // Its links lead from the folder the page saves to, as `ortho render -o diagrams` writes them.
-    assert!(table(&typed).contains("[WaterTank](../physical.sysml#L"), "{}", table(&typed));
+    assert!(table(&typed).contains("[CoffeeMachine](../physical.sysml#L"), "{}", table(&typed));
 
     // Each requirement opens the line that declares it.
     let at = &typed["requirements"]["byId"]["REQ-5"];
@@ -666,8 +666,8 @@ fn the_preview_draws_the_model_again_as_it_is_typed_and_its_table_opens_lines() 
     assert_eq!(typed["requirements"]["byId"].as_object().unwrap().len(), 18);
 
     // A link in the table opens the line it names; nothing outside the model.
-    let water_tank = std::fs::read_to_string(folder.join("physical.sysml")).unwrap();
-    let declared = water_tank.lines().position(|line| line.contains("part def WaterTank")).unwrap() + 1;
+    let physical = std::fs::read_to_string(folder.join("physical.sysml")).unwrap();
+    let declared = physical.lines().position(|line| line.contains("part def CoffeeMachine")).unwrap() + 1;
     let link = format!("../physical.sysml#L{declared}");
     assert_eq!(post(port, "/open", json!({ "link": link })), json!({ "ok": true }));
     let shown = live.shown();

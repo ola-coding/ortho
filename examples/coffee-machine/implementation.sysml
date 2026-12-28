@@ -107,8 +107,6 @@ package Control {
 
     part def TemperatureController {
         perform beverage.controlMachine.regulateTemperature;
-        satisfy 'Espresso time'.'Brew temperature';
-        satisfy 'Safety'.'Dry-run cut-off';
 
         port temperature : Apis::TemperatureApi;
         port devices : ~Apis::DeviceApi;
@@ -118,7 +116,6 @@ package Control {
         doc /* Doses, tamps and extracts, and keeps the brew group shut while it
              * is under pressure. */
         perform beverage.prepareCoffee.extractShot;
-        satisfy 'Dose range';
         satisfy 'Safety'.'Brew group interlock';
 
         port brew : Apis::BrewApi;

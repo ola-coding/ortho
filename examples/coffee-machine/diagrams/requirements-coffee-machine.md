@@ -8,7 +8,7 @@ What the coffee machine shall do for a household making espresso and cappuccino 
 
 ## SystemRequirements
 
-Stated of the machine as a black box, like the use cases: no part or program is named here. Each part or module that meets a requirement says so where it is declared, with \`satisfy\`, beside its \`perform\`.
+Stated of the machine as a black box, like the use cases: no part or program is named here. A \`satisfy\` makes its part the requirement's subject, so the machine satisfies a requirement whose subject is the machine, and a part or module one with no subject, or derived for it, where it is declared, beside its \`perform\`.
 
 ### Espresso time
 
@@ -18,7 +18,7 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 
 | Defined by | Subject | Attributes | Require constraints |
 |:---|:---|:---|:---|
-| [TimeLimit](../requirements.sysml#L23) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 60 [s]` | `actual <= limit` |
+| [TimeLimit](../requirements.sysml#L25) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 60 [s]` | `actual <= limit` |
 
 #### Heat-up time
 
@@ -28,7 +28,7 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 
 | Defined by | Subject | Attributes | Assume constraints | Require constraints |
 |:---|:---|:---|:---|:---|
-| [TimeLimit](../requirements.sysml#L23) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 30 [s]`<br>`start : CelsiusTemperatureValue` | `start == 20 ['°C']` | `actual <= limit` |
+| [TimeLimit](../requirements.sysml#L25) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 30 [s]`<br>`start : CelsiusTemperatureValue` | `start == 20 ['°C']` | `actual <= limit` |
 
 #### Brew temperature
 
@@ -114,7 +114,7 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 
 | Defined by | Subject | Attributes | Require constraints |
 |:---|:---|:---|:---|
-| [TimeLimit](../requirements.sysml#L23) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 2 [s]` | `actual <= limit` |
+| [TimeLimit](../requirements.sysml#L25) | `machine : CoffeeMachine` | `actual : DurationValue`<br>`limit : DurationValue = 2 [s]` | `actual <= limit` |
 
 ### Mains power
 
@@ -124,7 +124,7 @@ Stated of the machine as a black box, like the use cases: no part or program is 
 
 | Defined by | Subject | Attributes | Require constraints |
 |:---|:---|:---|:---|
-| [PowerLimit](../requirements.sysml#L30) | `machine : CoffeeMachine` | `actual : PowerValue`<br>`limit : PowerValue = 1.5 [kW]` | `actual <= limit` |
+| [PowerLimit](../requirements.sysml#L32) | `machine : CoffeeMachine` | `actual : PowerValue`<br>`limit : PowerValue = 1.5 [kW]` | `actual <= limit` |
 
 ### Machine width
 
@@ -148,7 +148,7 @@ What each part shall do, derived from what the machine shall do.
 
 | Defined by | Subject | Attributes | Require constraints |
 |:---|:---|:---|:---|
-| [PowerLimit](../requirements.sysml#L30) | `thermoblock` | `actual : PowerValue`<br>`limit : PowerValue = 1300 [W]` | `actual <= limit` |
+| [PowerLimit](../requirements.sysml#L32) | `thermoblock` | `actual : PowerValue`<br>`limit : PowerValue = 1300 [W]` | `actual <= limit` |
 
 ### Pump power
 
@@ -158,7 +158,7 @@ What each part shall do, derived from what the machine shall do.
 
 | Defined by | Subject | Attributes | Require constraints |
 |:---|:---|:---|:---|
-| [PowerLimit](../requirements.sysml#L30) | `pump` | `actual : PowerValue`<br>`limit : PowerValue = 60 [W]` | `actual <= limit` |
+| [PowerLimit](../requirements.sysml#L32) | `pump` | `actual : PowerValue`<br>`limit : PowerValue = 60 [W]` | `actual <= limit` |
 
 ### Grind time
 
@@ -168,27 +168,27 @@ What each part shall do, derived from what the machine shall do.
 
 | Defined by | Subject | Attributes | Assume constraints | Require constraints |
 |:---|:---|:---|:---|:---|
-| [TimeLimit](../requirements.sysml#L23) | `grinder` | `actual : DurationValue`<br>`limit : DurationValue = 15 [s]`<br>`dose : MassValue` | `dose == 16 [g]` | `actual <= limit` |
+| [TimeLimit](../requirements.sysml#L25) | `grinder` | `actual : DurationValue`<br>`limit : DurationValue = 15 [s]`<br>`dose : MassValue` | `dose == 16 [g]` | `actual <= limit` |
 
 ## Traceability
 
 | ID | Requirement | Derived from | Satisfied by | Verified by |
 |:---|:---|:---|:---|:---|
-| [REQ-1](#espresso-time) | Espresso time | — | [CoffeeMachine](../physical.sysml#L220) | [Espresso timing test](../verification.sysml#L11) (Test) |
-| [REQ-1.1](#heat-up-time) | &emsp;Heat-up time | — | [Thermoblock](../physical.sysml#L74) | [Espresso timing test](../verification.sysml#L11) (Test) |
-| [REQ-1.2](#brew-temperature) | &emsp;Brew temperature | — | [TemperatureController](../implementation.sysml#L108) | [Brew test](../verification.sysml#L22) (Test) |
-| [REQ-1.3](#brew-pressure) | &emsp;Brew pressure | — | [WaterPump](../physical.sysml#L63) | [Brew test](../verification.sysml#L22) (Test) |
-| [REQ-2](#freshly-ground-coffee) | Freshly ground coffee | — | [RecipeEngine](../implementation.sysml#L88), [Grinder](../physical.sysml#L95) | [Grind and dose test](../verification.sysml#L33) (Test) |
-| [REQ-3](#dose-range) | Dose range | — | [BrewController](../implementation.sysml#L117), [BrewUnit](../physical.sysml#L106) | [Grind and dose test](../verification.sysml#L33) (Test) |
-| [REQ-4](#milk-from-the-carton) | Milk from the carton | — | [MilkTube](../physical.sysml#L119), [SteamWand](../physical.sysml#L130) | [Milk and menu demonstration](../verification.sysml#L45) (Demonstration) |
-| [REQ-5](#water-capacity) | Water capacity | — | [WaterTank](../physical.sysml#L55) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
-| [REQ-6](#bean-capacity) | Bean capacity | — | [BeanHopper](../physical.sysml#L87) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
-| [REQ-7](#choice-of-beverage) | Choice of beverage | — | [UiApp](../implementation.sysml#L78), [TouchDisplay](../physical.sysml#L154) | [Milk and menu demonstration](../verification.sysml#L45) (Demonstration) |
-| [REQ-8](#safety) | Safety | — | [CoffeeMachine](../physical.sysml#L220) | [Safety test](../verification.sysml#L67) (Test) |
-| [REQ-8.1](#brew-group-interlock) | &emsp;Brew group interlock | — | [BrewController](../implementation.sysml#L117) | [Safety test](../verification.sysml#L67) (Test) |
-| [REQ-8.2](#dry-run-cut-off) | &emsp;Dry-run cut-off | — | [TemperatureController](../implementation.sysml#L108) | [Safety test](../verification.sysml#L67) (Test) |
-| [REQ-9](#mains-power) | Mains power | — | [MainsSupply](../physical.sysml#L163) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
-| [REQ-10](#machine-width) | Machine width | — | [CoffeeMachine](../physical.sysml#L220) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
-| [PART-1](#heater-power) | Heater power | [REQ-9](#mains-power) | [Thermoblock](../physical.sysml#L74) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
+| [REQ-1](#espresso-time) | Espresso time | — | [CoffeeMachine](../physical.sysml#L215) | [Espresso timing test](../verification.sysml#L11) (Test) |
+| [REQ-1.1](#heat-up-time) | &emsp;Heat-up time | — | through [REQ-1](#espresso-time) | [Espresso timing test](../verification.sysml#L11) (Test) |
+| [REQ-1.2](#brew-temperature) | &emsp;Brew temperature | — | through [REQ-1](#espresso-time) | [Brew test](../verification.sysml#L22) (Test) |
+| [REQ-1.3](#brew-pressure) | &emsp;Brew pressure | — | through [REQ-1](#espresso-time) | [Brew test](../verification.sysml#L22) (Test) |
+| [REQ-2](#freshly-ground-coffee) | Freshly ground coffee | — | [RecipeEngine](../implementation.sysml#L88), [Grinder](../physical.sysml#L92) | [Grind and dose test](../verification.sysml#L33) (Test) |
+| [REQ-3](#dose-range) | Dose range | — | [CoffeeMachine](../physical.sysml#L215) | [Grind and dose test](../verification.sysml#L33) (Test) |
+| [REQ-4](#milk-from-the-carton) | Milk from the carton | — | [MilkTube](../physical.sysml#L115), [SteamWand](../physical.sysml#L126) | [Milk and menu demonstration](../verification.sysml#L45) (Demonstration) |
+| [REQ-5](#water-capacity) | Water capacity | — | [CoffeeMachine](../physical.sysml#L215) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
+| [REQ-6](#bean-capacity) | Bean capacity | — | [CoffeeMachine](../physical.sysml#L215) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
+| [REQ-7](#choice-of-beverage) | Choice of beverage | — | [UiApp](../implementation.sysml#L78), [TouchDisplay](../physical.sysml#L150) | [Milk and menu demonstration](../verification.sysml#L45) (Demonstration) |
+| [REQ-8](#safety) | Safety | — | [CoffeeMachine](../physical.sysml#L215) | [Safety test](../verification.sysml#L67) (Test) |
+| [REQ-8.1](#brew-group-interlock) | &emsp;Brew group interlock | — | [BrewController](../implementation.sysml#L115) | [Safety test](../verification.sysml#L67) (Test) |
+| [REQ-8.2](#dry-run-cut-off) | &emsp;Dry-run cut-off | — | through [REQ-8](#safety) | [Safety test](../verification.sysml#L67) (Test) |
+| [REQ-9](#mains-power) | Mains power | — | [CoffeeMachine](../physical.sysml#L215) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
+| [REQ-10](#machine-width) | Machine width | — | [CoffeeMachine](../physical.sysml#L215) | [Capacity inspection](../verification.sysml#L56) (Inspection) |
+| [PART-1](#heater-power) | Heater power | [REQ-9](#mains-power) | [Thermoblock](../physical.sysml#L73) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
 | [PART-2](#pump-power) | Pump power | [REQ-9](#mains-power) | [WaterPump](../physical.sysml#L63) | [Power analysis](../verification.sysml#L79) (Analysis, Test) |
-| [PART-3](#grind-time) | Grind time | [REQ-1](#espresso-time) | [Grinder](../physical.sysml#L95) | [Grind and dose test](../verification.sysml#L33) (Test) |
+| [PART-3](#grind-time) | Grind time | [REQ-1](#espresso-time) | [Grinder](../physical.sysml#L92) | [Grind and dose test](../verification.sysml#L33) (Test) |

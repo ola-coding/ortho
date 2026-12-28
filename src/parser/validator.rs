@@ -17,7 +17,7 @@ use crate::model::graph::effective_name;
 use crate::model::library::{LIBRARY, LibraryPackage};
 use crate::model::packages::{collect_packages, exposed_members};
 use crate::model::views::{
-    DiagramKind, declared_views, diagram_kind, exposed_elements, is_sub_function, why_undrawable,
+    DiagramKind, declared_views, diagram_kind, exposed_elements, is_requirement, is_sub_function, why_undrawable,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -43,6 +43,8 @@ pub struct Gaps {
     /// Requirements a table lists without an ID, and those with the ID of one before them.
     without_id: HashSet<NodeId>,
     same_id: HashMap<NodeId, NodeId>,
+    /// Each `satisfy` whose satisfier is not the requirement's subject, with the subject's type.
+    not_subject: HashMap<NodeId, NodeId>,
 }
 
 impl Gaps {
@@ -60,6 +62,7 @@ impl Gaps {
             unverified: unverified_requirements(ast, roots),
             without_id,
             same_id,
+            not_subject: satisfiers_not_subject(ast, roots),
         }
     }
 }
@@ -114,6 +117,9 @@ pub fn validate(ast: &Ast, root: NodeId, _text: &str, log: &[Logged], gaps: &Gap
         }
         if let Some(first) = gaps.same_id.get(&node) {
             warn_same_id(ast, node, *first, &mut diagnostics);
+        }
+        if let Some(subject) = gaps.not_subject.get(&node) {
+            warn_not_subject(ast, node, *subject, &mut diagnostics);
         }
         match ast[node].ty {
             Type::ConnectorEnd if !is_unchecked_end_reference(ast, node) => {
@@ -827,6 +833,98 @@ fn unidentified_requirements(ast: &Ast, roots: &[NodeId]) -> (HashSet<NodeId>, H
         }
     }
     (without_id, same_id)
+}
+
+/// Each `satisfy` whose satisfier is not the requirement's subject, with the type of
+/// the subject.
+///
+/// A `satisfy` binds the requirement's subject to its satisfier, the feature its
+/// `by` names or else the element it is in (§7.21.4, §8.4.17.3), and a requirement
+/// nested in another without a subject of its own has the other's (§7.21.2). So a
+/// part that satisfies a requirement whose subject is the machine is made that
+/// machine. Only a subject typed by a definition of the model is compared, and only
+/// a satisfier whose type ortho resolves: what cannot be known is not warned of.
+fn satisfiers_not_subject(ast: &Ast, roots: &[NodeId]) -> HashMap<NodeId, NodeId> {
+    let mut found = HashMap::new();
+    for satisfy in roots.iter().flat_map(|root| ast.with_all_contents(*root)) {
+        if ast[satisfy].ty != Type::SatisfyUsage || ast.flag(satisfy, Prop::Negated) {
+            continue;
+        }
+        let Some(requirement) = ast.child(satisfy, Prop::Requirement).and_then(|end| chain_target(ast, end)) else {
+            continue;
+        };
+        let Some(subject) = subject_type(ast, requirement) else {
+            continue;
+        };
+        let satisfier = match ast.child(satisfy, Prop::Satisfier) {
+            Some(end) => chain_target(ast, end),
+            None => ast[satisfy].parent,
+        };
+        let Some(satisfier_type) = satisfier.and_then(|satisfier| definition_of(ast, satisfier)) else {
+            continue;
+        };
+        if !specializes(ast, satisfier_type, subject, &mut HashSet::new()) {
+            found.insert(satisfy, subject);
+        }
+    }
+    found
+}
+
+/// The definition a requirement's subject is typed by: its own subject's, or for a
+/// requirement nested in another without one, the other's.
+fn subject_type(ast: &Ast, requirement: NodeId) -> Option<NodeId> {
+    let own = ast.children(requirement, Prop::Members).find(|member| ast[*member].ty == Type::SubjectUsage);
+    match own {
+        Some(subject) => ast.target(subject, Prop::Type),
+        None => ast[requirement]
+            .parent
+            .filter(|parent| is_requirement(ast, *parent))
+            .and_then(|parent| subject_type(ast, parent)),
+    }
+}
+
+/// A definition itself, or what a usage is typed by.
+fn definition_of(ast: &Ast, element: NodeId) -> Option<NodeId> {
+    if ast[element].ty.is_definition() { Some(element) } else { ast.target(element, Prop::Type) }
+}
+
+/// Whether `definition` is `general` or specializes it, through `:>`.
+fn specializes(ast: &Ast, definition: NodeId, general: NodeId, seen: &mut HashSet<NodeId>) -> bool {
+    if definition == general {
+        return true;
+    }
+    if !seen.insert(definition) {
+        return false;
+    }
+    let supertypes = ast.references_of(definition, Prop::Supertypes);
+    supertypes
+        .into_iter()
+        .filter_map(|supertype| ast.reference_target(supertype))
+        .any(|supertype| specializes(ast, supertype, general, seen))
+}
+
+fn warn_not_subject(ast: &Ast, satisfy: NodeId, subject: NodeId, diagnostics: &mut Vec<Diagnostic>) {
+    let requirement = ast.child(satisfy, Prop::Requirement).and_then(|end| chain_target(ast, end));
+    let required = requirement
+        .and_then(|r| effective_name(ast, r))
+        .map_or("the requirement".to_string(), |name| format!("'{name}'"));
+    let subject = effective_name(ast, subject).unwrap_or("its subject");
+    let satisfier = match ast.child(satisfy, Prop::Satisfier) {
+        Some(end) => format!("'{}'", written_chain(ast, end)),
+        None => ast[satisfy]
+            .parent
+            .and_then(|owner| effective_name(ast, owner))
+            .map_or("this element".to_string(), |name| format!("'{name}'")),
+    };
+    diagnostics.push(Diagnostic {
+        code: "satisfier-not-subject",
+        rule: None,
+        severity: Severity::Warning,
+        offset: ast[satisfy].offset as usize,
+        message: format!(
+            "{satisfier} satisfies {required}, whose subject is a {subject}, which {satisfier} is not: a satisfy makes its satisfier the requirement's subject. Satisfy it in {subject}, or in what specializes it, and give {satisfier} a requirement derived from it to satisfy."
+        ),
+    });
 }
 
 fn warn_unsatisfied(ast: &Ast, requirement: NodeId, diagnostics: &mut Vec<Diagnostic>) {

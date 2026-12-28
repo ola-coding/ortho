@@ -187,6 +187,39 @@ fn says_what_a_satisfy_meant_when_it_names_nothing_or_no_requirement() {
 }
 
 #[test]
+fn warns_of_a_satisfier_that_is_not_the_requirements_subject_since_satisfying_makes_it_that() {
+    let workspace = build(&[(
+        "model.sysml",
+        "package Model {
+            part def Machine;
+            part def Tank;
+            part def Built :> Machine { part tank : Tank; }
+            requirement <'R-1'> capacity {
+                subject machine : Machine;
+                requirement <'R-1.1'> refill;
+            }
+            requirement <'R-2'> quiet { subject anything; }
+            requirement <'R-3'> clean;
+            part built : Built {
+                satisfy capacity;
+                satisfy capacity.refill by built.tank;
+                satisfy quiet by built.tank;
+                satisfy clean by built.tank;
+            }
+            satisfy capacity by built.tank;
+        }",
+    )]);
+    assert_eq!(reported(&workspace, Severity::Error), Vec::<String>::new());
+    let not_subject = |requirement: &str| {
+        format!(
+            "'built.tank' satisfies '{requirement}', whose subject is a Machine, which 'built.tank' is not: a satisfy makes its satisfier the requirement's subject. Satisfy it in Machine, or in what specializes it, and give 'built.tank' a requirement derived from it to satisfy."
+        )
+    };
+    // A nested requirement without a subject of its own has the one around it.
+    assert_eq!(reported(&workspace, Severity::Warning), [not_subject("refill"), not_subject("capacity")]);
+}
+
+#[test]
 fn skips_a_grid_view_of_anything_but_requirements() {
     let workspace =
         build(&[("model.sysml", "package P { part def A; part a : A; view parts : GridView { expose a; } }")]);

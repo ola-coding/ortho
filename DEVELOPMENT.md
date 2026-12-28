@@ -528,6 +528,11 @@ Done:
 - [x] **Requirements imported** from DOORS, Polarion and other tools as ReqIF,
   and from Excel and CSV, once, into SysML v2: [Importing
   requirements](#importing-requirements) (2026-12-26).
+- [x] **A requirement satisfied by its subject** (2026-12-28): a `satisfy`
+  makes its part the requirement's subject (§8.4.17.3), so the coffee
+  machine's parts no longer satisfy the machine's requirements, and
+  `satisfier-not-subject` warns of one that does. The standard comes before
+  the six views and ortho's conventions (decided with Ola).
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):
