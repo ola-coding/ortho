@@ -231,20 +231,36 @@ pub fn box_of(ast: &Ast, element: NodeId) -> (NodeShape, &'static str) {
 
 /// An element's name, or the one an unnamed element takes on: a redefinition,
 /// `part :>> engine`, is named after what it redefines, and a perform,
-/// `perform providePower.generateTorque`, after what it performs.
+/// `perform providePower.generateTorque`, after what it performs, as is a state's
+/// `do providePower;`.
 pub fn effective_name(ast: &Ast, id: NodeId) -> Option<&str> {
     if let Some(name) = ast.text(id, Prop::Name) {
         return Some(name);
     }
-    let named = ast.texts(id, Prop::Redefines).next().or_else(|| {
-        if ast[id].ty != Type::PerformUsage {
-            return None;
-        }
-        ast.child(id, Prop::Target).and_then(|target| ast.texts(target, Prop::Segments).last())
+    let named = ast.texts(id, Prop::Redefines).next().or_else(|| match ast[id].ty {
+        Type::PerformUsage => ast.child(id, Prop::Target).and_then(|target| ast.texts(target, Prop::Segments).last()),
+        Type::StateAction => ast.text(id, Prop::Reference),
+        _ => None,
     })?;
     let after_colons = named.rfind("::").map_or(0, |i| i + 2);
     let after_dot = named.rfind('.').map_or(0, |i| i + 1);
     Some(&named[after_colons.max(after_dot)..])
+}
+
+/// What a flow or a message carries, as its label writes it after `of` (§8.2.3.16): its
+/// type as written, or what a payload with none subsets or redefines, `hot :> drinks`.
+pub fn payload_text(ast: &Ast, flow: NodeId) -> Option<String> {
+    let payload = ast.child(flow, Prop::Payload).filter(|payload| ast[*payload].ty == Type::PayloadFeature)?;
+    if let Some(written) = ast.reference_of(payload, Prop::Type) {
+        return Some(ast.reference_text(written).to_string());
+    }
+    let relations = [(Prop::Subsets, ":>"), (Prop::Redefines, ":>>"), (Prop::References, "::>")];
+    let named = ast.text(payload, Prop::Name).map(String::from);
+    let related = relations.into_iter().filter_map(|(prop, sign)| {
+        let chains: Vec<&str> = ast.texts(payload, prop).collect();
+        (!chains.is_empty()).then(|| format!("{sign} {}", chains.join(", ")))
+    });
+    Some(named.into_iter().chain(related).collect::<Vec<_>>().join(" "))
 }
 
 /// An element's name after those of what contains it: `Pkg::Def::usage`. A container

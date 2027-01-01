@@ -1,9 +1,9 @@
 //! The physical view: the product's parts, nested, with their ports, what connects
 //! them and what flows between them.
 use super::connector_ends::{behaviour_compartments, box_size, usage_label};
-use crate::model::graph::qualified_name;
 use crate::model::graph::{
     Compartment, DiagramGraph, EdgeFlow, EdgeKind, GraphEdge, GraphNode, GraphPort, box_of, effective_name,
+    payload_text, qualified_name,
 };
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
 use std::collections::{HashMap, HashSet};
@@ -37,9 +37,8 @@ struct Pending {
 type End = (String, Option<String>);
 
 /// A flow's payload as written, `Water`, and its name, either of which may be missing.
-fn payload_and_name(ast: &Ast, flow: NodeId) -> (Option<&str>, &str) {
-    let payload = ast.reference_of(flow, Prop::Payload).map(|payload| ast.reference_text(payload));
-    (payload, ast.text(flow, Prop::Name).unwrap_or(""))
+fn payload_and_name(ast: &Ast, flow: NodeId) -> (Option<String>, &str) {
+    (payload_text(ast, flow), ast.text(flow, Prop::Name).unwrap_or(""))
 }
 
 fn multiplicity_text(ast: &Ast, multiplicity: Option<NodeId>) -> String {
@@ -364,7 +363,7 @@ pub fn extract_folded_physical_graph(ast: &Ast, exposed: &[NodeId], folded: &Has
         });
         match along {
             Some((edge, forward)) => {
-                let label = payload.unwrap_or(name).to_string();
+                let label = payload.unwrap_or_else(|| name.to_string());
                 edge.flows.push(EdgeFlow { label, forward, element: Some(pending.connection) });
             }
             None => {

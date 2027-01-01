@@ -44,6 +44,8 @@ pub enum Type {
     SatisfyUsage,
     BindingUsage,
     FlowUsage,
+    /// What a flow or a message carries, after `of`.
+    PayloadFeature,
     MetadataUsage,
     Dependency,
     OtherUsage,
@@ -152,9 +154,7 @@ pub enum Prop {
     Operator,
     Packages,
     Payload,
-    PayloadMultiplicity,
     PayloadName,
-    PayloadValue,
     Performed,
     PortionKind,
     PrefixMetadata,
@@ -452,6 +452,7 @@ impl Type {
                 | AllocationUsage
                 | MessageUsage
                 | FlowUsage
+                | PayloadFeature
                 | BindingUsage
                 | SatisfyUsage
                 | IncludeUsage
@@ -459,6 +460,7 @@ impl Type {
                 | ViewUsage
                 | SuccessionUsage
                 | TransitionUsage
+                | StateAction
                 | ConnectorEnd
                 | AcceptAction
                 | SendAction
@@ -476,7 +478,6 @@ impl Type {
         self == PackageDecl
             || self == Element
             || self == Dependency
-            || self == StateAction
             || self.is_definition()
             || (self.is_feature() && self != ConnectorEnd)
     }

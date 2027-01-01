@@ -112,3 +112,49 @@ pub const LIBRARY: &[LibraryPackage] = &[
     LibraryPackage { name: "VerificationCases", names: &["PassIf", "VerdictKind", "VerificationCase", "VerificationMethod", "VerificationMethodKind", "verificationCases"], imports: &[] },
     LibraryPackage { name: "Views", names: &["GraphicalRendering", "Rendering", "TabularRendering", "TextualRendering", "View", "ViewpointCheck", "asElementTable", "asInterconnectionDiagram", "asTextualNotation", "asTreeDiagram", "renderings", "viewpointChecks", "views"], imports: &[] },
 ];
+
+/// A definition every element of its kind specializes (§8.4), as each part does
+/// `Parts::Part`, or what one of those specializes: its name, the features it gives
+/// them, and its supertypes.
+pub struct LibraryBase {
+    pub name: &'static str,
+    pub features: &'static [&'static str],
+    pub supertypes: &'static [&'static str],
+}
+
+#[rustfmt::skip]
+pub const BASES: &[LibraryBase] = &[
+    LibraryBase { name: "Actions::AcceptAction", features: &["aState"], supertypes: &["Actions::AcceptMessageAction"] },
+    LibraryBase { name: "Actions::AcceptMessageAction", features: &["acceptedMessage"], supertypes: &["Actions::Action", "Transfers::AcceptPerformance"] },
+    LibraryBase { name: "Actions::Action", features: &["acceptSubactions", "assignments", "controls", "decisionTransitions", "decisions", "done", "forLoops", "forks", "ifSubactions", "incomingTransfers", "joins", "loops", "merges", "self", "sendSubactions", "start", "subactions", "terminateSubactions", "transitions", "whileLoops"], supertypes: &["Performances::Performance"] },
+    LibraryBase { name: "Actions::SendAction", features: &["sentMessage"], supertypes: &["Actions::Action", "Transfers::SendPerformance"] },
+    LibraryBase { name: "Allocations::Allocation", features: &["source", "target"], supertypes: &["Connections::BinaryConnection"] },
+    LibraryBase { name: "AnalysisCases::AnalysisCase", features: &["self", "subAnalysisCases", "subj"], supertypes: &["Cases::Case"] },
+    LibraryBase { name: "Base::Anything", features: &["self"], supertypes: &[] },
+    LibraryBase { name: "Calculations::Calculation", features: &["self", "subcalculations"], supertypes: &["Actions::Action", "Performances::Evaluation"] },
+    LibraryBase { name: "Cases::Case", features: &["actors", "obj", "result", "self", "subcases", "subj"], supertypes: &["Calculations::Calculation"] },
+    LibraryBase { name: "Connections::BinaryConnection", features: &["source", "target"], supertypes: &["Connections::Connection", "Objects::BinaryLinkObject"] },
+    LibraryBase { name: "Connections::Connection", features: &[], supertypes: &["Objects::LinkObject", "Parts::Part"] },
+    LibraryBase { name: "Constraints::ConstraintCheck", features: &["self"], supertypes: &["Performances::BooleanEvaluation"] },
+    LibraryBase { name: "ControlPerformances::DecisionPerformance", features: &["outgoingHBLink"], supertypes: &["Performances::Performance"] },
+    LibraryBase { name: "Items::Item", features: &["boundingShapes", "checkedConstraints", "done", "envelopingShapes", "isSolid", "self", "shape", "start", "subitems", "subparts", "voids"], supertypes: &["Objects::Object"] },
+    LibraryBase { name: "Links::BinaryLink", features: &["participant", "source", "target"], supertypes: &["Links::Link"] },
+    LibraryBase { name: "Links::Link", features: &["participant"], supertypes: &["Base::Anything"] },
+    LibraryBase { name: "Objects::BinaryLinkObject", features: &[], supertypes: &["Links::BinaryLink", "Objects::LinkObject"] },
+    LibraryBase { name: "Objects::LinkObject", features: &[], supertypes: &["Links::Link", "Objects::Object"] },
+    LibraryBase { name: "Objects::Object", features: &["enactedPerformances", "involvingPerformances", "ownedPerformances", "self", "structuredSpaceBoundary", "subobjects"], supertypes: &["Occurrences::Occurrence"] },
+    LibraryBase { name: "Occurrences::Occurrence", features: &["differencesOf", "dispatchScope", "endShot", "immediatePredecessors", "immediateSuccessors", "incomingTransferSort", "incomingTransfers", "incomingTransfersToSelf", "innerSpaceDimension", "innerSpaceOccurrences", "intersectionsOf", "isClosed", "isDispatch", "isRunToCompletion", "justOutsideOfOccurrences", "localClock", "matingOccurrences", "middleTimeSlice", "outerSpaceDimension", "outgoingTransfers", "outgoingTransfersFromSelf", "outsideOfOccurrences", "portionOf", "portionOfLife", "portions", "predecessors", "runToCompletionScope", "sameLifeOccurrences", "self", "snapshotOf", "snapshots", "spaceBoundary", "spaceBoundaryOf", "spaceEnclosedOccurrences", "spaceInterior", "spaceInteriorOf", "spaceShotOf", "spaceShots", "spaceSliceOf", "spaceSlices", "spaceTimeCoincidentOccurrences", "spaceTimeEnclosedOccurrences", "spaceTimeEnclosedPoints", "startShot", "suboccurrences", "successors", "superoccurrence", "surroundedByOccurrences", "this", "timeCoincidentOccurrences", "timeEnclosedOccurrences", "timeSliceOf", "timeSlices", "unionsOf", "withoutOccurrences"], supertypes: &["Base::Anything"] },
+    LibraryBase { name: "Parts::Part", features: &["done", "exhibitedStates", "ownedActions", "ownedPorts", "ownedStates", "performedActions", "self", "start"], supertypes: &["Items::Item"] },
+    LibraryBase { name: "Performances::BooleanEvaluation", features: &[], supertypes: &["Performances::Evaluation"] },
+    LibraryBase { name: "Performances::Evaluation", features: &["result"], supertypes: &["Performances::Performance"] },
+    LibraryBase { name: "Performances::Performance", features: &["dispatchScope", "enclosedPerformances", "involvedObjects", "isDispatch", "performers", "self", "subperformances", "thisPerformance"], supertypes: &["Occurrences::Occurrence"] },
+    LibraryBase { name: "Ports::Port", features: &["interfacingPorts", "self", "subports"], supertypes: &["Objects::Object"] },
+    LibraryBase { name: "Requirements::RequirementCheck", features: &["actors", "assumptions", "concerns", "constraints", "stakeholders", "subj", "subrequirements"], supertypes: &["Requirements::RequirementConstraintCheck"] },
+    LibraryBase { name: "Requirements::RequirementConstraintCheck", features: &["assumptions", "constraints", "result"], supertypes: &["Constraints::ConstraintCheck"] },
+    LibraryBase { name: "StatePerformances::StatePerformance", features: &["acceptable", "accepted", "allSubstatePerformances", "allSubtransitionPerformances", "deferrable", "incomingTransitionTrigger", "isRunToCompletion", "isTriggerDuring", "middle", "nonDoMiddle", "runToCompletionScope"], supertypes: &["ControlPerformances::DecisionPerformance"] },
+    LibraryBase { name: "States::StateAction", features: &["doAction", "done", "entryAction", "exclusiveStates", "exitAction", "self", "start", "stateSequencing", "stateTransitions", "substates"], supertypes: &["Actions::Action", "StatePerformances::StatePerformance"] },
+    LibraryBase { name: "Transfers::AcceptPerformance", features: &["acceptedTransfer", "payload", "receiver"], supertypes: &["Performances::Performance"] },
+    LibraryBase { name: "Transfers::SendPerformance", features: &["payload", "receiver", "self", "sender", "sentTransfer"], supertypes: &["Performances::Performance"] },
+    LibraryBase { name: "UseCases::UseCase", features: &["done", "includedUseCases", "obj", "self", "start", "subUseCases", "subj"], supertypes: &["Cases::Case"] },
+    LibraryBase { name: "VerificationCases::VerificationCase", features: &["obj", "requirementVerifications", "self", "subVerificationCases", "subj", "verdict"], supertypes: &["Cases::Case"] },
+];

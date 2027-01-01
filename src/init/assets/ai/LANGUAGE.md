@@ -497,6 +497,7 @@ package Hardware {
 | `interface : Def connect a.p to b.q;`, or a `connection` of a `connection def` | the same line, labelled `: Def` |
 | `flow of Item from a.p.item to b.q.item;` between connected ports | a filled arrowhead on their line, pointing the way it flows, labelled `Item`, or the flow's name when it has no `of` |
 | the same `flow` between ports no `connect` joins | a line of its own with a filled arrowhead, labelled `name of Item` |
+| `of hot : Item` or `of :> items` in a `flow` or a `message` | the type, `Item`, or `:> items` where no type is given |
 | `perform Functions::use.branch.leaf;` in a part or its definition | a line in its *perform actions* compartment |
 | another physical view exposing a part this one draws nested, `expose system::drone;` | that part closed: its parts in a *parts* compartment, a line from outside to a port inside it ending on its border at `radio.rf`, and a mark naming that view, linked to it |
 | `interface def`, `port def`, `attribute name : Type = value;` | nothing |
@@ -859,8 +860,9 @@ requirement's [constraints](#requirements).
 
 ortho does not load the standard library, so importing one of its packages
 imports nothing. It knows the library's names, though, so a model may name a
-library element, such as a part typed `SpatialItems::SpatialItem`; a name the
-library does not have is an error.
+library element, such as a part typed `SpatialItems::SpatialItem`, or a feature
+every part, port or action has from the library, as in `pump.ownedPorts`; a name
+the library does not have is an error.
 
 It knows the library's units too, those of `SI` and `USCustomaryUnits`, and
 the dimension of each quantity of `ISQ`, so it reads `1.5 [kW]` as 1500 W

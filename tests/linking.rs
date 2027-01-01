@@ -606,6 +606,136 @@ fn resolves_a_message_payload_to_an_attribute_def() {
     assert!(!errors_of(&text("Undeclared")).is_empty());
 }
 
+/// A part that holds a pump and a heater, joined by `member`.
+fn carrying(member: &str) -> String {
+    format!(
+        "package P {{
+            private import ScalarValues::*;
+            item def Water; item def HotWater :> Water;
+            part def Pump {{ out item water : Water; event occurrence sent; }}
+            part def Heater {{ in item water : Water; event occurrence received; }}
+            part def Machine {{
+                item drinks : Water [0..*];
+                part pump : Pump; part heater : Heater;
+                {member}
+            }}
+        }}"
+    )
+}
+
+#[test]
+fn reads_every_way_to_say_what_a_flow_or_a_message_carries() {
+    // `PayloadFeature` (§8.2.2.16), each form accepted by OMG's pilot implementation.
+    for payload in [
+        "Water",
+        "P::Water",
+        "Water [1]",
+        "[1] Water",
+        "hot : Water",
+        "hot defined by Water",
+        "<h> hot : Water",
+        ": Water",
+        "hot : Water, HotWater",
+        "hot [1] : Water",
+        "hot : Water [1] :> drinks",
+        "hot : Water = pump.water",
+        "subsets drinks",
+        ":> drinks [0..*]",
+        "hot subsets drinks",
+    ] {
+        for text in [
+            format!("flow f of {payload} from pump.water to heater.water;"),
+            format!("succession flow f of {payload} from pump.water to heater.water;"),
+            format!("message m of {payload} from pump.sent to heater.received;"),
+        ] {
+            assert_eq!(errors_of(&carrying(&text)), Vec::<String>::new(), "{text}");
+        }
+    }
+    // A name alone is a type, and one that is not there is still an error.
+    for payload in ["Steam", "hot : Steam", "hot defined by Steam"] {
+        let errors = errors_of(&carrying(&format!("flow f of {payload} from pump.water to heater.water;")));
+        assert_eq!(errors.len(), 1, "{payload}: {errors:?}");
+        assert!(errors[0].contains("named 'Steam'"), "{errors:?}");
+    }
+    let two_names = carrying("flow f of hot drinks from pump.water to heater.water;");
+    assert!(Workspace::build(vec![("model.sysml".to_string(), two_names)]).is_err());
+}
+
+#[test]
+fn finds_the_actions_a_state_declares_with_entry_do_and_exit() {
+    // They are features of the state, and `do heatWater;` stands for `do action
+    // references heatWater;` (§7.18.2).
+    let text = |satisfier: &str| {
+        format!(
+            "package P {{
+                action heatWater {{ action boil; }}
+                requirement def Warm;
+                state def Brewing {{
+                    entry action fill {{ action open; }}
+                    do heatWater;
+                    exit action drain;
+                }}
+                state def Machine {{ entry; then brewing; state brewing : Brewing; then slow; state slow : Slow; }}
+                state def Slow :> Brewing;
+                part machine {{ exhibit state states : Machine; }}
+                requirement warm : Warm;
+                satisfy warm by machine.states.{satisfier};
+            }}"
+        )
+    };
+    for named in ["fill", "fill.open", "heatWater", "heatWater.boil", "drain"] {
+        for state in ["brewing", "slow"] {
+            let satisfier = format!("{state}.{named}");
+            assert_eq!(errors_of(&text(&satisfier)), Vec::<String>::new(), "{satisfier}");
+        }
+    }
+    let errors = errors_of(&text("brewing.fil"));
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].contains("Did you mean 'fill'?"), "{errors:?}");
+}
+
+#[test]
+fn knows_the_features_the_standard_library_gives_each_kind_of_element() {
+    // Every part is a `Parts::Part`, said or not, every action an `Actions::Action` (§8.4).
+    let text = |satisfier: &str| {
+        format!(
+            "package P {{
+                item def Water; port def Spout;
+                part def Pump {{ port out1 : Spout; }}
+                part pump : Pump; item water : Water; action fill; state idle; requirement big;
+                requirement r;
+                satisfy r by {satisfier};
+            }}"
+        )
+    };
+    for known in [
+        "pump.ownedPorts",
+        "pump.performedActions",
+        "pump.startShot",
+        "pump.ownedPorts.self",
+        "pump.out1.subports",
+        "water.subitems",
+        "fill.done",
+        "idle.substates",
+        "big.subrequirements",
+        "big.self",
+    ] {
+        assert_eq!(errors_of(&text(known)), Vec::<String>::new(), "{known}");
+    }
+    // A port has no ports of its own, a part no receiver, and a typo is still one.
+    for unknown in ["pump.out1.ownedPorts", "pump.receiver", "fill.receiver", "pump.ownedPortz"] {
+        assert_eq!(errors_of(&text(unknown)).len(), 1, "{unknown}");
+    }
+}
+
+#[test]
+fn reads_a_metadata_usages_type_as_the_standards_text_and_its_grammar_say_it() {
+    for typing in [":", "defined by", "typed by"] {
+        let text = format!("package P {{ metadata def Safety; metadata brakes {typing} Safety; }}");
+        assert_eq!(errors_of(&text), Vec::<String>::new(), "{typing}");
+    }
+}
+
 const LIBRARY_WARNING: &str = "Package 'UseCases' has the name of a standard library package and hides it, and other tools may find the library's instead. Rename it.";
 
 #[test]

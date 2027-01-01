@@ -14,7 +14,7 @@ use crate::diagrams::requirements::{
 };
 use crate::diagrams::use_case::drawn_use_cases;
 use crate::model::graph::effective_name;
-use crate::model::library::{LIBRARY, LibraryPackage};
+use crate::model::library::{BASES, LIBRARY, LibraryPackage};
 use crate::model::packages::{collect_packages, exposed_members};
 use crate::model::verdict::{Outcome, verdicts};
 use crate::model::views::{
@@ -1059,7 +1059,8 @@ fn is_function(ast: &Ast, node: NodeId) -> bool {
 /// - an import of a library package, such as `ScalarValues`, which imports nothing:
 ///   a name it would have supplied fails where it is used instead;
 /// - a name of the library itself, `SpatialItems::SpatialItem`, or one an import of
-///   the library brings in, which a view shows as written.
+///   the library brings in, which a view shows as written;
+/// - a feature the library gives every element of a kind, as each part has `ownedPorts`.
 ///
 /// A typo is still an error: the library has to have the name. And a chain's later
 /// segments, after one that failed, are not reported again.
@@ -1071,11 +1072,52 @@ fn may_name_nothing(ast: &Ast, logged: &Logged) -> bool {
     let index = logged.index.unwrap_or(0);
     if ast[container].ty == Type::ConnectorEnd && index > 0 {
         let previous = ast.references_of(container, Prop::Segments).get(index - 1).copied();
-        if previous.is_none_or(|segment| ast.reference_target(segment).is_none()) {
+        let Some(feature) = previous.and_then(|segment| ast.reference_target(segment)) else {
+            return true;
+        };
+        if base_of(ast, feature).is_some_and(|base| base_has(base, ast.reference_text(logged.reference))) {
             return true;
         }
     }
     names_library_element(ast, container, ast.reference_text(logged.reference))
+}
+
+/// What SysML v2 makes a usage of this kind specialize, said or not: a part is a
+/// `Parts::Part` (§8.4). None where ortho does not know the kind, as for `ref x : Pump;`.
+fn base_of(ast: &Ast, usage: NodeId) -> Option<&'static str> {
+    use Type::*;
+    Some(match ast[usage].ty {
+        PartUsage | ActorUsage => "Parts::Part",
+        PortUsage => "Ports::Port",
+        ActionUsage | PerformUsage | StateAction | AssignAction | TerminateAction | IfAction | LoopAction
+        | ForAction => "Actions::Action",
+        AcceptAction => "Actions::AcceptAction",
+        SendAction => "Actions::SendAction",
+        UseCaseUsage | IncludeUsage => "UseCases::UseCase",
+        ConnectionUsage => "Connections::Connection",
+        AllocationUsage => "Allocations::Allocation",
+        SatisfyUsage => "Requirements::RequirementCheck",
+        OtherUsage => match ast.text(usage, Prop::Kind)? {
+            "item" => "Items::Item",
+            "occurrence" => "Occurrences::Occurrence",
+            "state" | "exhibit" => "States::StateAction",
+            "calc" => "Calculations::Calculation",
+            "constraint" => "Constraints::ConstraintCheck",
+            "requirement" | "concern" | "objective" | "verify" => "Requirements::RequirementCheck",
+            "case" => "Cases::Case",
+            "analysis" => "AnalysisCases::AnalysisCase",
+            "verification" => "VerificationCases::VerificationCase",
+            _ => return None,
+        },
+        _ => return None,
+    })
+}
+
+/// Whether the library's definition `base`, or one it specializes, has a feature `name`.
+fn base_has(base: &str, name: &str) -> bool {
+    BASES.iter().find(|entry| entry.name == base).is_some_and(|entry| {
+        entry.features.contains(&name) || entry.supertypes.iter().any(|supertype| base_has(supertype, name))
+    })
 }
 
 /// Whether `text`, written in `container`, names an element of the standard library:

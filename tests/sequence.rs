@@ -44,7 +44,10 @@ fn parses_an_occurrence_def_with_ordered_messages() {
     assert!(!ast.flag(messages[0], Prop::Then));
     assert!(ast.flag(messages[1], Prop::Then));
     assert_eq!(ast.text(messages[0], Prop::Name), Some("cmdTakeOff"));
-    assert_eq!(ast.text(ast.target(messages[0], Prop::Payload).unwrap(), Prop::Name), Some("TakeOffCommand"));
+    assert_eq!(
+        ast.text(ast.target(ast.child(messages[0], Prop::Payload).unwrap(), Prop::Type).unwrap(), Prop::Name),
+        Some("TakeOffCommand")
+    );
     assert_eq!(first_segment(ast, messages[0], Prop::Source), Some("pilot"));
     assert_eq!(first_segment(ast, messages[0], Prop::Target), Some("fc"));
 }
@@ -94,10 +97,17 @@ fn labels_a_message_as_declared_name_of_payload_either_alone_or_message() {
                 then message of Order from client to server;
                 then message ack from server to client;
                 then message from server to client;
+                item orders : Order [0..*];
+                then message next of subsets orders from client to server;
+                then message of last : Order from client to server;
+                then message of last :> orders from client to server;
             }
         }",
     ));
-    assert_eq!(labels(&model), ["buy of Order", "Order", "ack", "«message»"]);
+    assert_eq!(
+        labels(&model),
+        ["buy of Order", "Order", "ack", "«message»", "next of :> orders", "Order", "last :> orders"]
+    );
 }
 
 #[test]
