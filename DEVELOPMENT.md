@@ -600,6 +600,8 @@ Done:
   what its views follow. Now a model that uses the library without importing
   it is refused too, as the standard has it, with the import to add:
   [Parsing](#parsing). Large models are read several times faster.
+- [x] **1.2.1** (2027-01-01): valid models that 1.2.0 refused, and the unknown
+  names it missed.
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):

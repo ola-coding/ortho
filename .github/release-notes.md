@@ -1,27 +1,31 @@
-<!-- Notes for ortho 1.2.0: the Release workflow puts them above the list of pull requests, but only while this first line names the version it releases. -->
-ortho 1.2.0 is about requirements: bring them in from the tool they are in, say who is responsible for each, and check them against the model's own numbers.
+<!-- Notes for ortho 1.2.1: the Release workflow puts them above the list of pull requests, but only while this first line names the version it releases. -->
+ortho 1.2.1 reads SysML v2 more exactly as the standard has it: it reads valid models that 1.2.0 refused, and reports misspelled and missing names in many more places.
 
 ## Before you upgrade
 
-`ortho check` has three new warnings, so a model that passed 1.1.0 may fail it, in CI too. The diagrams should look the same (all 46 of our examples' do), but a table of requirements may change, so if you commit what ortho writes, render it again.
+A model that 1.2.0 passed may now have errors, and a model with errors is not drawn. Each error is something SysML v2 forbids and ortho failed to report. Our three examples, also as earlier releases had them, get no new errors and are drawn the same.
 
-- **`satisfier-not-subject`:** a part satisfies a requirement whose subject is something else, such as the whole machine. In SysML v2 a `satisfy` makes the part the requirement's subject, so the model said the part *is* the machine. Move the `satisfy` to the machine's part def, and write `allocate 'Water capacity' to water.tank;` beside it to say which part is responsible.
-- **`wrong-unit`:** a value's unit doesn't fit its type, such as a volume in kilograms, or is missing or unknown.
-- **`requirement-not-met`:** the values a `satisfy` gives a requirement don't meet its constraints.
+- **A library name whose package is not imported.** `Real`, `GeneralView`, the units and keywords such as `#derivation` are the standard library's. The error says which line to add, such as `private import ScalarValues::*;`.
+- **A misspelled name** where 1.2.0 did not look: after `:>` and `:>>`, in values and expressions, and in keywords and annotations.
+- **An unknown unit,** such as `1.9 [l]` for `1.9 [L]`, is now the error `unresolved-name`, where it was the warning `wrong-unit`.
+- **The effect of a transition** is written `do heat`, not `do perform heat`. 1.2.0 read only the second, which is not SysML v2.
 
-## What's new
+## Fixed
 
-- **`ortho import`** reads requirements from DOORS, Polarion and other tools as ReqIF, and from Excel and CSV, and writes them as SysML v2 with their IDs, titles, status and derivations. It lists what it leaves out. It has been tested on files made in the shape these tools export, so if yours comes in wrong, please [open an issue](https://github.com/ola-coding/ortho/issues).
-- **Requirements checked against the design.** Give a requirement's attributes their values where it is satisfied, `satisfy 'Water capacity' { attribute :>> capacity = water.tank.capacity; }`, and the table says *met, 1.9 L ≥ 1.5 L*, *not met*, or which value is missing. [How to write it](https://github.com/ola-coding/ortho/blob/main/LANGUAGE.md#requirements).
-- **Who is responsible.** The table has an *Allocated to* column once a requirement is allocated, and each section of the document has a table of its own.
-- **Units.** ortho knows the units of SysML v2's standard library, and those your model declares, `attribute <kHz> kilohertz : FrequencyUnit = kilo*Hz;`. For a wrong one it suggests a unit that fits.
-- **One click goes down a level,** in the previews and on the site, where it took a double-click.
-- **The three examples** follow all of this: `ortho init --example coffee-machine`.
+- **Valid SysML v2 that 1.2.0 refused:**
+  - a flow or a message that carries a feature, `flow of hot : Water :> drinks from pump.water to heater.water;`
+  - a state's own action named from outside the state, `machine.brewing.warm`
+  - what the library gives every part, port and action, such as `pump.ownedPorts`
+  - a transition that accepts a signal from another package, `accept Signals::Start`
+  - `metadata brakes defined by Safety;`
+- **In the editor,** Go to Definition, Find References and Rename also reach the names in values and expressions.
+- **Large models** are checked several times faster.
+- **The VS Code extension** carries a minimatch without its known vulnerabilities.
 
 Agents need the new rules too: run `ortho init --force` to update your AI instructions.
 
 ## Get it
 
-- **VS Code:** update the Ortho extension from the Marketplace or Open VSX; it carries ortho 1.2.0.
+- **VS Code:** update the Ortho extension from the Marketplace or Open VSX; it carries ortho 1.2.1.
 - **Command line:** `cargo install ortho`, or download an archive below for Linux, Windows or macOS (SHA-256 sums in `SHA256SUMS`).
-- **In CI,** pin the version, `releases/download/v1.2.0/`: views may be redrawn in any release.
+- **In CI,** pin the version, `releases/download/v1.2.1/`: views may be redrawn in any release.
