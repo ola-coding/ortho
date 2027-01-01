@@ -17,7 +17,7 @@ use common::{all_nodes, count, example, exposed_by_view, lines_of, names, parse_
 /// A machine that says each part of what a state machine can: an entry action, a
 /// transition written after its state, one that sends as it fires, one after a time,
 /// one into a state inside another, and where a state is done.
-const MACHINE: &str = "package Machine {
+const MACHINE: &str = "package Machine { private import StandardViewDefinitions::*;
     attribute def Go;
     attribute def Sig { attribute urgent : ScalarValues::Boolean; }
     action def Work { action spin; }

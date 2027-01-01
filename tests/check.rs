@@ -67,7 +67,7 @@ fn a_rule_of_the_standard_is_named_as_the_standard_names_it() {
     assert_eq!(json["problems"][0]["rule"], "validatePartUsagePartDefinition");
 
     // ortho's own rules have no rule of the standard, and no "rule" in the JSON.
-    let model = "package P {\n    requirement def R;\n    requirement r : R;\n    view t : GridView { expose r; }\n}\n";
+    let model = "package P {\n    private import StandardViewDefinitions::*;\n    requirement def R;\n    requirement r : R;\n    view t : GridView { expose r; }\n}\n";
     let checked = check(vec![("model.sysml".to_string(), model.to_string())]);
     let problem = &checked.problems[0];
     assert_eq!((problem.code, problem.rule), ("requirement-without-id", None));

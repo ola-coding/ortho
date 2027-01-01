@@ -178,8 +178,10 @@ fn reports_a_model_that_does_not_load_and_writes_nothing() {
 
 #[test]
 fn warns_and_still_renders() {
-    let folder =
-        model("warned", "package ScalarValues {\n    action def A;\n    view v : GeneralView { expose A; }\n}\n");
+    let folder = model(
+        "warned",
+        "package ScalarValues { private import StandardViewDefinitions::*;\n    action def A;\n    view v : GeneralView { expose A; }\n}\n",
+    );
     let out = folder.join("diagrams");
     let output = ortho(&["render", path(&folder), "-o", path(&out)]);
     assert!(output.status.success(), "{}", stderr(&output));
@@ -194,7 +196,10 @@ fn says_why_it_draws_nothing() {
     assert_eq!(output.status.code(), Some(1));
     assert!(stderr(&output).starts_with("The model declares no view."), "{}", stderr(&output));
 
-    let undrawable = model("undrawable", "package P { action def A; view flows : ActionFlowView { expose A; } }");
+    let undrawable = model(
+        "undrawable",
+        "package P { private import StandardViewDefinitions::*; action def A; view flows : ActionFlowView { expose A; } }",
+    );
     let output = ortho(&["render", path(&undrawable), "-o", path(&undrawable.join("diagrams"))]);
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(
@@ -208,7 +213,7 @@ fn says_why_it_draws_nothing() {
 fn refuses_two_views_for_one_file() {
     let folder = model(
         "same-file",
-        "package P { action def A; view 'Functions' : GeneralView { expose A; } view functions : GeneralView { expose A; } }",
+        "package P { private import StandardViewDefinitions::*; action def A; view 'Functions' : GeneralView { expose A; } view functions : GeneralView { expose A; } }",
     );
     let output = ortho(&["render", path(&folder), "-o", path(&folder.join("diagrams"))]);
     assert_eq!(output.status.code(), Some(1));
@@ -233,7 +238,7 @@ fn check_passes_the_examples_and_writes_nothing() {
 fn check_fails_on_a_warning_and_says_where_it_is() {
     let folder = model(
         "check-warned",
-        "package ScalarValues {\n    action def A;\n    view v : GeneralView { expose A; }\n    view flows : ActionFlowView { expose A; }\n}\n",
+        "package ScalarValues { private import StandardViewDefinitions::*;\n    action def A;\n    view v : GeneralView { expose A; }\n    view flows : ActionFlowView { expose A; }\n}\n",
     );
     let file = folder.join("model.sysml").to_string_lossy().replace('\\', "/");
     let output = ortho(&["check", path(&folder)]);
@@ -253,7 +258,7 @@ fn check_fails_on_a_warning_and_says_where_it_is() {
 fn check_passes_a_model_with_only_notes_on_its_drawing() {
     let folder = model(
         "check-noted",
-        "package P {\n    action def A;\n    view v : GeneralView { expose A; }\n    view flows : ActionFlowView { expose A; }\n}\n",
+        "package P { private import StandardViewDefinitions::*;\n    action def A;\n    view v : GeneralView { expose A; }\n    view flows : ActionFlowView { expose A; }\n}\n",
     );
     let file = folder.join("model.sysml").to_string_lossy().replace('\\', "/");
     let output = ortho(&["check", path(&folder)]);
@@ -379,7 +384,10 @@ fn site_writes_one_page_of_the_views_render_draws() {
 
 #[test]
 fn site_without_a_source_opens_no_line() {
-    let folder = model("site-alone", "package P { action def A; view v : GeneralView { expose A; } }");
+    let folder = model(
+        "site-alone",
+        "package P { private import StandardViewDefinitions::*; action def A; view v : GeneralView { expose A; } }",
+    );
     let out = folder.join("site");
     let output = ortho(&["site", path(&folder), "-o", path(&out)]);
     assert!(output.status.success(), "{}", stderr(&output));
@@ -437,7 +445,7 @@ fn eventually(file: &Path, ready: impl Fn(&str) -> bool) -> String {
     panic!("{} was not written as expected", file.display());
 }
 
-const FUNCTIONS: &str = "package P { action def Brew; view functions : GeneralView { expose Brew; } }";
+const FUNCTIONS: &str = "package P { private import StandardViewDefinitions::*; action def Brew; view functions : GeneralView { expose Brew; } }";
 
 #[test]
 fn watches_and_renders_again_on_every_save() {
@@ -450,7 +458,7 @@ fn watches_and_renders_again_on_every_save() {
     eventually(&svg, |text| text.contains("Grind") && !text.contains("Brew"));
 
     // A file added to the folder is part of the model from then on.
-    let more = "package Q { action def Heat; view heating : GeneralView { expose Heat; } }";
+    let more = "package Q { private import StandardViewDefinitions::*; action def Heat; view heating : GeneralView { expose Heat; } }";
     std::fs::write(folder.join("more.sysml"), more).unwrap();
     eventually(&folder.join("diagrams").join("heating.svg"), |text| text.contains("Heat"));
 }

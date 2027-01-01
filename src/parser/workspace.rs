@@ -79,8 +79,9 @@ impl Workspace {
             ast.set_target(*reference, *target);
         }
         let gaps = Gaps::of(&ast, &roots);
+        let mut linker = Linker::after_linking(&ast, &roots);
         for (document, log) in documents.iter_mut().zip(&linked.logs) {
-            document.diagnostics = validate(&ast, document.root, &document.text, log, &gaps);
+            document.diagnostics = validate(&ast, document.root, &document.text, log, &gaps, &mut linker);
         }
         Ok(Workspace { ast, documents })
     }

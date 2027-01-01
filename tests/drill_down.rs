@@ -91,7 +91,7 @@ fn physical_line(declares: &str) -> usize {
 #[test]
 fn a_branch_of_a_function_tree_opens_the_view_of_that_branch() {
     let workspace = parse_ok(
-        "package Functions {
+        "package Functions { private import StandardViewDefinitions::*;
             action def MakeBeverage {
                 action prepareWater {
                     action pumpWater;
@@ -112,7 +112,7 @@ fn a_package_opens_a_view_that_exposes_only_some_of_what_its_own_view_does() {
     // Each layer of software is a package of its own, and each is exposed, so the view
     // of one layer exposes a package the view of all of them exposes too.
     let workspace = parse_ok(
-        "package Application { part def RecipeEngine; }
+        "private import StandardViewDefinitions::*; package Application { part def RecipeEngine; }
         package Control { part def BrewController; }
         view 'Requirements' : GridView { expose Application; }
         view 'Implementation view' : GeneralView { expose Application; expose Control; }
@@ -130,7 +130,7 @@ fn a_package_opens_a_view_that_exposes_only_some_of_what_its_own_view_does() {
 #[test]
 fn of_two_views_below_the_one_declared_first_opens_a_box() {
     let workspace = parse_ok(
-        "package Hardware {
+        "package Hardware { private import StandardViewDefinitions::*;
             part def Radio;
             part def Drone { part radio : Radio; }
             part def System { part drone : Drone; }
@@ -151,7 +151,7 @@ fn of_two_views_below_the_one_declared_first_opens_a_box() {
 #[test]
 fn a_state_machine_and_a_function_tree_each_have_levels_of_their_own() {
     let workspace = parse_ok(
-        "package Machine {
+        "package Machine { private import StandardViewDefinitions::*;
             action def Make { action heat; action brew; }
             state def MachineStates {
                 entry; then idle;
@@ -235,7 +235,7 @@ fn links_a_box_with_a_view_of_its_own_to_that_views_file() {
 fn sets_the_mark_on_a_line_under_the_name_clear_of_a_port_on_the_border() {
     let model = |levels: &str| {
         parse_ok(&format!(
-            "package Hardware {{
+            "private import StandardViewDefinitions::*; package Hardware {{
                 part def Radio;
                 part def System {{ part radio : Radio; }}
                 part system : System;
@@ -302,7 +302,7 @@ fn draws_a_part_with_a_view_of_its_own_closed_with_its_parts_listed() {
 fn draws_every_level_of_a_view_that_asks_for_them() {
     let model = |expose: &str| {
         parse_ok(&format!(
-            "package Hardware {{
+            "package Hardware {{ private import StandardViewDefinitions::*;
                 part def Radio;
                 part def Drone {{ part radio : Radio; }}
                 part def System {{ part drone : Drone; }}
@@ -351,7 +351,7 @@ const BRANCHED: &str = "
     package SystemUseCases {
         use case def Brew;
     }
-    package Functions {
+    package Functions { private import StandardViewDefinitions::*;
         private import ModelingMetadata::*;
         action def MakeBeverage {
             action prepareWater {
@@ -410,7 +410,7 @@ fn draws_a_layer_with_a_view_of_its_own_as_a_band_of_its_members_by_name() {
     // Each layer is a package exposed by the view of all of them, and one has a view
     // of its own. A package inside it imports from the other layer.
     let workspace = parse_ok(
-        "package Application {
+        "private import StandardViewDefinitions::*; package Application {
             part def RecipeEngine;
             package Recipes {
                 private import Control::*;
@@ -457,7 +457,7 @@ fn draws_bands_only_where_the_layers_stack() {
     // its own: a band each where they stack, a list each where they stand side by side.
     let shapes = |imports: [&str; 4]| -> Vec<NodeShape> {
         let workspace = parse_ok(&format!(
-            "package A {{ {} part def A1; part def A2; }}
+            "private import StandardViewDefinitions::*; package A {{ {} part def A1; part def A2; }}
              package B {{ {} part def B1; }}
              package C {{ {} part def C1; part def C2; }}
              package D {{ {} part def D1; }}
@@ -493,7 +493,7 @@ fn lines_up_a_stack_and_runs_an_import_that_skips_a_layer_down_its_side() {
     // A above B above C, each with a view of its own. A also imports C, past B, and
     // C imports A back.
     let workspace = parse_ok(
-        "package A { private import B; private import C; part def A1; part def A2; }
+        "private import StandardViewDefinitions::*; package A { private import B; private import C; part def A1; part def A2; }
          package B { private import C; part def B1; }
          package C { private import A; part def C1; part def C2; part def C3; }
          view 'Implementation view' : GeneralView { expose A; expose B; expose C; }
@@ -545,7 +545,7 @@ fn lines_up_a_stack_whose_lower_layers_have_no_view_of_their_own() {
     // A above B above C, A also importing C past B. Only A has a view of its own:
     // B and C hold modules with nothing more to show than their names.
     let workspace = parse_ok(
-        "package A { private import B; private import C; part def A1; part def A2; }
+        "private import StandardViewDefinitions::*; package A { private import B; private import C; part def A1; part def A2; }
          package B { private import C; part def B1; part def B2; part def B3; }
          package C { part def C1; }
          view 'Implementation view' : GeneralView { expose A; expose B; expose C; }
@@ -579,7 +579,7 @@ fn lists_the_members_of_a_package_with_a_view_of_its_own_inside_another() {
     // Inside a package the view draws open, a closed package is one member among
     // others: it lists its modules rather than stand as a band.
     let workspace = parse_ok(
-        "package Services {
+        "private import StandardViewDefinitions::*; package Services {
             package Mission { part def Planner; part def Console; }
             package Flight { part def Executor; }
         }

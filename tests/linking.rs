@@ -114,7 +114,7 @@ fn resolves_connect_feature_chains_through_part_types() {
 #[test]
 fn resolves_connector_chains_ending_in_an_attribute() {
     let workspace = parse_ok(
-        "package P {
+        "package P { private import ScalarValues::*;
             part def Sensor { attribute rate : Real; }
             part def Logger { attribute input : Real; }
             part def Board {
@@ -153,7 +153,7 @@ fn reports_a_wrong_type_once_not_every_port_reached_through_it() {
 #[test]
 fn reports_a_wrong_segment_of_a_chain_once_not_those_after_it() {
     let errors = errors_of(
-        "package P {
+        "package P { private import ScalarValues::*;
             port def Pw { attribute volts : Real; }
             part def Battery { port outlet : Pw; }
             part def Drone {
@@ -572,7 +572,7 @@ fn refuses_to_perform_something_that_is_not_an_action_or_a_use_case() {
 #[test]
 fn gives_a_port_directed_features_and_conjugates_the_port_that_needs_them() {
     parse_ok(
-        "package P {
+        "package P { private import ScalarValues::*;
             port def Api {
                 in attribute command : String;
                 out attribute status : String;

@@ -1,12 +1,10 @@
-//! What a model reports once linked. Most of it is names that resolve to nothing,
-//! and ortho does not load the standard library, so some references name nothing it
-//! has and are not errors: see `may_name_nothing`.
-//!
-//! The rest keeps a model ortho accepts a valid SysML v2 model, where the grammar
+//! What a model reports once linked. Most of it is names that name nothing, which
+//! `names.rs` finds. The rest keeps a model ortho accepts a valid SysML v2 model, where the grammar
 //! alone cannot. A reserved word as a name needs no check here: the grammar's
 //! keywords include them all, so it does not parse.
 use super::ast::{Ast, NodeId, Prop, Type};
-use super::scope::Logged;
+use super::names::{library_package, unknown_names};
+use super::scope::{Linker, Logged};
 use super::workspace::{Diagnostic, Severity};
 use crate::diagrams::requirements::{
     chain_target, covering, derivation_role, has_verification_case, is_derivation, is_derivation_end, is_verify,
@@ -14,7 +12,6 @@ use crate::diagrams::requirements::{
 };
 use crate::diagrams::use_case::drawn_use_cases;
 use crate::model::graph::effective_name;
-use crate::model::library::{BASES, LIBRARY, LibraryPackage};
 use crate::model::packages::{collect_packages, exposed_members};
 use crate::model::verdict::{Outcome, verdicts};
 use crate::model::views::{
@@ -76,24 +73,24 @@ impl Gaps {
     }
 }
 
-/// What one file reports: its unresolved references, then each node's checks,
+/// What one file reports: its names that name nothing, then each node's checks,
 /// with the model's `gaps` among them.
-pub fn validate(ast: &Ast, root: NodeId, _text: &str, log: &[Logged], gaps: &Gaps) -> Vec<Diagnostic> {
-    let mut diagnostics = Vec::new();
-    for logged in log {
-        if let Some(message) = &logged.error
-            && !may_name_nothing(ast, logged)
-        {
-            let offset = ast[logged.reference.node].fields[logged.reference.field as usize].offset as usize;
-            diagnostics.push(Diagnostic {
-                severity: Severity::Error,
-                code: "unresolved-name",
-                rule: None,
-                offset,
-                message: message.clone(),
-            });
-        }
-    }
+pub fn validate<'a>(
+    ast: &'a Ast,
+    root: NodeId,
+    text: &str,
+    log: &[Logged],
+    gaps: &Gaps,
+    linker: &mut Linker<'a>,
+) -> Vec<Diagnostic> {
+    let unknown = unknown_names(ast, root, text, log, linker).into_iter().map(|unknown| Diagnostic {
+        severity: Severity::Error,
+        code: "unresolved-name",
+        rule: None,
+        offset: unknown.offset,
+        message: unknown.message,
+    });
+    let mut diagnostics: Vec<Diagnostic> = unknown.collect();
     for node in ast.with_all_contents(root) {
         if gaps.foreign_software.contains(&node) {
             let problem = "is not a module the implementation view draws";
@@ -1051,145 +1048,4 @@ fn has_view(ast: &Ast, roots: &[NodeId], kinds: &[DiagramKind]) -> bool {
 /// action of its own. A typed action is one use of a tree, drawn from its definition.
 fn is_function(ast: &Ast, node: NodeId) -> bool {
     ast[node].ty == Type::ActionDef || is_sub_function(ast, node)
-}
-
-/// ortho does not load the standard library, so some references name nothing it
-/// has, and are not errors:
-///
-/// - an import of a library package, such as `ScalarValues`, which imports nothing:
-///   a name it would have supplied fails where it is used instead;
-/// - a name of the library itself, `SpatialItems::SpatialItem`, or one an import of
-///   the library brings in, which a view shows as written;
-/// - a feature the library gives every element of a kind, as each part has `ownedPorts`.
-///
-/// A typo is still an error: the library has to have the name. And a chain's later
-/// segments, after one that failed, are not reported again.
-fn may_name_nothing(ast: &Ast, logged: &Logged) -> bool {
-    let container = logged.reference.node;
-    if ast[container].ty == Type::ImportDecl || is_unchecked_end_reference(ast, container) {
-        return true;
-    }
-    let index = logged.index.unwrap_or(0);
-    if ast[container].ty == Type::ConnectorEnd && index > 0 {
-        let previous = ast.references_of(container, Prop::Segments).get(index - 1).copied();
-        let Some(feature) = previous.and_then(|segment| ast.reference_target(segment)) else {
-            return true;
-        };
-        if base_of(ast, feature).is_some_and(|base| base_has(base, ast.reference_text(logged.reference))) {
-            return true;
-        }
-    }
-    names_library_element(ast, container, ast.reference_text(logged.reference))
-}
-
-/// What SysML v2 makes a usage of this kind specialize, said or not: a part is a
-/// `Parts::Part` (§8.4). None where ortho does not know the kind, as for `ref x : Pump;`.
-fn base_of(ast: &Ast, usage: NodeId) -> Option<&'static str> {
-    use Type::*;
-    Some(match ast[usage].ty {
-        PartUsage | ActorUsage => "Parts::Part",
-        PortUsage => "Ports::Port",
-        ActionUsage | PerformUsage | StateAction | AssignAction | TerminateAction | IfAction | LoopAction
-        | ForAction => "Actions::Action",
-        AcceptAction => "Actions::AcceptAction",
-        SendAction => "Actions::SendAction",
-        UseCaseUsage | IncludeUsage => "UseCases::UseCase",
-        ConnectionUsage => "Connections::Connection",
-        AllocationUsage => "Allocations::Allocation",
-        SatisfyUsage => "Requirements::RequirementCheck",
-        OtherUsage => match ast.text(usage, Prop::Kind)? {
-            "item" => "Items::Item",
-            "occurrence" => "Occurrences::Occurrence",
-            "state" | "exhibit" => "States::StateAction",
-            "calc" => "Calculations::Calculation",
-            "constraint" => "Constraints::ConstraintCheck",
-            "requirement" | "concern" | "objective" | "verify" => "Requirements::RequirementCheck",
-            "case" => "Cases::Case",
-            "analysis" => "AnalysisCases::AnalysisCase",
-            "verification" => "VerificationCases::VerificationCase",
-            _ => return None,
-        },
-        _ => return None,
-    })
-}
-
-/// Whether the library's definition `base`, or one it specializes, has a feature `name`.
-fn base_has(base: &str, name: &str) -> bool {
-    BASES.iter().find(|entry| entry.name == base).is_some_and(|entry| {
-        entry.features.contains(&name) || entry.supertypes.iter().any(|supertype| base_has(supertype, name))
-    })
-}
-
-/// Whether `text`, written in `container`, names an element of the standard library:
-/// qualified, `ISQ::MassValue`, or brought in by an import around it.
-pub(crate) fn names_library_element(ast: &Ast, container: NodeId, text: &str) -> bool {
-    if let Some((package, name)) = text.rsplit_once("::") {
-        return library_names(package, false).contains(name);
-    }
-    std::iter::successors(Some(container), |namespace| ast[*namespace].parent)
-        .any(|namespace| imports_from_library(ast, namespace, text, false, &mut HashSet::new()))
-}
-
-/// Whether an import of `namespace` brings in the library's `name`: an import of the
-/// library, or of a package of the model that passes the library on, as
-/// `public import SI::*;` in it does.
-fn imports_from_library(
-    ast: &Ast,
-    namespace: NodeId,
-    name: &str,
-    public_only: bool,
-    seen: &mut HashSet<NodeId>,
-) -> bool {
-    if !seen.insert(namespace) {
-        return false;
-    }
-    ast.children(namespace, Prop::Imports).any(|import| {
-        if public_only && ast.text(import, Prop::Visibility) != Some("public") {
-            return false;
-        }
-        let recursive = ast.flag(import, Prop::Recursive);
-        let wildcard = ast.flag(import, Prop::Wildcard) || recursive;
-        if let Some(target) = ast.target(import, Prop::Target) {
-            let nested = if recursive { ast.with_all_contents(target) } else { vec![target] };
-            return wildcard && nested.into_iter().any(|inner| imports_from_library(ast, inner, name, true, seen));
-        }
-        let path = ast.text(import, Prop::Target).unwrap_or("");
-        if wildcard {
-            return library_names(path, recursive).contains(name);
-        }
-        match path.rsplit_once("::") {
-            Some((package, last)) => last == name && library_names(package, false).contains(name),
-            None => path == name && library_names("", false).contains(name),
-        }
-    })
-}
-
-fn library_package(name: &str) -> Option<&'static LibraryPackage> {
-    LIBRARY.iter().find(|package| package.name == name)
-}
-
-/// The names a library package shows: its own and its public imports'; with `nested`, its packages' too.
-fn library_names(package: &str, nested: bool) -> HashSet<&'static str> {
-    fn visit(name: &str, seen: &mut HashSet<&'static str>, found: &mut HashSet<&'static str>) {
-        let Some(entry) = library_package(name) else {
-            return;
-        };
-        if !seen.insert(entry.name) {
-            return;
-        }
-        found.extend(entry.names.iter().copied());
-        for import in entry.imports {
-            visit(import, seen, found);
-        }
-    }
-    let mut found = HashSet::new();
-    let mut seen = HashSet::new();
-    visit(package, &mut seen, &mut found);
-    if nested {
-        let prefix = format!("{package}::");
-        for entry in LIBRARY.iter().filter(|entry| entry.name.starts_with(&prefix)) {
-            visit(entry.name, &mut seen, &mut found);
-        }
-    }
-    found
 }

@@ -105,6 +105,30 @@ package Hardware {
 }
 ```
 
+### A library name with no import
+
+`Real`, `VolumeValue`, `GeneralView` and units such as `L` are the standard
+library's, and each needs its package imported.
+
+```sysml wrong
+package Hardware {
+    part def Tank {
+        attribute level : Real;
+    }
+}
+```
+
+ortho prints: `Could not resolve reference to Definition named 'Real'. The standard library has it: private import ScalarValues::*; [unresolved-name]`
+
+```sysml
+package Hardware {
+    private import ScalarValues::*;
+    part def Tank {
+        attribute level : Real;
+    }
+}
+```
+
 ### A package named after the standard library's
 
 ```sysml wrong

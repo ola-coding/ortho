@@ -3,10 +3,10 @@
 //! is answered from the model as ortho reads it, so a name means here what it means
 //! for the views and the problems.
 use super::protocol::{path_to_uri, position_of};
-use super::{is_name_char, name_end};
 use crate::diagrams::requirements::documentation;
 use crate::model::graph::{effective_name, qualified_name};
 use crate::parser::ast::{Ast, NodeId, Prop, Type, Value as Field};
+use crate::parser::names::{NameWritten, name_end, names_at, namings, unquoted};
 use crate::parser::scope::{Linker, Written};
 use crate::parser::workspace::{Severity, Workspace};
 use crate::parser::written_name;
@@ -22,74 +22,10 @@ pub struct Mention {
     pub target: NodeId,
 }
 
-/// The properties whose names ortho keeps as written rather than as references,
-/// each read here as SysML v2 reads it: a usage's type, a definition's supertypes,
-/// what a usage subsets, redefines or references, an alias's target, and the names
-/// in bindings, successions and expressions.
-const WRITTEN_NAMES: &[Prop] = &[
-    Prop::Type,
-    Prop::Types,
-    Prop::Definition,
-    Prop::Supertypes,
-    Prop::Subsets,
-    Prop::Redefines,
-    Prop::References,
-    Prop::Reference,
-    Prop::About,
-    Prop::Target,
-    Prop::Performed,
-    Prop::Left,
-    Prop::Right,
-    Prop::Chain,
-    Prop::Function,
-];
-
-/// One name of a chain as written: where it is, and whether a `.` comes before it.
-struct NameWritten {
-    dotted: bool,
-    start: usize,
-    end: usize,
-    name: String,
-}
-
-/// A name without its quotes: `'Brew time'` is `Brew time`.
-fn unquoted(written: &str) -> String {
-    match written.strip_prefix('\'').and_then(|inner| inner.strip_suffix('\'')) {
-        Some(inner) => inner.replace("\\'", "'").replace("\\\\", "\\"),
-        None => written.to_string(),
-    }
-}
-
 /// An element's qualified name as SysML v2 writes it, each name quoted if it must be:
 /// `Requirements::'Brew time'`.
 pub fn written_qualified_name(ast: &Ast, element: NodeId) -> String {
     qualified_name(ast, element).split("::").map(written_name).collect::<Vec<_>>().join("::")
-}
-
-/// The names of the chain written at `start`, `Pkg::Engine.speed`, after a `~` if it
-/// is conjugated; with `dots`, the names after each `.` too.
-fn names_at(text: &str, start: usize, dots: bool) -> Vec<NameWritten> {
-    let bytes = text.as_bytes();
-    let starts_name =
-        |at: usize| bytes.get(at).is_some_and(|&b| (is_name_char(b) && !b.is_ascii_digit()) || b == b'\'');
-    let mut at = start;
-    if bytes.get(at) == Some(&b'~') {
-        at += 1;
-    }
-    let mut names = Vec::new();
-    let mut dotted = false;
-    while starts_name(at) {
-        let end = name_end(text, at);
-        names.push(NameWritten { dotted, start: at, end, name: unquoted(&text[at..end]) });
-        if text[end..].starts_with("::") && starts_name(end + 2) {
-            (dotted, at) = (false, end + 2);
-        } else if dots && bytes.get(end) == Some(&b'.') && starts_name(end + 1) {
-            (dotted, at) = (true, end + 1);
-        } else {
-            break;
-        }
-    }
-    names
 }
 
 /// Every name written in the model that names one of its elements, with what it
@@ -98,42 +34,33 @@ fn names_at(text: &str, start: usize, dots: bool) -> Vec<NameWritten> {
 pub fn mentions(workspace: &Workspace) -> Vec<Mention> {
     let ast = &workspace.ast;
     let roots: Vec<NodeId> = workspace.documents.iter().map(|document| document.root).collect();
-    let mut linker = Linker::new(ast, &roots);
+    let mut linker = Linker::after_linking(ast, &roots);
     let mut found = Vec::new();
     for (file, document) in workspace.documents.iter().enumerate() {
         let text = &document.text;
         for node in ast.with_all_contents(document.root) {
-            for field in &ast[node].fields {
-                let start = (field.offset as usize).min(text.len());
-                let (names, resolved) = match &field.value {
-                    Field::Reference { target, .. } => (names_at(text, start, false), Some(*target)),
-                    Field::Text(_) if WRITTEN_NAMES.contains(&field.prop) => (names_at(text, start, true), None),
-                    _ => continue,
-                };
-                if names.is_empty() {
-                    continue;
+            let mut mention = |name: &NameWritten, target: Option<NodeId>| {
+                if let Some(target) = target {
+                    found.push(Mention { file, start: name.start, end: name.end, target });
                 }
-                // A usage's type is looked up where the usage stands, as ortho
-                // looks it up; any other name from the element it is written on,
-                // which it never names itself.
-                let typing = matches!(field.prop, Prop::Type | Prop::Types | Prop::Definition);
-                let (from, exclude) =
-                    if typing { (ast[node].parent.unwrap_or(node), None) } else { (node, Some(node)) };
-                let definition = typing || field.prop == Prop::Supertypes;
-                let chain: Vec<(bool, &str)> = names.iter().map(|name| (name.dotted, name.name.as_str())).collect();
-                let targets = match resolved {
-                    Some(last) => {
-                        let mut targets =
-                            linker.names_in_chain(Written::On(from), &chain[..chain.len() - 1], exclude, false);
-                        targets.push(last);
-                        targets
-                    }
-                    None => linker.names_in_chain(Written::On(from), &chain, exclude, definition),
-                };
-                for (name, target) in names.iter().zip(targets) {
-                    if let Some(target) = target {
-                        found.push(Mention { file, start: name.start, end: name.end, target });
-                    }
+            };
+            for field in &ast[node].fields {
+                let Field::Reference { target, .. } = &field.value else { continue };
+                let names = names_at(text, (field.offset as usize).min(text.len()), false);
+                let Some((last, before)) = names.split_last() else { continue };
+                // A usage's type is looked up where the usage stands, as ortho looks it
+                // up; any other name from the element it is written on.
+                let from = if field.prop == Prop::Type { ast[node].parent.unwrap_or(node) } else { node };
+                let chain: Vec<(bool, &str)> = before.iter().map(|name| (false, name.name.as_str())).collect();
+                for (name, target) in before.iter().zip(linker.names_in_chain(Written::On(from), &chain, None, false)) {
+                    mention(name, target);
+                }
+                mention(last, *target);
+            }
+            for naming in namings(ast, node, text) {
+                let targets = naming.targets(&mut linker);
+                for (name, target) in naming.names.iter().zip(targets).skip(naming.own) {
+                    mention(name, target);
                 }
             }
         }

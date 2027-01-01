@@ -47,7 +47,22 @@ name it takes on, `part :>> engine` to `engine` and `perform a.b` to `b`
 (`effective_name`), and any element to its short name. Imports, dependency
 ends and flow ends are references too, so a typo fails, with *did you mean*
 for a segment of a chain (`chain_hint`), and is reported once, not again for
-each name looked up through it (`after_a_reported_failure`).
+each name looked up through it (`after_a_reported_failure`). A redefined
+feature is not inherited, what redefines it is (KerML §8.3.3.1.10), also where
+a parameter redefines the one in its place without saying so.
+
+**Names that name nothing** (`src/parser/names.rs`) make a model invalid
+wherever they are written (KerML §8.2.3.5.1). The grammar keeps the names the
+views follow as references, and all others as written: `namings` lists those,
+for the problems and for an editor. Refusing a valid model is worse than
+missing a typo, so a name is passed over where it may come from what ortho
+does not see: an element of the library's whose features it does not know, or
+something that names nothing and has an error of its own. What is known of the
+library is in `src/model/library.rs`: its names, and the features it gives
+each kind of element (SysML v2's Tables 31 and 32), a number or a quantity, a
+standard view, and what its keywords such as `#derivation` annotate. Checked
+on 2027-01-01 against OMG's pilot implementation with a right and a wrong name
+in each place (`tests/names.rs`), and on the projects of Sysand's index.
 
 **Grammar** (`src/parser/grammar.rs`, tokens in `lexer.rs`). What the views
 draw has rules of its own, close to the spec's; every other definition and
@@ -393,7 +408,7 @@ new version moves every diagram. Vulnerabilities are reported privately
 - **OMG's models**, EPL-2.0, are fetched, not committed; `tests/omg_models.rs`
   counts how many load, now all 252. The standard library's names, and the
   features it gives each kind of element, such as a part's `ownedPorts`,
-  generated from them into `src/model/library.rs`, let `validator.rs` tell a
+  generated from them into `src/model/library.rs`, let `names.rs` tell a
   library name from a typo.
 - **OMG's pilot implementation**, also EPL-2.0, is fetched into `.pilot/` by
   `cargo xtask pilot-check` (Java 21), which checks every example, each block
@@ -581,6 +596,10 @@ Done:
   a state's `do action` named from outside it, the library's features in a
   chain, and `metadata m defined by M;`. Each was checked first against the
   standard and OMG's pilot implementation.
+- [x] **Unknown names everywhere** (2027-01-01): ortho reported them only in
+  what its views follow. Now a model that uses the library without importing
+  it is refused too, as the standard has it, with the import to add:
+  [Parsing](#parsing). Large models are read several times faster.
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):

@@ -64,29 +64,83 @@ const KERML_WORDS: &[&str] = &[
 const SKIPPED: &[&str] = &["doc", "comment", "rep", "language", "filter", "dependency", "expose", "render"];
 
 /// What SysML v2 makes each kind of definition and usage specialize (§8.4), so that
-/// every part has `ownedPorts` and every action `done`.
+/// every part has `ownedPorts` and every action `done`; what most values and views are
+/// typed by; and what the library's own keywords, such as `#derivation`, add.
 const BASES: &[&str] = &[
     "Actions::AcceptAction",
     "Actions::Action",
+    "Actions::AssignmentAction",
+    "Actions::DecisionAction",
+    "Actions::ForLoopAction",
+    "Actions::ForkAction",
+    "Actions::IfThenElseAction",
+    "Actions::JoinAction",
+    "Actions::MergeAction",
     "Actions::SendAction",
+    "Actions::TerminateAction",
+    "Actions::WhileLoopAction",
     "Allocations::Allocation",
     "AnalysisCases::AnalysisCase",
+    "Base::DataValue",
     "Calculations::Calculation",
     "Cases::Case",
-    "Connections::Connection",
+    "CausationConnections::Causation",
+    "Connections::BinaryConnection",
     "Constraints::ConstraintCheck",
+    "DerivationConnections::Derivation",
+    "Flows::Message",
+    "Flows::SuccessionFlow",
+    "Interfaces::BinaryInterface",
     "Items::Item",
+    "Metadata::MetadataItem",
     "Occurrences::Occurrence",
     "Parts::Part",
     "Ports::Port",
+    "Quantities::ScalarQuantityValue",
+    "Requirements::ConcernCheck",
     "Requirements::RequirementCheck",
+    "ScalarValues::Boolean",
+    "ScalarValues::Positive",
+    "ScalarValues::String",
+    "StandardViewDefinitions::ActionFlowView",
+    "StandardViewDefinitions::BrowserView",
+    "StandardViewDefinitions::GeneralView",
+    "StandardViewDefinitions::GeometryView",
+    "StandardViewDefinitions::GridView",
+    "StandardViewDefinitions::InterconnectionView",
+    "StandardViewDefinitions::SequenceView",
+    "StandardViewDefinitions::StateTransitionView",
     "States::StateAction",
+    "States::StateTransitionAction",
     "UseCases::UseCase",
     "VerificationCases::VerificationCase",
+    "Views::Rendering",
+    "Views::View",
+    "Views::ViewpointCheck",
 ];
 /// The words that declare a definition, in SysML and in KerML.
-const DEFINING: &[&str] =
-    &["def", "class", "struct", "assoc", "behavior", "function", "predicate", "datatype", "interaction", "classifier"];
+const DEFINING: &[&str] = &[
+    "def",
+    "class",
+    "struct",
+    "assoc",
+    "behavior",
+    "function",
+    "predicate",
+    "datatype",
+    "interaction",
+    "classifier",
+    "metaclass",
+];
+/// What a definition that names no supertype specializes still, by the word that declares it.
+const IMPLIED: &[(&str, &str)] = &[
+    ("attribute", "DataValue"),
+    ("behavior", "Performance"),
+    ("connection", "Connection"),
+    ("constraint", "ConstraintCheck"),
+    ("datatype", "DataValue"),
+    ("view", "View"),
+];
 /// What relates features in a definition's body, and names none of its own.
 const RELATING: &[&str] = &["bind", "binding", "connector", "inv", "subset", "redefinition", "disjoint", "import"];
 
@@ -200,6 +254,16 @@ impl Scanner {
         names
     }
 
+    /// The name a feature that gives none takes from what it redefines: `:>> num = 2`.
+    fn redefined(&self, words: &[String]) -> Option<String> {
+        let sign = words.windows(3).position(|three| three[0] == ":" && three[1] == ">" && three[2] == ">")?;
+        let mut at = sign + 3;
+        while words.get(at + 1).is_some_and(|word| word == "::") {
+            at += 2;
+        }
+        self.is_name(words.get(at)).then(|| unquote(&words[at]))
+    }
+
     /// What a definition specializes: the names after `:>` or `specializes`.
     fn supertypes(&self, words: &[String]) -> Vec<String> {
         let sign = words.windows(2).position(|pair| pair[0] == ":" && pair[1] == ">").map(|at| at + 2);
@@ -268,7 +332,16 @@ impl Scanner {
                 Some(Body::Definition(owner)) => {
                     let relates = |word: &String| RELATING.contains(&word.as_str()) || word == "private";
                     if !words.iter().any(relates) && words.first().is_some_and(|w| !SKIPPED.contains(&w.as_str())) {
-                        let names = self.declared(words);
+                        let mut names = self.declared(words);
+                        if names.is_empty() {
+                            names.extend(self.redefined(words));
+                        }
+                        // `end theCauses [*] occurrence theCause`: the end is the second.
+                        if words[0] == "end"
+                            && let Some(at) = words.iter().position(|word| word == "]")
+                        {
+                            names.extend(self.declared(&words[at + 1..]));
+                        }
                         self.definitions.entry(owner.clone()).or_default().features.extend(names);
                     }
                     None
@@ -326,9 +399,9 @@ impl Scanner {
                     {
                         let full = format!("{owner}::{name}");
                         let mut supertypes = self.supertypes(words);
-                        // A `constraint def` that names none is a `ConstraintCheck` still.
-                        if supertypes.is_empty() && words.iter().any(|word| word == "constraint") {
-                            supertypes.push("ConstraintCheck".to_string());
+                        if supertypes.is_empty() {
+                            let base = |word: &String| IMPLIED.iter().find(|(kind, _)| kind == word);
+                            supertypes.extend(words.iter().find_map(base).map(|(_, base)| base.to_string()));
                         }
                         self.definitions.entry(full.clone()).or_default().supertypes = supertypes;
                         opened = Body::Definition(full);
@@ -400,8 +473,8 @@ pub fn run() -> Result {
              pub const LIBRARY: &[LibraryPackage] = &[\n{}];\n\
              \n\
              /// A definition every element of its kind specializes (§8.4), as each part does\n\
-             /// `Parts::Part`, or what one of those specializes: its name, the features it gives\n\
-             /// them, and its supertypes.\n\
+             /// `Parts::Part`, one that types most values or views, or what one of those\n\
+             /// specializes: its name, the features it gives them, and its supertypes.\n\
              pub struct LibraryBase {{\n    pub name: &'static str,\n    pub features: &'static [&'static str],\n    \
              pub supertypes: &'static [&'static str],\n}}\n\
              \n\

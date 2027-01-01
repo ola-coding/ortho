@@ -730,9 +730,9 @@ impl<'a> Parser<'a> {
             "verify" => self.verification(n),
             "require" | "assume" => {
                 self.keyword(n, P::Kind);
+                let extended = self.at("#");
                 self.prefix_metadata(n)?;
-                self.eat("constraint");
-                self.other_usage_rest(n)
+                if self.eat("constraint") || extended { self.other_usage_rest(n) } else { self.referring_usage(n) }
             }
             "objective" | "stakeholder" | "merge" | "decide" | "join" | "fork" => {
                 self.keyword(n, P::Kind);
@@ -876,10 +876,7 @@ impl<'a> Parser<'a> {
             "for" => {
                 self.ast[n].ty = T::ForAction;
                 self.pos += 1;
-                self.text(n, P::Variable, Self::name)?;
-                if self.at_typing() {
-                    self.written_typing(n)?;
-                }
+                self.child(n, P::Variable, Self::loop_variable)?;
                 self.expect("in")?;
                 self.child(n, P::Collection, Self::expression)?;
                 self.child(n, P::LoopBody, Self::action_block)
@@ -899,6 +896,14 @@ impl<'a> Parser<'a> {
                 Ok(())
             }
         }
+    }
+
+    /// `i : Natural`, as `for` declares it.
+    fn loop_variable(&mut self) -> R<NodeId> {
+        let n = self.node(T::DefaultUsage);
+        self.text(n, P::Name, Self::name)?;
+        self.typings_and_relations(n)?;
+        Ok(n)
     }
 
     fn include_usage(&mut self, n: NodeId) -> R<()> {
@@ -1016,6 +1021,11 @@ impl<'a> Parser<'a> {
     /// multiplicity on either side of it.
     fn payload(&mut self) -> R<NodeId> {
         let n = self.node(T::PayloadFeature);
+        self.payload_feature(n)?;
+        Ok(n)
+    }
+
+    fn payload_feature(&mut self, n: NodeId) -> R<()> {
         let declared = self.attempt(n, |p| {
             p.identification(n)?;
             p.relations_then_type(n, P::Type, true)?;
@@ -1031,8 +1041,7 @@ impl<'a> Parser<'a> {
                 self.add(n, P::Multiplicities, Self::multiplicity)?;
             }
         }
-        self.value_part(n)?;
-        Ok(n)
+        self.value_part(n)
     }
 
     /// `assert not satisfy`, or an `assert` of a constraint; `not` alone starts no element.
@@ -1062,8 +1071,7 @@ impl<'a> Parser<'a> {
         }
         self.keyword(n, P::Kind);
         self.eat("not");
-        self.eat("constraint");
-        self.other_usage_rest(n)
+        if self.eat("constraint") { self.other_usage_rest(n) } else { self.referring_usage(n) }
     }
 
     /// `verify r;` names the requirement it verifies, `r` or a chain to it, as
@@ -1149,20 +1157,23 @@ impl<'a> Parser<'a> {
         self.relationship_body(n)
     }
 
-    /// `kind='event' 'occurrence'?` and the like.
-    fn other_usage(&mut self, n: NodeId, optional: &str) -> R<()> {
+    /// `exhibit state modes : Modes;` declares a state, `exhibit modes;` refers to one.
+    fn other_usage(&mut self, n: NodeId, declaring: &str) -> R<()> {
         self.keyword(n, P::Kind);
-        self.eat(optional);
+        if self.eat(declaring) { self.other_usage_rest(n) } else { self.referring_usage(n) }
+    }
+
+    /// A usage that names what it refers to (`OwnedReferenceSubsetting`), if it names anything.
+    fn referring_usage(&mut self, n: NodeId) -> R<()> {
+        if self.name_at(0) {
+            self.text(n, P::Reference, Self::chained_name)?;
+        }
         self.other_usage_rest(n)
     }
 
     fn other_usage_rest(&mut self, n: NodeId) -> R<()> {
         self.ast[n].ty = T::OtherUsage;
-        if self.name_at(0) && (self.at_n(1, "::") || self.at_n(1, ".")) {
-            self.text(n, P::Reference, Self::chained_name)?;
-        } else {
-            self.identification(n)?;
-        }
+        self.identification(n)?;
         self.typings_and_relations(n)?;
         self.value_part(n)?;
         self.flag_if("parallel", n, P::IsParallel);
@@ -1250,7 +1261,13 @@ impl<'a> Parser<'a> {
                 self.text(n, P::ShortName, Self::name)?;
                 self.expect(">")?;
             }
-            self.text(n, P::Name, Self::name)?;
+            // `variant diesel;` refers to what it names; `variant ref diesel;` declares it (§8.2.2.6.2).
+            let refers = self.ast.flag(n, P::IsVariant) && !self.ast.flag(n, P::IsReference);
+            if refers {
+                self.text(n, P::Reference, Self::feature_chain)?;
+            } else {
+                self.text(n, P::Name, Self::name)?;
+            }
             self.typings_and_relations(n)?;
             self.value_part(n)?;
         } else if self.at_typing() || self.at_relation() {
@@ -1285,12 +1302,20 @@ impl<'a> Parser<'a> {
         Ok(n)
     }
 
+    /// What an action or a transition accepts (`AcceptParameterPart`, §8.2.2.17.3): a
+    /// payload, `accept Brew` or `accept b : Brew`, or a time or a change, `accept after 5 [s]`.
     fn accept_part(&mut self, n: NodeId) -> R<()> {
-        if self.name_at(0) {
-            self.text(n, P::PayloadName, Self::name)?;
+        let payload = self.node(T::PayloadFeature);
+        let triggered = self.attempt(payload, |p| {
+            p.identification(payload)?;
+            p.typings_and_relations(payload)?;
+            if p.at_any(&["at", "after", "when"]) { Ok(()) } else { Err(Fail) }
+        });
+        if !triggered {
+            self.payload_feature(payload)?;
         }
-        self.typings_and_relations(n)?;
-        if self.at_any(&["at", "after", "when"]) {
+        self.attach(n, P::Accepted, false, payload);
+        if triggered {
             self.keyword(n, P::Trigger);
             self.child(n, P::TriggerValue, Self::expression)?;
         }
@@ -1359,7 +1384,7 @@ impl<'a> Parser<'a> {
         if self.eat("action") {
             self.identification(n)?;
             self.typings_and_relations(n)?;
-            if self.at_any(&["send", "assign", "accept", "perform"]) {
+            if self.at_any(&["send", "assign", "accept"]) {
                 self.effect_part(n)?;
             }
         } else {
@@ -1385,7 +1410,6 @@ impl<'a> Parser<'a> {
         } else if self.eat("accept") {
             self.accept_part(n)
         } else {
-            self.expect("perform")?;
             self.text(n, P::Performed, Self::feature_chain)
         }
     }

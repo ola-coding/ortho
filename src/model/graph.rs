@@ -232,14 +232,14 @@ pub fn box_of(ast: &Ast, element: NodeId) -> (NodeShape, &'static str) {
 /// An element's name, or the one an unnamed element takes on: a redefinition,
 /// `part :>> engine`, is named after what it redefines, and a perform,
 /// `perform providePower.generateTorque`, after what it performs, as is a state's
-/// `do providePower;`.
+/// `do providePower;` and any usage that refers to what it names, `exhibit modes;`.
 pub fn effective_name(ast: &Ast, id: NodeId) -> Option<&str> {
     if let Some(name) = ast.text(id, Prop::Name) {
         return Some(name);
     }
     let named = ast.texts(id, Prop::Redefines).next().or_else(|| match ast[id].ty {
         Type::PerformUsage => ast.child(id, Prop::Target).and_then(|target| ast.texts(target, Prop::Segments).last()),
-        Type::StateAction => ast.text(id, Prop::Reference),
+        ty if ty.is_feature() => ast.text(id, Prop::Reference),
         _ => None,
     })?;
     let after_colons = named.rfind("::").map_or(0, |i| i + 2);

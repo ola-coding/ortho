@@ -132,7 +132,7 @@ fn keeps_the_parts_of_an_assembly_below_the_compartment_of_what_it_performs() {
     // serving moved onto the parts that pour), so the layout that reserves room for
     // a container's own compartment is covered here.
     let graph = graph_of(&parse_ok(
-        "package M {
+        "package M { private import StandardViewDefinitions::*;
             action def Job { action serve; }
             action job : Job;
             part def Inner;
@@ -156,7 +156,7 @@ fn keeps_parts_wired_to_one_hub_in_declared_order() {
     let parts: String = (0..8).map(|i| format!("part p{i} : Unit; ")).collect();
     let wires: String = (0..8).map(|i| format!("connect hub.feed to p{i}.supply; ")).collect();
     let workspace = parse_ok(&format!(
-        "package H {{
+        "package H {{ private import StandardViewDefinitions::*;
             port def P;
             part def Unit {{ port supply : P; }}
             part def Hub {{ port feed : P; }}
@@ -180,7 +180,7 @@ fn flowing(flows: &str) -> DiagramGraph {
 
 fn flowing_model(flows: &str) -> String {
     format!(
-        "package F {{
+        "package F {{ private import StandardViewDefinitions::*;
             item def Water;
             item def Command;
             item def Status;
@@ -339,7 +339,9 @@ fn flows_placed_in_free_space(graph: &DiagramGraph) -> usize {
 #[test]
 fn sets_a_chain_of_parts_left_to_right_when_that_suits_landscape_a4_better() {
     // Each part joined to the next: layered top to bottom, a column of them.
-    let mut model = String::from("package Hardware { port def Link { inout item data : Data; } item def Data;");
+    let mut model = String::from(
+        "package Hardware { private import StandardViewDefinitions::*; port def Link { inout item data : Data; } item def Data;",
+    );
     for i in 0..4 {
         model.push_str(&format!(" part def Unit{i} {{ port a : Link; port b : Link; }}"));
     }

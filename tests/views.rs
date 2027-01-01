@@ -13,7 +13,7 @@ use common::{Marked, marked_groups, parse_ok, views};
 // A function tree and a scenario side by side: each nests actions, and each view
 // draws only what it exposes.
 const TWO_VIEWS: &str = "
-    package M {
+    package M { private import StandardViewDefinitions::*;
         part def Engine;
         action def Operate {
             action start;
@@ -85,7 +85,7 @@ fn loads_any_view_and_says_why_it_cannot_draw_one_other_than_those_it_knows() {
     };
     assert_eq!(why(TWO_VIEWS), [None, None]);
     assert_eq!(
-        why("package M { action def A; view v : ActionFlowView { expose A; } }"),
+        why("package M { private import StandardViewDefinitions::*; action def A; view v : ActionFlowView { expose A; } }"),
         [Some(
             "ortho renders a GeneralView, an InterconnectionView, a SequenceView, a StateTransitionView or a GridView, \
              not 'ActionFlowView'."
@@ -93,22 +93,28 @@ fn loads_any_view_and_says_why_it_cannot_draw_one_other_than_those_it_knows() {
         )]
     );
     assert_eq!(
-        why("package M { action def A; view v : StateTransitionView { expose A; } }"),
+        why(
+            "package M { private import StandardViewDefinitions::*; action def A; view v : StateTransitionView { expose A; } }"
+        ),
         [Some("A StateTransitionView exposes state definitions or states.".into())]
     );
     assert_eq!(
-        why("package M { action def A; view v : InterconnectionView { expose A; } }"),
+        why(
+            "package M { private import StandardViewDefinitions::*; action def A; view v : InterconnectionView { expose A; } }"
+        ),
         [Some("An InterconnectionView exposes parts.".into())]
     );
     assert_eq!(
-        why("package M { part p; view v : GeneralView { expose p; } }"),
+        why("package M { private import StandardViewDefinitions::*; part p; view v : GeneralView { expose p; } }"),
         [Some("A GeneralView exposes packages, action definitions, the actions in them, or use cases.".into())]
     );
 }
 
 #[test]
 fn takes_a_view_that_exposes_only_a_use_case_for_the_use_case_view() {
-    let workspace = parse_ok("package M { use case def Order; view v : GeneralView { expose Order; } }");
+    let workspace = parse_ok(
+        "package M { private import StandardViewDefinitions::*; use case def Order; view v : GeneralView { expose Order; } }",
+    );
     let view = views(&workspace)[0];
     assert_eq!(why_undrawable(&workspace.ast, view), None);
     assert_eq!(diagram_kind(&workspace.ast, view), DiagramKind::UseCase);
@@ -117,7 +123,7 @@ fn takes_a_view_that_exposes_only_a_use_case_for_the_use_case_view() {
 #[test]
 fn writes_each_view_to_a_file_named_after_its_short_name_or_else_its_name() {
     let workspace = parse_ok(
-        "package Files {
+        "package Files { private import StandardViewDefinitions::*;
             action def A;
             view 'Logical view — Coffee Machine' : GeneralView { expose A; }
             view <logical> 'Logical view' : GeneralView { expose A; }
@@ -244,9 +250,9 @@ fn marks_every_line_port_flow_and_message_with_what_draws_it() {
 fn writes_the_views_from_use_case_to_process_whatever_the_files_are_called() {
     // Alphabetically, the process view's file comes first and the use case view's last.
     let sources = vec![
-        ("a.sysml".to_string(), "package P { part def A; part def B; occurrence def Run { part a : A; part b : B; message m from a to b; } view process : SequenceView { expose Run; } }".to_string()),
-        ("b.sysml".to_string(), "package L { action def F { action g; } view logical : GeneralView { expose F; } }".to_string()),
-        ("c.sysml".to_string(), "package U { part def S; use case def Do { subject s : S; } view 'use cases' : GeneralView { expose Do; } }".to_string()),
+        ("a.sysml".to_string(), "package P { private import StandardViewDefinitions::*; part def A; part def B; occurrence def Run { part a : A; part b : B; message m from a to b; } view process : SequenceView { expose Run; } }".to_string()),
+        ("b.sysml".to_string(), "package L { private import StandardViewDefinitions::*; action def F { action g; } view logical : GeneralView { expose F; } }".to_string()),
+        ("c.sysml".to_string(), "package U { private import StandardViewDefinitions::*; part def S; use case def Do { subject s : S; } view 'use cases' : GeneralView { expose Do; } }".to_string()),
     ];
     let workspace = ortho::parser::workspace::Workspace::build(sources).unwrap();
     let rendered = render_views(&workspace, &LIGHT, "diagrams").unwrap().rendered;
@@ -257,7 +263,7 @@ fn writes_the_views_from_use_case_to_process_whatever_the_files_are_called() {
 #[test]
 fn renders_every_view_it_can_draw_and_passes_over_the_rest() {
     let workspace = parse_ok(
-        "package Every {
+        "package Every { private import StandardViewDefinitions::*;
             action def A { action b; }
             view one : GeneralView { expose A; }
             view flows : ActionFlowView { expose A; }
