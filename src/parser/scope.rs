@@ -497,7 +497,10 @@ impl<'a> Linker<'a> {
     /// answer that reference itself: `perform fly` names fly.
     fn eligible(&self, member: NodeId, from: Option<NodeId>, exclude: Option<NodeId>) -> bool {
         // A name used in an expression, `x` in `= x + 1` or `f(x = 1)`, declares nothing.
-        if Some(member) == exclude || matches!(self.ast[member].ty, Type::FeatureReferenceExpression | Type::Argument) {
+        if Some(member) == exclude
+            || matches!(self.ast[member].ty, Type::FeatureReferenceExpression | Type::Argument)
+            || is_succession_target(self.ast, member)
+        {
             return false;
         }
         let Some(from) = from else {
@@ -526,6 +529,7 @@ impl<'a> Linker<'a> {
         exclude: Option<NodeId>,
     ) -> R<Option<NodeId>> {
         for member in self.ast.contents(namespace) {
+            let member = declared_in(self.ast, member);
             if !self.eligible(member, from, exclude) {
                 continue;
             }
@@ -693,6 +697,13 @@ impl<'a> Linker<'a> {
                 let related = self.resolve_chain(feature, chain)?;
                 features.extend(self.features_of(related, true)?);
             }
+        }
+        // `do heatWater;` stands for `do action references heatWater;` (§7.18.2).
+        if ast[feature].ty == Type::StateAction
+            && let Some(chain) = ast.text(feature, Prop::Reference)
+        {
+            let related = self.resolve_chain(feature, chain)?;
+            features.extend(self.features_of(related, true)?);
         }
         if through_target && ast[feature].ty == Type::PerformUsage {
             let target = ast.child(feature, Prop::Target);
@@ -927,10 +938,27 @@ fn edit_distance(a: &str, b: &str) -> usize {
     previous[b.len()]
 }
 
-/// A usage's own features: its members, and a connection's named ends.
+/// What a member declares: itself, or the action of a state's `do action heat`, which is
+/// the state's own, as one declared without `do` is (§7.18.2).
+fn declared_in(ast: &Ast, member: NodeId) -> NodeId {
+    let action = if ast[member].ty == Type::StateAction { ast.child(member, Prop::Action) } else { None };
+    action.unwrap_or(member)
+}
+
+/// Whether a member is `then heating;`, which names where a succession goes and
+/// declares nothing (§7.17.4, §7.18.2), though ortho's parser keeps it as a usage.
+fn is_succession_target(ast: &Ast, member: NodeId) -> bool {
+    ast[member].ty == Type::DefaultUsage
+        && ast.flag(member, Prop::Then)
+        && ast[member].fields.iter().all(|field| matches!(field.prop, Prop::Then | Prop::Name))
+}
+
+/// A usage's own features: its members, what a flow carries, and a connection's named ends.
 fn own_features(ast: &Ast, node: NodeId) -> Vec<NodeId> {
-    let mut features: Vec<NodeId> =
-        ast.children(node, Prop::Members).filter(|member| ast[*member].ty.is_feature()).collect();
+    let members = ast.children(node, Prop::Members).map(|member| declared_in(ast, member));
+    let payload = ast.child(node, Prop::Payload).filter(|payload| ast[*payload].ty == Type::PayloadFeature);
+    let declared = members.filter(|member| ast[*member].ty.is_feature() && !is_succession_target(ast, *member));
+    let mut features: Vec<NodeId> = declared.chain(payload).collect();
     // A connector's end may be named: `connect wheel ::> axle.wheel to ...`.
     let ends = [ast.child(node, Prop::Source), ast.child(node, Prop::Target)]
         .into_iter()

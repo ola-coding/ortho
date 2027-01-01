@@ -237,10 +237,13 @@ fn draws_a_flow_with_no_connection_as_a_line_of_its_own() {
     // labelled `name of Payload` (§8.2.3.16).
     let graph = flowing(
         "flow feed of Water from pump.waterOut.water to heater.waterIn.water;
-         flow of Water from pump.waterOut to heater.waterIn;",
+         flow of Water from pump.waterOut to heater.waterIn;
+         item drinks : Water [0..*];
+         flow of subsets drinks from pump.waterOut to heater.waterIn;",
     );
     let flows: Vec<_> = graph.edges.iter().filter(|e| e.kind == EdgeKind::Flow).collect();
-    assert_eq!(flows.len(), 2);
+    assert_eq!(flows.len(), 3);
+    assert_eq!(flows[2].label.as_deref(), Some("of :> drinks"));
     assert_eq!(flows[0].label.as_deref(), Some("feed of Water"));
     assert_eq!(flows[1].label.as_deref(), Some("of Water"));
     assert_eq!(flows[0].source_port_id.as_deref(), Some("F::machine.pump#waterOut"));

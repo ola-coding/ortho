@@ -1,7 +1,7 @@
 //! The process view's model: the lifelines a scenario's messages pass between.
 use super::connector_ends::{end_part, usage_label};
 use crate::layout::SourceMark;
-use crate::model::graph::qualified_name;
+use crate::model::graph::{payload_text, qualified_name};
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
 
 /// A lifeline, headed by its part as declared: `uiApp : UiApp`, or a person's `user`.
@@ -37,8 +37,8 @@ pub struct SequenceModel {
 /// qualified name stays qualified.
 fn message_label(ast: &Ast, message: NodeId) -> String {
     let name = ast.text(message, Prop::Name).unwrap_or("");
-    match ast.reference_of(message, Prop::Payload).map(|payload| ast.reference_text(payload)) {
-        Some(payload) if name.is_empty() => payload.to_string(),
+    match payload_text(ast, message) {
+        Some(payload) if name.is_empty() => payload,
         Some(payload) => format!("{name} of {payload}"),
         None if name.is_empty() => "«message»".to_string(),
         None => name.to_string(),

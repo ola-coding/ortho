@@ -2,8 +2,9 @@
 //! `src/model/library.rs`, so that a view may name a library element without ortho
 //! loading the library. Run after `cargo xtask omg-models` has fetched the library.
 //!
-//! Only names are kept: a declaration is read as far as its name, and every body that
-//! is not a package's is skipped.
+//! Only names are kept: a declaration is read as far as its name, and every body is
+//! skipped but a package's and, for the features every part or action has from the
+//! library, a definition's.
 use crate::{Result, write};
 use ortho::parser::KEYWORDS;
 use regex::Regex;
@@ -62,6 +63,51 @@ const KERML_WORDS: &[&str] = &[
 ];
 const SKIPPED: &[&str] = &["doc", "comment", "rep", "language", "filter", "dependency", "expose", "render"];
 
+/// What SysML v2 makes each kind of definition and usage specialize (§8.4), so that
+/// every part has `ownedPorts` and every action `done`.
+const BASES: &[&str] = &[
+    "Actions::AcceptAction",
+    "Actions::Action",
+    "Actions::SendAction",
+    "Allocations::Allocation",
+    "AnalysisCases::AnalysisCase",
+    "Calculations::Calculation",
+    "Cases::Case",
+    "Connections::Connection",
+    "Constraints::ConstraintCheck",
+    "Items::Item",
+    "Occurrences::Occurrence",
+    "Parts::Part",
+    "Ports::Port",
+    "Requirements::RequirementCheck",
+    "States::StateAction",
+    "UseCases::UseCase",
+    "VerificationCases::VerificationCase",
+];
+/// The words that declare a definition, in SysML and in KerML.
+const DEFINING: &[&str] =
+    &["def", "class", "struct", "assoc", "behavior", "function", "predicate", "datatype", "interaction", "classifier"];
+/// What relates features in a definition's body, and names none of its own.
+const RELATING: &[&str] = &["bind", "binding", "connector", "inv", "subset", "redefinition", "disjoint", "import"];
+
+/// What a body belongs to.
+#[derive(Clone)]
+enum Body {
+    Package(String),
+    Definition(String),
+    Other,
+}
+
+/// A definition's public features by name, and what it specializes, as written.
+#[derive(Default)]
+struct Definition {
+    features: BTreeSet<String>,
+    supertypes: Vec<String>,
+}
+
+/// Definitions by name, each with its features and its supertypes.
+type Bases = BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)>;
+
 #[derive(Default)]
 struct Package {
     names: BTreeSet<String>,
@@ -70,6 +116,7 @@ struct Package {
 
 struct Scanner {
     packages: BTreeMap<String, Package>,
+    definitions: BTreeMap<String, Definition>,
     plain_name: Regex,
 }
 
@@ -153,9 +200,56 @@ impl Scanner {
         names
     }
 
+    /// What a definition specializes: the names after `:>` or `specializes`.
+    fn supertypes(&self, words: &[String]) -> Vec<String> {
+        let sign = words.windows(2).position(|pair| pair[0] == ":" && pair[1] == ">").map(|at| at + 2);
+        let Some(mut at) = words.iter().position(|word| word == "specializes").map(|at| at + 1).or(sign) else {
+            return Vec::new();
+        };
+        let mut supertypes = Vec::new();
+        while self.is_name(words.get(at)) {
+            while words.get(at + 1).is_some_and(|word| word == "::") {
+                at += 2;
+            }
+            supertypes.push(unquote(&words[at]));
+            if words.get(at + 1).is_none_or(|word| word != ",") {
+                break;
+            }
+            at += 2;
+        }
+        supertypes
+    }
+
+    /// The definition `name` names in `package`: one there, or else the library's only
+    /// other one of that name.
+    fn definition(&self, package: &str, name: &str) -> Option<&String> {
+        let own = format!("{package}::{name}");
+        let elsewhere = format!("::{name}");
+        let mut others = self.definitions.keys().filter(|full| full.ends_with(&elsewhere));
+        self.definitions.get_key_value(&own).map(|(full, _)| full).or_else(|| others.next())
+    }
+
+    /// `BASES` and all they specialize, each with its features and supertypes.
+    fn bases(&self) -> std::result::Result<Bases, String> {
+        let mut found = BTreeMap::new();
+        let mut next: Vec<String> = BASES.iter().map(|name| name.to_string()).collect();
+        while let Some(full) = next.pop() {
+            if found.contains_key(&full) {
+                continue;
+            }
+            let definition = self.definitions.get(&full).ok_or(format!("the library has no {full}"))?;
+            let package = full.rsplit_once("::").map_or("", |(package, _)| package);
+            let named = definition.supertypes.iter().filter_map(|name| self.definition(package, name));
+            let supertypes: BTreeSet<String> = named.cloned().collect();
+            next.extend(supertypes.iter().cloned());
+            found.insert(full, (definition.features.clone(), supertypes));
+        }
+        Ok(found)
+    }
+
     fn scan(&mut self, tokens: &[String]) {
-        // The package each open brace belongs to, or None for any other body.
-        let mut stack: Vec<Option<String>> = Vec::new();
+        // What each open brace belongs to.
+        let mut stack: Vec<Body> = Vec::new();
         let mut i = 0;
         while i < tokens.len() {
             if tokens[i] == "}" {
@@ -170,9 +264,18 @@ impl Scanner {
             let words = &tokens[i..j];
             let owner: Option<String> = match stack.last() {
                 None => Some(String::new()),
-                Some(owner) => owner.clone(),
+                Some(Body::Package(owner)) => Some(owner.clone()),
+                Some(Body::Definition(owner)) => {
+                    let relates = |word: &String| RELATING.contains(&word.as_str()) || word == "private";
+                    if !words.iter().any(relates) && words.first().is_some_and(|w| !SKIPPED.contains(&w.as_str())) {
+                        let names = self.declared(words);
+                        self.definitions.entry(owner.clone()).or_default().features.extend(names);
+                    }
+                    None
+                }
+                Some(Body::Other) => None,
             };
-            let mut opened: Option<String> = None;
+            let mut opened = Body::Other;
             if let Some(owner) = owner
                 && !words.is_empty()
                 && !SKIPPED.contains(&words[0].as_str())
@@ -192,7 +295,7 @@ impl Scanner {
                         if !owner.is_empty() {
                             self.package(&owner).names.extend(names.into_iter().chain([name]));
                         }
-                        opened = Some(full);
+                        opened = Body::Package(full);
                     }
                 } else if !owner.is_empty()
                     && let Some(at) = has("import")
@@ -217,9 +320,20 @@ impl Scanner {
                         self.package(&owner).names.insert(name);
                     }
                 } else if !owner.is_empty() {
-                    for name in self.declared(words) {
-                        self.package(&owner).names.insert(name);
+                    let names = self.declared(words);
+                    if let Some(name) = names.last()
+                        && words.iter().any(|word| DEFINING.contains(&word.as_str()))
+                    {
+                        let full = format!("{owner}::{name}");
+                        let mut supertypes = self.supertypes(words);
+                        // A `constraint def` that names none is a `ConstraintCheck` still.
+                        if supertypes.is_empty() && words.iter().any(|word| word == "constraint") {
+                            supertypes.push("ConstraintCheck".to_string());
+                        }
+                        self.definitions.entry(full.clone()).or_default().supertypes = supertypes;
+                        opened = Body::Definition(full);
                     }
+                    self.package(&owner).names.extend(names);
                 }
             }
             if tokens.get(j).is_some_and(|t| t == "{") {
@@ -239,8 +353,11 @@ pub fn run() -> Result {
     let mut paths = Vec::new();
     files(Path::new(LIBRARY), &mut paths)?;
     paths.sort();
-    let mut scanner =
-        Scanner { packages: BTreeMap::new(), plain_name: Regex::new(r"^[A-Za-z_][A-Za-z0-9_]*$").unwrap() };
+    let mut scanner = Scanner {
+        packages: BTreeMap::new(),
+        definitions: BTreeMap::new(),
+        plain_name: Regex::new(r"^[A-Za-z_][A-Za-z0-9_]*$").unwrap(),
+    };
     for path in &paths {
         let bytes = std::fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
         scanner.scan(&tokens_of(&String::from_utf8_lossy(&bytes)));
@@ -259,6 +376,14 @@ pub fn run() -> Result {
             )
         })
         .collect();
+    let bases: Vec<String> = scanner
+        .bases()?
+        .iter()
+        .map(|(name, (features, supertypes))| {
+            let (features, supertypes) = (list(features), list(supertypes));
+            format!("    LibraryBase {{ name: {name:?}, features: {features}, supertypes: {supertypes} }},\n")
+        })
+        .collect();
     write(
         OUT,
         &format!(
@@ -272,8 +397,18 @@ pub fn run() -> Result {
              pub imports: &'static [&'static str],\n}}\n\
              \n\
              #[rustfmt::skip]\n\
-             pub const LIBRARY: &[LibraryPackage] = &[\n{}];\n",
-            entries.concat()
+             pub const LIBRARY: &[LibraryPackage] = &[\n{}];\n\
+             \n\
+             /// A definition every element of its kind specializes (§8.4), as each part does\n\
+             /// `Parts::Part`, or what one of those specializes: its name, the features it gives\n\
+             /// them, and its supertypes.\n\
+             pub struct LibraryBase {{\n    pub name: &'static str,\n    pub features: &'static [&'static str],\n    \
+             pub supertypes: &'static [&'static str],\n}}\n\
+             \n\
+             #[rustfmt::skip]\n\
+             pub const BASES: &[LibraryBase] = &[\n{}];\n",
+            entries.concat(),
+            bases.concat()
         ),
     )?;
     let names: usize = scanner.packages.values().map(|p| p.names.len()).sum();

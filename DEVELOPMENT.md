@@ -391,9 +391,10 @@ new version moves every diagram. Vulnerabilities are reported privately
   shows: look at them whenever rendering changes. `tests/views/` holds views
   that draw what no example does, committed and checked too.
 - **OMG's models**, EPL-2.0, are fetched, not committed; `tests/omg_models.rs`
-  counts how many load, now all 252. The standard library's names, generated
-  from them into `src/model/library.rs`, let `validator.rs` tell a library
-  name from a typo.
+  counts how many load, now all 252. The standard library's names, and the
+  features it gives each kind of element, such as a part's `ownedPorts`,
+  generated from them into `src/model/library.rs`, let `validator.rs` tell a
+  library name from a typo.
 - **OMG's pilot implementation**, also EPL-2.0, is fetched into `.pilot/` by
   `cargo xtask pilot-check` (Java 21), which checks every example, each block
   of LANGUAGE.md, each model in `tests/fixtures/`, each right shape in
@@ -575,6 +576,11 @@ Done:
 - [x] **Numbers that compute** (2026-12-28, cut down with Ola on 12-26): the
   library's units with `wrong-unit`, and whether each requirement is met, in
   the table and as `requirement-not-met`: [Parsing](#parsing).
+- [x] **Valid SysML v2 that ortho refused** (2027-01-01), found by checking the
+  52 projects on Sysand's public index: most ways to say what a flow carries,
+  a state's `do action` named from outside it, the library's features in a
+  chain, and `metadata m defined by M;`. Each was checked first against the
+  standard and OMG's pilot implementation.
 
 Next, in order (reordered with Ola on 2026-12-26, after feedback from
 users):

@@ -991,9 +991,7 @@ impl<'a> Parser<'a> {
             p.typings_and_relations(n)?;
             p.value_part(n)?;
             if p.eat("of") {
-                p.payload_name(n)?;
-                p.reference(n, P::Payload)?;
-                p.payload_rest(n)?;
+                p.child(n, P::Payload, Self::payload)?;
             }
             if p.eat("from") {
                 p.connector_ends(n)?;
@@ -1013,22 +1011,28 @@ impl<'a> Parser<'a> {
         self.child(n, P::Target, Self::connector_end)
     }
 
-    fn payload_name(&mut self, n: NodeId) -> R<()> {
-        if self.name_at(0) && self.at_n(1, ":") {
-            self.text(n, P::PayloadName, Self::name)?;
-            self.pos += 1;
+    /// What a flow or a message carries (`PayloadFeature`, §8.2.2.16): a feature
+    /// declared there, `hot : Water [1]` or `:> drinks`, or else a type alone, with its
+    /// multiplicity on either side of it.
+    fn payload(&mut self) -> R<NodeId> {
+        let n = self.node(T::PayloadFeature);
+        let declared = self.attempt(n, |p| {
+            p.identification(n)?;
+            p.relations_then_type(n, P::Type, true)?;
+            let specialized = |prop| matches!(prop, P::Type | P::Subsets | P::Redefines | P::References | P::Crosses);
+            if p.ast[n].fields.iter().any(|field| specialized(field.prop)) { Ok(()) } else { Err(Fail) }
+        });
+        if !declared {
+            if self.at("[") {
+                self.add(n, P::Multiplicities, Self::multiplicity)?;
+            }
+            self.reference(n, P::Type)?;
+            if self.at("[") {
+                self.add(n, P::Multiplicities, Self::multiplicity)?;
+            }
         }
-        Ok(())
-    }
-
-    fn payload_rest(&mut self, n: NodeId) -> R<()> {
-        if self.at("[") {
-            self.child(n, P::PayloadMultiplicity, Self::multiplicity)?;
-        }
-        if self.eat("=") {
-            self.child(n, P::PayloadValue, Self::expression)?;
-        }
-        Ok(())
+        self.value_part(n)?;
+        Ok(n)
     }
 
     /// `assert not satisfy`, or an `assert` of a constraint; `not` alone starts no element.
@@ -1099,9 +1103,7 @@ impl<'a> Parser<'a> {
             p.typings_and_relations(n)?;
             p.value_part(n)?;
             if p.eat("of") {
-                p.payload_name(n)?;
-                p.reference(n, P::Payload)?;
-                p.payload_rest(n)?;
+                p.child(n, P::Payload, Self::payload)?;
             }
             if p.eat("from") {
                 p.connector_ends(n)?;
@@ -1117,9 +1119,10 @@ impl<'a> Parser<'a> {
     fn metadata_usage(&mut self, n: NodeId) -> R<()> {
         self.ast[n].ty = T::MetadataUsage;
         self.pos += 1;
+        // The standard's text has `defined by` here (§7.27.2), its grammar `typed by`.
         self.attempt(n, |p| {
             p.identification(n)?;
-            if p.eat(":") {
+            if p.typing_keyword() {
                 return Ok(());
             }
             p.note(":");
