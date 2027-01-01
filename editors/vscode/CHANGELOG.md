@@ -2,6 +2,23 @@
 
 The extension has the version of the ortho it carries.
 
+## 1.2.1 (2027-01-01)
+
+- **New errors as you type:** a name that names nothing is reported wherever it
+  is written, such as a library name whose package is not imported, and the
+  error says what to import. A model that had no problems may show some, and is
+  not drawn until they are fixed.
+- **Valid SysML v2 that was refused** is read, such as a flow that carries a
+  feature, `flow of hot : Water :> drinks from a.water to b.water;`.
+- **Go to Definition, Find References and Rename** also reach the names in
+  values and expressions.
+- **Large models** are checked several times faster.
+- minimatch, which the extension carries, is updated past its known
+  vulnerabilities.
+
+It carries ortho 1.2.1. Run *Ortho: Add AI Instructions* again, so that agents
+know the new rules.
+
 ## 1.2.0 (2026-12-28)
 
 - **One click goes down a level** in the preview, where it took a
