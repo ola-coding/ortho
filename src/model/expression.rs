@@ -88,3 +88,65 @@ fn literal_as_written(value: &str) -> String {
     }
     format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
 }
+
+/// The names of `A::b.c`, each with whether a dot comes before it.
+pub fn split_chain(chain: &str) -> Vec<(bool, String)> {
+    let mut names = Vec::new();
+    for (i, feature) in chain.split('.').enumerate() {
+        for (j, name) in feature.split("::").enumerate() {
+            names.push((i > 0 && j == 0, name.to_string()));
+        }
+    }
+    names
+}
+
+/// The names a reference or a chain of them is written with: `tank.capacity`.
+pub fn chain_of(ast: &Ast, node: NodeId) -> Option<Vec<(bool, String)>> {
+    match ast[node].ty {
+        Type::FeatureReferenceExpression => Some(split_chain(ast.text(node, Prop::Name)?)),
+        Type::FeatureChainExpression => {
+            let source = ast.child(node, Prop::Source)?;
+            if ast.flag(source, Prop::Invocation) {
+                return None;
+            }
+            let mut chain = chain_of(ast, source)?;
+            chain.push((true, ast.text(node, Prop::Member)?.to_string()));
+            Some(chain)
+        }
+        _ => None,
+    }
+}
+
+/// The element an expression is written in, where its names are looked up.
+pub fn owner_of(ast: &Ast, node: NodeId) -> NodeId {
+    let mut owner = node;
+    while is_expression(ast[owner].ty)
+        && let Some(parent) = ast[owner].parent
+    {
+        owner = parent;
+    }
+    owner
+}
+
+pub fn is_expression(ty: Type) -> bool {
+    use Type::*;
+    matches!(
+        ty,
+        IfExpression
+            | OperatorExpression
+            | PrefixExpression
+            | ClassificationExpression
+            | ExtentExpression
+            | FeatureChainExpression
+            | MetadataAccessExpression
+            | CollectExpression
+            | SelectExpression
+            | InvocationOperation
+            | BracketExpression
+            | IndexExpression
+            | LiteralExpression
+            | ConstructorExpression
+            | FeatureReferenceExpression
+            | SequenceExpression
+    )
+}

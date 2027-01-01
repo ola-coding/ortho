@@ -44,7 +44,7 @@ pub enum Type {
     SatisfyUsage,
     BindingUsage,
     FlowUsage,
-    /// What a flow or a message carries, after `of`.
+    /// What a flow or a message carries, after `of`, or an `accept` accepts.
     PayloadFeature,
     MetadataUsage,
     Dependency,
@@ -90,6 +90,8 @@ pub enum Type {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Prop {
     About,
+    /// What an `accept` accepts.
+    Accepted,
     Action,
     Aliases,
     All,
@@ -154,7 +156,6 @@ pub enum Prop {
     Operator,
     Packages,
     Payload,
-    PayloadName,
     Performed,
     PortionKind,
     PrefixMetadata,

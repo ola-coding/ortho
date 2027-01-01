@@ -202,7 +202,7 @@ const CLOUD: &str = "
         part def Lambda;
         part def DynamoDB;
     }
-    package OrderSolution {
+    package OrderSolution { private import StandardViewDefinitions::*;
         private import Aws::*;
         part def OrderHandler :> Lambda;
         part def OrderTable :> DynamoDB, Lambda;

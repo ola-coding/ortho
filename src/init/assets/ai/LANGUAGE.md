@@ -97,10 +97,10 @@ package Hardware {
 A model declares its views (§7.26), and ortho draws each: a `view` typed by
 one of the standard view definitions, exposing what the diagram shows,
 written after the model, as OMG's models do. Its name is the diagram's
-heading, in single quotes unless it is a plain name. ortho matches the
-definition by name, but import `StandardViewDefinitions` for other tools. A
-view may also name how it is rendered (§7.26.2), such as the library's
-`render asTreeDiagram;` from `Views`, which ortho draws as a tree either way.
+heading, in single quotes unless it is a plain name. The definitions are the
+library's, so import `StandardViewDefinitions`. A view may also name how it is
+rendered (§7.26.2), such as the library's `render asTreeDiagram;` from
+`Views`, which ortho draws as a tree either way.
 
 ```sysml
 package Functions {
@@ -851,18 +851,21 @@ package SystemRequirements {
 ## Parsed, not drawn
 
 Every other definition and usage, from calculations to metadata, parses, but
-no view draws it, and what it names is kept as written rather
-than checked. So are values and expressions (KerML §8.2.5.8), `mass = 1500
-[kg]`, but for their [units](#the-standard-library) and a satisfied
-requirement's [constraints](#requirements).
+no view draws it. ortho checks the names in it, as everywhere, and in values
+and expressions (KerML §8.2.5.8), `mass = 1500 [kg]`; of these it works out
+only the [units](#the-standard-library) and a satisfied requirement's
+[constraints](#requirements).
 
 ## The standard library
 
-ortho does not load the standard library, so importing one of its packages
-imports nothing. It knows the library's names, though, so a model may name a
-library element, such as a part typed `SpatialItems::SpatialItem`, or a feature
-every part, port or action has from the library, as in `pump.ownedPorts`; a name
-the library does not have is an error.
+A model names what the library declares by its path,
+`ScalarValues::Real`, or by its name after importing its package, `private
+import ScalarValues::*;` (§7.5.3), and every part, port or action has features
+from it, as in `pump.ownedPorts`. ortho does not load the library but knows its
+names, so a name that neither the model nor an imported package has is an
+error, which says what to import where the library has it. What a library
+element has of its own, such as a feature of `SpatialItems::SpatialItem`, ortho
+mostly does not know, and passes over.
 
 It knows the library's units too, those of `SI` and `USCustomaryUnits`, and
 the dimension of each quantity of `ISQ`, so it reads `1.5 [kW]` as 1500 W
@@ -870,8 +873,8 @@ wherever an import makes `kW` visible. It warns of a unit of the wrong kind:
 a value of another dimension than its feature's type, or than the type of
 what the feature redefines or subsets, as `:>> limit` or `:> mass`; and a
 comparison, sum or difference of two dimensions. A number with no unit is of
-none. It warns too of a unit nothing names where it is written, such as `[l]`
-for `[L]`, or one whose package is not imported.
+none. A unit that nothing names, such as `[l]` for `[L]`, or whose package is
+not imported, is an error like any other unknown name.
 
 A unit made of others needs no name of its own, `5 [N*m]` or `90 [km/h]`. The
 library has few with a prefix, `kW` but no `kHz` or `ms`, so declare those you
@@ -904,7 +907,7 @@ does, and the JSON gives it as `"rule"`.
 | Code | Level | What it means | Standard's rule |
 |---|---|---|---|
 | `syntax` | error | The file does not parse as SysML v2. | |
-| `unresolved-name` | error | A name resolves to nothing. | |
+| `unresolved-name` | error | A name resolves to nothing where it is written (KerML §8.2.3.5), be it a type, a feature, a unit or a name in an expression. Often its package is [not imported](#the-standard-library). | |
 | `feature-through-owner` | error | A qualified name reaches a feature through its owner, `A::B::c`; start at a usage and continue with dots. | |
 | `part-type` | error | A part or actor is typed by something other than a part definition. | `validatePartUsagePartDefinition` |
 | `perform-target` | error | `perform` names something that is not an action. | `validatePerformActionUsageReference` |
@@ -928,7 +931,7 @@ does, and the JSON gives it as `"rule"`.
 | `unsatisfied-requirement` | warning | Nothing [satisfies](#requirements) a requirement. | |
 | `unverified-requirement` | warning | No verification case [verifies](VIEWS.md#requirements) a requirement. | |
 | `satisfier-not-subject` | warning | A part or module [satisfies](#requirements) a requirement whose subject it is not, such as one whose subject is the machine. | |
-| `wrong-unit` | warning | A value's [unit](#the-standard-library) is of another dimension than its type, `capacity : VolumeValue = 1.9 [kg]`, or a comparison, sum or difference has sides of two dimensions, or nothing names the unit, `1.9 [l]`. | |
+| `wrong-unit` | warning | A value's [unit](#the-standard-library) is of another dimension than its type, `capacity : VolumeValue = 1.9 [kg]`, or a comparison, sum or difference has sides of two dimensions. | |
 | `requirement-not-met` | warning | A `satisfy` gives a requirement values that do not meet its [constraints](#requirements). | |
 | `view-too-big` | note | A view is too big to read on landscape A4: [split it into levels](VIEWS.md#levels-and-layers). | |
 | `view-kind-not-drawn` | note | A view is of a kind ortho does not [draw](#views). | |

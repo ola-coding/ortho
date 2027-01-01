@@ -339,6 +339,31 @@ fn shows_finds_and_renames_a_name_across_the_files_of_the_model() {
 }
 
 #[test]
+fn renames_a_name_in_expressions_and_wherever_a_usage_refers_to_it() {
+    let folder = scratch("expressions");
+    let file = folder.join("model.sysml");
+    let text = "package P {
+    private import ScalarValues::*;
+    part def Tank { attribute volume : Real; }
+    part tank : Tank;
+    attribute half : Real = tank.volume / 2;
+    constraint full { tank.volume > 1.5 }
+    part def Small :> Tank { attribute :>> volume = 0.5; }
+}
+";
+    std::fs::write(&file, text).unwrap();
+    let (line, character) = find(text, "attribute volume", "volume");
+    let mut renamed = at(&file, line, character);
+    renamed["newName"] = json!("capacity");
+    let (sent, _) = session(&folder, &[open(&file, text), request(1, "textDocument/rename", renamed)]);
+    let changes = response(&sent, 1)["changes"].as_object().unwrap();
+    let edits = changes.values().flat_map(|edits| edits.as_array().unwrap());
+    let mut lines: Vec<u64> = edits.map(|edit| edit["range"]["start"]["line"].as_u64().unwrap()).collect();
+    lines.sort_unstable();
+    assert_eq!(lines, [2, 4, 5, 6]);
+}
+
+#[test]
 fn completes_the_definitions_features_members_and_keywords_that_may_come_next() {
     let folder = example("coffee-machine", "completion");
     let physical = folder.join("physical.sysml");

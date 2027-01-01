@@ -3,6 +3,7 @@ pub mod ast;
 mod grammar;
 mod lexer;
 pub use lexer::KEYWORDS;
+pub(crate) mod names;
 pub mod scope;
 pub(crate) mod validator;
 pub mod workspace;

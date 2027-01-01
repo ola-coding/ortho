@@ -133,7 +133,7 @@ fn refining(exposes: &[&str], refinements: &[&str]) -> (Vec<String>, DiagramGrap
             use case def Order;
             use case def Return;
         }}
-        package Functions {{
+        package Functions {{ private import StandardViewDefinitions::*;
             private import ModelingMetadata::*;
             action def HandleOrder {{ action pack; action ship; }}
             action def HandleReturn {{ action refund; }}

@@ -2,10 +2,10 @@
 //! is, and the names a name written there may be, as ortho resolves them: the
 //! definitions after `:`, the features after `.`, the members after `::`, and the
 //! elements in scope elsewhere.
-use super::is_name_char;
 use super::names::{Shown, declaration_extent, written_qualified_name};
 use super::protocol::position_of;
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
+use crate::parser::names::is_name_char;
 use crate::parser::scope::{Linker, Written};
 use crate::parser::workspace::Workspace;
 use crate::parser::written_name;
@@ -291,7 +291,7 @@ pub fn complete(sources: &[(PathBuf, String)], file: &Path, offset: usize) -> Va
     };
     let scope = scope_at(ast, &document.text, document.root, start);
     let roots: Vec<NodeId> = workspace.documents.iter().map(|document| document.root).collect();
-    let mut linker = Linker::new(ast, &roots);
+    let mut linker = Linker::after_linking(ast, &roots);
     let named: Vec<(NodeId, &str)> = roots
         .iter()
         .flat_map(|root| ast.with_all_contents(*root))

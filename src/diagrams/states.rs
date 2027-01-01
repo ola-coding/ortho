@@ -250,11 +250,12 @@ fn trigger_text(ast: &Ast, accept: NodeId) -> Option<String> {
         let value = ast.child(accept, Prop::TriggerValue).map(|value| expression_text(ast, value)).unwrap_or_default();
         return Some(format!("{kind} {value}"));
     }
-    let types: Vec<&str> = ast.texts(accept, Prop::Types).map(last_name).collect();
+    let accepted = ast.child(accept, Prop::Accepted)?;
+    let types: Vec<&str> = ast.texts(accepted, Prop::Type).chain(ast.texts(accepted, Prop::Types)).collect();
     if !types.is_empty() {
-        return Some(types.join(", "));
+        return Some(types.into_iter().map(last_name).collect::<Vec<_>>().join(", "));
     }
-    ast.text(accept, Prop::PayloadName).map(String::from)
+    ast.text(accepted, Prop::Name).map(String::from)
 }
 
 /// What a transition does: the action it performs, sends or names, or what it assigns.

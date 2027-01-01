@@ -14,6 +14,7 @@ use crate::diagrams::requirements::tabled_requirements;
 use crate::model::graph::effective_name;
 use crate::model::views::{DiagramKind, declared_views, diagram_kind, exposed_elements, view_file_name, view_heading};
 use crate::parser::ast::{NodeId, Prop, Value as Field};
+use crate::parser::names::{is_name_char, name_end};
 use crate::parser::workspace::{Severity, Workspace};
 use crate::pipeline::{relative_to_working_folder, render_views};
 use crate::render::theme::{LIGHT, Theme};
@@ -688,31 +689,6 @@ fn declaration(workspace: &Workspace, element: NodeId) -> Option<(&str, usize)> 
     let named = ast[element].fields.iter().rev().find(|field| matches!(field.prop, Prop::Name | Prop::ShortName));
     let offset = named.map_or(ast[element].offset, |field| field.offset);
     Some((&document.path, offset as usize))
-}
-
-fn is_name_char(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_'
-}
-
-/// The end of the name at `start`, plain or quoted, or of the one character there if
-/// it is not a name.
-fn name_end(text: &str, start: usize) -> usize {
-    let bytes = text.as_bytes();
-    let mut i = start;
-    if bytes.get(i) == Some(&b'\'') {
-        i += 1;
-        while i < bytes.len() && bytes[i] != b'\'' && bytes[i] != b'\n' {
-            i += if bytes[i] == b'\\' { 2 } else { 1 };
-        }
-        return (i + 1).min(bytes.len());
-    }
-    while i < bytes.len() && is_name_char(bytes[i]) {
-        i += 1;
-    }
-    if i == start && i < bytes.len() && bytes[i] != b'\n' && bytes[i] != b'\r' {
-        i += text[i..].chars().next().map_or(1, char::len_utf8);
-    }
-    i
 }
 
 /// The end of the reference written at `start`: names joined by `::` and `.`, as

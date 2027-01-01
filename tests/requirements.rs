@@ -142,7 +142,7 @@ fn warns_of_a_requirement_nothing_satisfies_once_the_model_has_a_solution_view()
 fn warns_of_a_requirement_without_an_id_or_with_the_id_of_another() {
     let workspace = build(&[(
         "model.sysml",
-        "package Spec {
+        "package Spec { private import StandardViewDefinitions::*;
             requirement <'REQ-001'> a;
             requirement b;
             requirement <'REQ-001'> c;
@@ -293,8 +293,10 @@ fn keeps_a_view_of_modules_an_implementation_view_when_a_requirement_is_allocate
 
 #[test]
 fn skips_a_grid_view_of_anything_but_requirements() {
-    let workspace =
-        build(&[("model.sysml", "package P { part def A; part a : A; view parts : GridView { expose a; } }")]);
+    let workspace = build(&[(
+        "model.sysml",
+        "package P { private import StandardViewDefinitions::*; part def A; part a : A; view parts : GridView { expose a; } }",
+    )]);
     let rendering = render_views(&workspace, &LIGHT, "diagrams").unwrap();
     assert!(rendering.rendered.is_empty());
     assert_eq!(rendering.skipped[0].reason, "A GridView exposes packages or requirements.");
@@ -313,7 +315,7 @@ fn reads_a_comment_body_as_paragraphs() {
 fn escapes_what_markdown_would_read_as_markup() {
     let workspace = build(&[(
         "my model.sysml",
-        "package P {
+        "package P { private import StandardViewDefinitions::*;
             requirement <'R_1'> 'pipe|and*star' { doc /* 1. Use <b>no</b> | markup. */ }
             view table : GridView { expose P::*; }
         }",
@@ -483,7 +485,7 @@ fn resolves_the_ends_of_a_derivation_and_checks_it_as_the_library_defines_it() {
                     end ::> brewTime;
                     end ::> dryRunCutoff;
                 }
-                connection { end ::> notChecked; end ::> elsewhere; }
+                connection { end ::> machine; end ::> machine; }
             }",
         ),
     ]);
@@ -531,7 +533,7 @@ fn checks_only_what_the_ends_name_in_a_derivation_typed_by_a_derivation_def() {
 fn sections_a_table_by_package_and_says_what_each_requirement_is_derived_from() {
     let workspace = build(&[(
         "spec/requirements.sysml",
-        "package SystemRequirements {
+        "package SystemRequirements { private import StandardViewDefinitions::*;
             doc /* What the machine shall do. */
             private import RequirementDerivation::*;
             requirement <'REQ-1'> 'Mains power' { doc /* The machine shall draw at most 1.5 kW. */ }
@@ -599,7 +601,7 @@ fn names_an_original_the_table_does_not_list_and_reads_roles_from_a_derivation_d
     // As OMG's RequirementDerivationExample has it: the def's ends carry the roles.
     let workspace = build(&[(
         "model.sysml",
-        "package P {
+        "package P { private import StandardViewDefinitions::*;
             private import RequirementDerivation::*;
             requirement def Req1;
             requirement def Req1_1;

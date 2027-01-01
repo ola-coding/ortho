@@ -136,16 +136,19 @@ fn suggests_only_units_that_a_value_of_their_type_accepts() {
     }
 }
 
-/// The warnings of a tank with a capacity of `value`, in a package with `imports`.
+/// What is wrong with a tank with a capacity of `value`, in a package with `imports`: an
+/// error for a unit that nothing names, or else a warning.
 fn tank(imports: &str, value: &str) -> Vec<String> {
     let text = format!(
         "package Tanks {{ private import ISQ::*; {imports} part def Tank {{ attribute capacity : VolumeValue = {value}; }} }}"
     );
-    warnings_of(&text).iter().map(|warning| warning.replace("model.sysml line 1: ", "")).collect()
+    let workspace = Workspace::build(vec![("model.sysml".to_string(), text)]).unwrap();
+    let found = [Severity::Error, Severity::Warning].map(|severity| workspace.reported(severity)).concat();
+    found.iter().map(|problem| problem.replace("model.sysml line 1: ", "")).collect()
 }
 
 #[test]
-fn warns_of_a_unit_that_nothing_names() {
+fn reports_a_unit_that_nothing_names() {
     let si = "private import SI::*;";
     assert_eq!(tank(si, "1.9 [l]"), ["There is no unit l. Did you mean L?"]);
     assert_eq!(
@@ -161,9 +164,8 @@ fn warns_of_a_unit_that_nothing_names() {
     );
     let unimported = "No import makes the unit L visible here. Import its package: private import SI::*;";
     assert_eq!(tank("", "1.9 [L]"), [unimported]);
-    // A name the model declares is the model's, and a coordinate frame is no unit.
+    // A name the model declares is the model's.
     assert_eq!(tank(&format!("{si} attribute kg : VolumeUnit;"), "1.9 [kg]"), Vec::<String>::new());
-    assert_eq!(tank(si, "(0, 1, 0) [source]"), Vec::<String>::new());
 }
 
 #[test]

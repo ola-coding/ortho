@@ -8,12 +8,12 @@
 //! type of the library, such as `VolumeValue`, a definition that specializes one, or
 //! the type of what it redefines or subsets, as `:>> limit` or `:> mass`. What cannot
 //! be known comes to nothing, and is never a problem.
-use crate::model::expression::{expression_text, name_as_written};
+use crate::model::expression::{chain_of, expression_text, is_expression, name_as_written, owner_of, split_chain};
 use crate::model::graph::effective_name;
 use crate::model::units::{Dimension, PREFIXES, QUANTITIES, QUANTITY_VALUE_TYPES, QuantityValueType, UNITS, Unit};
 use crate::parser::ast::{Ast, NodeId, Prop, Type};
+use crate::parser::names::names_library_element;
 use crate::parser::scope::{Linker, Written};
-use crate::parser::validator::names_library_element;
 use std::collections::{HashMap, HashSet};
 
 const NONE: Dimension = [0; 7];
@@ -102,7 +102,7 @@ impl<'a> Evaluator<'a> {
     pub fn new(ast: &'a Ast, roots: &'a [NodeId]) -> Evaluator<'a> {
         Evaluator {
             ast,
-            linker: Linker::new(ast, roots),
+            linker: Linker::after_linking(ast, roots),
             features: HashMap::new(),
             types: HashMap::new(),
             evaluating: HashSet::new(),
@@ -267,9 +267,6 @@ impl<'a> Evaluator<'a> {
             return self.declared_unit(unit);
         }
         if !names_library_element(self.ast, owner, &qualified) {
-            if measures_a_number(self.ast, node) {
-                self.wrong_units.insert(node, unknown_unit(&qualified));
-            }
             return None;
         }
         let last = names.last()?.1;
@@ -614,7 +611,7 @@ impl<'a> Evaluator<'a> {
 
 /// Whether brackets hold a unit for a plain number, `5 [ms]`. Others may hold a
 /// coordinate frame, `(0, 1, 0) [source]`, inherited from a library ortho does not load.
-fn measures_a_number(ast: &Ast, unit: NodeId) -> bool {
+pub(crate) fn measures_a_number(ast: &Ast, unit: NodeId) -> bool {
     let mut brackets = std::iter::successors(ast[unit].parent, |node| ast[*node].parent);
     let source =
         brackets.find(|node| ast[*node].ty == Type::BracketExpression).and_then(|b| ast.child(b, Prop::Source));
@@ -630,7 +627,7 @@ fn redefinition(ast: &Ast, node: NodeId, name: &str) -> Option<NodeId> {
 /// What is wrong with a unit that names nothing where it is written: no import brings
 /// it in; it is one written otherwise, `Nm` for `N⋅m`, `m3` for `m³` or `l` for `L`; it
 /// is a prefix and a unit the library does not put together; or nothing declares it.
-fn unknown_unit(name: &str) -> String {
+pub(crate) fn unknown_unit(name: &str) -> String {
     let last = name.rsplit("::").next().unwrap_or(name);
     let written = name_as_written(name);
     if let Some(unit) = UNITS.iter().find(|unit| unit.names.contains(&last)) {
@@ -772,68 +769,6 @@ fn such_as(unit_type: &str) -> String {
 /// Whether two sizes are the same but for rounding: `16 [g] == 0.016 [kg]`.
 fn same(x: f64, y: f64) -> bool {
     (x - y).abs() <= 1e-9 * x.abs().max(y.abs())
-}
-
-/// The names of `A::b.c`, each with whether a dot comes before it.
-fn split_chain(chain: &str) -> Vec<(bool, String)> {
-    let mut names = Vec::new();
-    for (i, feature) in chain.split('.').enumerate() {
-        for (j, name) in feature.split("::").enumerate() {
-            names.push((i > 0 && j == 0, name.to_string()));
-        }
-    }
-    names
-}
-
-/// The names a reference or a chain of them is written with: `tank.capacity`.
-fn chain_of(ast: &Ast, node: NodeId) -> Option<Vec<(bool, String)>> {
-    match ast[node].ty {
-        Type::FeatureReferenceExpression => Some(split_chain(ast.text(node, Prop::Name)?)),
-        Type::FeatureChainExpression => {
-            let source = ast.child(node, Prop::Source)?;
-            if ast.flag(source, Prop::Invocation) {
-                return None;
-            }
-            let mut chain = chain_of(ast, source)?;
-            chain.push((true, ast.text(node, Prop::Member)?.to_string()));
-            Some(chain)
-        }
-        _ => None,
-    }
-}
-
-/// The element an expression is written in, where its names are looked up.
-fn owner_of(ast: &Ast, node: NodeId) -> NodeId {
-    let mut owner = node;
-    while is_expression(ast[owner].ty)
-        && let Some(parent) = ast[owner].parent
-    {
-        owner = parent;
-    }
-    owner
-}
-
-fn is_expression(ty: Type) -> bool {
-    use Type::*;
-    matches!(
-        ty,
-        IfExpression
-            | OperatorExpression
-            | PrefixExpression
-            | ClassificationExpression
-            | ExtentExpression
-            | FeatureChainExpression
-            | MetadataAccessExpression
-            | CollectExpression
-            | SelectExpression
-            | InvocationOperation
-            | BracketExpression
-            | IndexExpression
-            | LiteralExpression
-            | ConstructorExpression
-            | FeatureReferenceExpression
-            | SequenceExpression
-    )
 }
 
 /// An expression whose parts it evaluates itself, so they are not evaluated on their own.
