@@ -52,3 +52,25 @@ fn warns_of_a_view_too_wide_to_read_and_only_of_that_one() {
     assert_eq!(warnings.len(), 1, "{warnings:?}");
     assert!(warnings[0].starts_with("'Broad functions' is too wide"), "{}", warnings[0]);
 }
+
+#[test]
+fn a_function_tree_of_seven_branches_is_set_tighter_to_fit_the_page_whole() {
+    let render = |branches: usize| {
+        let tree: String = (0..branches)
+            .map(|i| format!("action branch{i} {{ action showFreeRooms{i}; action receiveRoomCriteria{i}; }}\n"))
+            .collect();
+        let workspace = parse_ok(&format!(
+            "package Tree {{ private import StandardViewDefinitions::*;
+                action def Root {{ {tree} }}
+                view 'Logical view' : GeneralView {{ expose Root; }}
+            }}"
+        ));
+        let rendering = render_views(&workspace, &LIGHT, "diagrams").unwrap();
+        let view = &rendering.rendered[0];
+        (svg_size(&view.result.content).0, view.warning.clone())
+    };
+    let [five, six, seven] = [5, 6, 7].map(render);
+    let branch = six.0 - five.0;
+    assert!(page_warning("Roomy", six.0 + branch, 300.0).is_some(), "{} px does not try the rule", six.0 + branch);
+    assert_eq!(seven.1, None);
+}

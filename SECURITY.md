@@ -1,8 +1,7 @@
 # Security
 
-Report a vulnerability in private, not in a public issue: on the repository's
-**Security** tab, press **Report a vulnerability**, or follow
+Do not report a vulnerability in a public issue. Report it in private: open the
+**Security** tab of the repository and click **Report a vulnerability**, or go to
 <https://github.com/ola-coding/ortho/security/advisories/new>.
 
-Fixes go into the latest release of ortho and of its editor extensions; older
-releases get none.
+Only the latest release of ortho and of its extensions gets security corrections.

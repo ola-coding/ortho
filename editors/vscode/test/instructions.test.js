@@ -64,7 +64,16 @@ test('tells the agent to split a view too big for its page, never to drop elemen
   }
 });
 
-test('carries the language and the mistakes in the Copilot instructions, a heading level deeper', () => {
+// Copilot reads its instructions only beside a .sysml file, and a new model has none,
+// so the skill's description and AGENTS.md say it too.
+test('tells the agent to start a model with the user, one view at a time', () => {
+  for (const content of [skill, copilot]) assert.match(content, /\n## Start a model with the user\n/);
+  assert.match(DESCRIPTION, /help someone start a model from scratch/);
+  assert.match(byPath['AGENTS.md'], /To start one with the user, ask, draft and draw one view at a time/);
+});
+
+test('carries all the references in the Copilot instructions, a heading level deeper', () => {
+  assert.match(copilot, /\n## The six views\n/);
   assert.match(copilot, /\n## The SysML v2 that ortho reads\n/);
   assert.match(copilot, /\n### Logical view\n/);
   assert.match(copilot, /\n## Mistakes to avoid\n/);

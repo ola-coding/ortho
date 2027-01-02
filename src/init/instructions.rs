@@ -11,8 +11,8 @@ const SKILL: &str = "sysml-v2-ortho";
 
 /// When the skill is used: whenever an agent works on a model, or is asked for one.
 const DESCRIPTION: &str = "Write, change and review SysML v2 models, .sysml files, that ortho draws as architecture views, and check them with ortho. \
-Use whenever you create, edit or review a .sysml file, or are asked to model a system in SysML v2: \
-its use cases, requirements, functions, software, hardware or deployment.";
+Use whenever you create, edit or review a .sysml file, are asked to model a system in SysML v2, \
+its use cases, requirements, functions, software, hardware or deployment, or to help someone start a model from scratch.";
 
 /// Files that, when a project has one, already hold its agents' instructions. Zed
 /// reads the first of them it finds, so an AGENTS.md written beside a CLAUDE.md would
@@ -77,8 +77,9 @@ pub fn instruction_files(ai: &Sources) -> Vec<InstructionFile> {
         "---\nname: {SKILL}\ndescription: {DESCRIPTION}\n---\n\n# SysML v2 models that ortho draws\n\n{workflow}{WHERE}"
     );
     let copilot = format!(
-        "---\napplyTo: \"**/*.sysml\"\n---\n\n# SysML v2 models that ortho draws\n\n{}{WHERE}\n{}\n{}",
+        "---\napplyTo: \"**/*.sysml\"\n---\n\n# SysML v2 models that ortho draws\n\n{}{WHERE}\n{}\n{}\n{}",
         from_instructions(workflow),
+        nested(&from_instructions(body(ai.views))),
         nested(&from_instructions(body(ai.language))),
         nested(&from_instructions(body(ai.mistakes)))
     );
@@ -124,7 +125,9 @@ mod tests {
         assert!(files[0].content.contains("\n\nRead [L](LANGUAGE.md).\n\n## Where ortho is"));
         assert_eq!(files[1].content, ai.language);
         assert!(files[4].content.contains("Read [L](../../.claude/skills/sysml-v2-ortho/LANGUAGE.md)."));
-        assert!(files[4].content.contains("## L\nsee [V](../../.claude/skills/sysml-v2-ortho/VIEWS.md#x)\n## M"));
+        assert!(
+            files[4].content.contains("\n## V\n## L\nsee [V](../../.claude/skills/sysml-v2-ortho/VIEWS.md#x)\n## M")
+        );
         assert_eq!(files[5].content, "# A");
         assert!(files[5].unless_agent_file && !files[4].unless_agent_file);
     }

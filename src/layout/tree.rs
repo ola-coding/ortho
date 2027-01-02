@@ -1,11 +1,12 @@
 //! The logical view's layout: a work-breakdown chart, without ELK.
 use super::{LaidOutDiagram, LaidOutEdge, LaidOutNode, Point};
 use crate::model::graph::{DiagramGraph, EdgeKind, GraphEdge, GraphNode, USAGE_RADIUS, is_use_case_node};
+use crate::render::page::READABLE_WIDTH;
 use std::collections::{HashMap, HashSet};
 
 /// Clearance around the drawing; matches ELK's default root padding.
 const MARGIN: f64 = 12.0;
-/// Horizontal gap between sibling subtrees.
+/// Horizontal gap between trees, and between the use cases above them.
 const SIBLING_GAP: f64 = 28.0;
 /// Gap between a parent and the row of children below it; the bus runs at its middle.
 const LEVEL_GAP: f64 = 44.0;
@@ -13,10 +14,21 @@ const LEVEL_GAP: f64 = 44.0;
 const LIST_TOP_GAP: f64 = 14.0;
 /// Vertical gap between listed leaves.
 const LIST_GAP: f64 = 10.0;
-/// Distance of a list's spine from its parent's left edge.
-const SPINE_INSET: f64 = 18.0;
-/// Distance from the spine to a listed leaf's left edge.
-const BRANCH: f64 = 16.0;
+/// The widest trees that read on the page, less the frame around the diagram.
+const MAX_WIDTH: f64 = READABLE_WIDTH - 48.0;
+
+/// The distances across a tree.
+struct Spacing {
+    /// Gap between sibling subtrees.
+    sibling_gap: f64,
+    /// Distance of a list's spine from its parent's left edge.
+    spine_inset: f64,
+    /// Distance from the spine to a listed leaf's left edge.
+    branch: f64,
+}
+const ROOMY: Spacing = Spacing { sibling_gap: SIBLING_GAP, spine_inset: 18.0, branch: 16.0 };
+/// For trees too wide for the page: a tree of seven branches then mostly fits it whole.
+const TIGHT: Spacing = Spacing { sibling_gap: 12.0, spine_inset: 10.0, branch: 8.0 };
 
 #[derive(Clone, Copy)]
 struct Measure {
@@ -75,6 +87,7 @@ fn edge_along(edge: &GraphEdge, points: Vec<Point>) -> LaidOutEdge {
 }
 
 struct Tree<'a> {
+    spacing: Spacing,
     by_id: HashMap<&'a str, &'a GraphNode>,
     /// The boxes drawn closed: no leaves, though nothing is drawn under them.
     closed: &'a HashSet<String>,
@@ -106,7 +119,7 @@ impl<'a> Tree<'a> {
             }
             let leaves: Vec<&GraphNode> = list.iter().map(|k| self.node(k)).collect();
             let widest = leaves.iter().map(|l| l.width).fold(f64::NEG_INFINITY, f64::max);
-            let list_width = SPINE_INSET + BRANCH + widest;
+            let list_width = self.spacing.spine_inset + self.spacing.branch + widest;
             let list_height = leaves.iter().fold(0.0, |sum, l| sum + l.height) + LIST_GAP * (leaves.len() as f64 - 1.0);
             Measure {
                 width: node.width.max(list_width),
@@ -117,7 +130,8 @@ impl<'a> Tree<'a> {
             }
         } else {
             let row: Vec<Measure> = list.iter().map(|k| self.measure(k)).collect();
-            let row_width = row.iter().fold(0.0, |sum, r| sum + r.width) + SIBLING_GAP * (row.len() as f64 - 1.0);
+            let row_width =
+                row.iter().fold(0.0, |sum, r| sum + r.width) + self.spacing.sibling_gap * (row.len() as f64 - 1.0);
             let first = self.node(list[0]);
             let last = self.node(list[list.len() - 1]);
             let first_centre = row[0].box_left + first.width / 2.0;
@@ -129,7 +143,7 @@ impl<'a> Tree<'a> {
             // the parent stays over the middle of the row.
             let stem_at = if row.len() % 2 == 1 {
                 let middle = (row.len() - 1) / 2;
-                row[..middle].iter().fold(0.0, |sum, r| sum + r.width + SIBLING_GAP)
+                row[..middle].iter().fold(0.0, |sum, r| sum + r.width + self.spacing.sibling_gap)
                     + row[middle].box_left
                     + self.node(list[middle]).width / 2.0
             } else {
@@ -173,17 +187,17 @@ impl<'a> Tree<'a> {
         let bottom = top + node.height;
         let list: Vec<&'a str> = self.kids(id).to_vec();
         if m.listed {
-            let spine_x = x + SPINE_INSET;
+            let spine_x = x + self.spacing.spine_inset;
             let mut y = bottom + LIST_TOP_GAP;
             let mut branches = Vec::with_capacity(list.len());
             for leaf_id in list {
                 let leaf = self.node(leaf_id);
-                self.place(leaf_id, spine_x + BRANCH, y);
+                self.place(leaf_id, spine_x + self.spacing.branch, y);
                 let middle = y + leaf.height / 2.0;
                 let points = vec![
                     Point { x: spine_x, y: bottom },
                     Point { x: spine_x, y: middle },
-                    Point { x: spine_x + BRANCH, y: middle },
+                    Point { x: spine_x + self.spacing.branch, y: middle },
                 ];
                 branches.push((leaf_id, points));
                 y += leaf.height + LIST_GAP;
@@ -201,7 +215,7 @@ impl<'a> Tree<'a> {
             let mut child_left = left + m.row_left;
             for child_id in &list {
                 lefts.push(child_left);
-                child_left += self.measures[child_id].width + SIBLING_GAP;
+                child_left += self.measures[child_id].width + self.spacing.sibling_gap;
             }
             let centre_of =
                 |tree: &Self, i: usize| lefts[i] + tree.measures[list[i]].box_left + tree.node(list[i]).width / 2.0;
@@ -236,7 +250,7 @@ impl<'a> Tree<'a> {
 /// single stem dropping to a bus that feeds every child. The parent stands over its
 /// middle child when the row has one, and over the middle of the row when it does
 /// not. Listing the lowest level is what keeps a broad tree page-shaped: a row
-/// holding every leaf is a strip.
+/// holding every leaf is a strip. Trees still too wide for the page are set tighter.
 ///
 /// A use case the view exposes stands in a row above the trees, over the functions
 /// that depend on it, as OMG's course draws a dependency used for traceability: the
@@ -257,6 +271,7 @@ pub fn layout_closed_tree(graph: &DiagramGraph, closed: &HashSet<String>) -> Lai
     let by_id: HashMap<&str, &GraphNode> = graph.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
     let use_cases: Vec<&GraphNode> = graph.nodes.iter().filter(|n| is_use_case_node(&n.keyword)).collect();
     let mut tree = Tree {
+        spacing: ROOMY,
         closed,
         by_id,
         children: HashMap::new(),
@@ -303,10 +318,17 @@ pub fn layout_closed_tree(graph: &DiagramGraph, closed: &HashSet<String>) -> Lai
         .collect();
     let use_case_height = use_cases.iter().map(|u| u.height).fold(0.0, f64::max);
     let trees_top = MARGIN + if use_cases.is_empty() { 0.0 } else { use_case_height + LEVEL_GAP };
+    let width: f64 = roots.iter().map(|root| tree.measure(root).width + SIBLING_GAP * 2.0).sum();
+    if width - SIBLING_GAP * 2.0 + MARGIN * 2.0 > MAX_WIDTH {
+        tree.spacing = TIGHT;
+        for root in &roots {
+            tree.measure(root);
+        }
+    }
     let mut left = MARGIN;
     let mut height: f64 = 0.0;
     for root in &roots {
-        let m = tree.measure(root);
+        let m = tree.measures[root];
         tree.place(root, left, trees_top);
         left += m.width + SIBLING_GAP * 2.0;
         height = height.max(m.height);
