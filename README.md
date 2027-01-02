@@ -5,12 +5,10 @@
   </picture>
 </h1>
 
-**Architecture diagrams from SysML v2 text.** Write your model in the SysML v2
-textual notation, commit it next to your code, and `ortho` draws six
-architectural views of it as SVG, in SysML v2's own graphical notation, and
-writes its requirements as a specification in Markdown. Just as a technical
-drawing shows one object through several standard views, so the diagrams show
-one model.
+**Architecture diagrams from SysML v2 text.** Write your model in the textual
+notation of SysML v2, and keep it beside your code. `ortho` draws six views of it
+as SVG, in the graphical notation of SysML v2, and writes its requirements as a
+Markdown table.
 
 <p align="center">
   <img src="examples/coffee-machine/diagrams/physical-view-coffee-machine.svg"
@@ -20,27 +18,21 @@ one model.
 
 ## Why ortho
 
-- **The model is the source.** Every view is drawn from the text, so a
-  diagram cannot drift from the model, and a review shows the change to both.
-- **Standard SysML v2, in and out.** ortho reads OMG SysML v2.0's textual
-  notation, loading all 252 of OMG's models, and draws in its graphical
-  notation (§8.2.3), so another SysML v2 tool reads the same model.
-- **Requirements checked against the design.** A table says who is
-  responsible for each and whether the model's own numbers meet it: *met,
-  1.9 L ≥ 1.5 L*. Requirements kept in DOORS, Polarion or Excel can be
-  imported.
-- **Written by agents, reviewed by people.** `ortho init` tells an agent the
-  SysML v2 ortho reads and has it check its work; people review the text, the
-  diagrams, or the model as a website.
-- **One program.** No modelling tool, licence server, Java or network calls:
-  the same model gives the same SVG on a laptop and in CI.
-- **Big models, [level by level](VIEWS.md#levels-and-layers),** each view
-  sized for landscape A4, with a dark theme for slides.
+- **The model is the source.** ortho draws each view from the text. Thus, a
+  diagram always agrees with the model.
+- **Standard SysML v2.** ortho reads the notation of OMG SysML v2.0, and loads all
+  252 models from OMG. Other SysML v2 tools can read the same model.
+- **Requirements against the design.** A table shows who is responsible for each
+  requirement, and if the values in the model meet it: *met, 1.9 L ≥ 1.5 L*.
+- **Agents write, people review.** `ortho init` teaches an AI agent to write a
+  model with you and to check its work.
+- **One program.** There is no modeling tool, license server, Java or network call.
+  The same model always gives the same SVG.
 
 ## The six views
 
-The [coffee machine example](examples/coffee-machine/), one model in six
-views. Click a diagram to see it full size.
+These are the views of the [coffee machine example](examples/coffee-machine/).
+Click a diagram to see its full size.
 
 <table>
   <tr>
@@ -63,22 +55,21 @@ views. Click a diagram to see it full size.
   </tr>
 </table>
 
-The requirements are written rather than drawn, as a
-[specification in Markdown](examples/coffee-machine/diagrams/requirements-coffee-machine.md).
-A model needs only the views it wants: [VIEWS.md](VIEWS.md) says what each
-is for, and [LANGUAGE.md](LANGUAGE.md) what to write.
+The [requirements](examples/coffee-machine/diagrams/requirements-coffee-machine.md)
+are a table. All views are optional. [VIEWS.md](VIEWS.md) tells you what belongs in
+each view, and [LANGUAGE.md](LANGUAGE.md) what to write.
 
 ## Install
 
-In VS Code, install
-[Ortho for SysML v2](https://marketplace.visualstudio.com/items?itemName=ola-coding.ortho)
-from the Marketplace; in Cursor or VSCodium, from
-[Open VSX](https://open-vsx.org/extension/ola-coding/ortho). It carries
-ortho, so there is nothing else to install.
+**In VS Code,** install
+[Ortho for SysML v2](https://marketplace.visualstudio.com/items?itemName=ola-coding.ortho).
+**In Cursor or VSCodium,** install it from
+[Open VSX](https://open-vsx.org/extension/ola-coding/ortho). The extension contains
+ortho.
 
-Otherwise, download ortho for your system from the
-[latest release](https://github.com/ola-coding/ortho/releases/latest), unpack
-it and put `ortho` (`ortho.exe` on Windows) in a folder on your `PATH`:
+**For the command line,** download ortho from the
+[latest release](https://github.com/ola-coding/ortho/releases/latest). Put the
+program in a folder on your `PATH`.
 
 | System               | File                                      |
 | -------------------- | ----------------------------------------- |
@@ -88,10 +79,9 @@ it and put `ortho` (`ortho.exe` on Windows) in a folder on your `PATH`:
 | Linux, x86-64        | `ortho-x86_64-unknown-linux-musl.tar.gz`  |
 | Linux, ARM           | `ortho-aarch64-unknown-linux-musl.tar.gz` |
 
-macOS refuses to open a file downloaded with a browser until
-`xattr -d com.apple.quarantine ortho` lifts the quarantine. With
-[Rust](https://rustup.rs) installed, `cargo install ortho` builds it from
-[crates.io](https://crates.io/crates/ortho).
+On macOS, run `xattr -d com.apple.quarantine ortho` before you start a program that
+you downloaded with a browser. If you have [Rust](https://rustup.rs), you can run
+`cargo install ortho` instead.
 
 ## Your first diagram
 
@@ -122,14 +112,14 @@ package Functions {
 }
 ```
 
-The `view` is the diagram: its name is the heading, and it shows what it
-exposes. Render it:
+Draw it, and open `diagrams/logical-view-coffee-machine.svg` in a browser:
 
 ```sh
 ortho render logical.sysml -o diagrams
 ```
 
-and open `diagrams/logical-view-coffee-machine.svg` in a browser.
+To make a model with an AI agent, run `ortho init` in your project. Then tell the
+agent: *help me start a model*.
 
 ## Commands
 
@@ -142,46 +132,33 @@ ortho import <file> -o <folder>
 ortho lsp
 ```
 
-The models are `.sysml` files and folders, read as one model.
+`<models>` are `.sysml` files and folders. ortho reads them as one model. For all
+options, run `ortho <command> --help`.
 
-- **`render`** writes each view the model declares as an SVG named after it:
-  `view 'Logical view'` writes `logical-view.svg`, and
-  `view <logical> 'Logical view'` writes `logical.svg`. A table of
-  requirements is written as Markdown. `--watch` renders on every save.
-- **`check`** writes nothing and prints every problem with its file, line
-  and [code](LANGUAGE.md#problem-codes), such as two views that disagree, a
-  unit of the wrong kind or a requirement the numbers do not meet. It exits 1 on an error or a
-  warning, 2 when the files cannot be read, and 0 otherwise. `--format json`
-  is for agents, `--format github` for the lines of a pull request.
-- **`site`** writes the model as one web page, `index.html`, to click
-  through as in the editor preview, which any web server can serve or a
-  browser open from disk. With `--source`, a box opens the line that declares
-  it at `<url>/<file>#L<line>`, the file named from the folder ortho runs in,
-  and a link can name a view: `index.html#logical-view.svg`.
-- **`init`** writes instructions for Claude Code, GitHub Copilot and other
-  agents into a folder; `--example` copies an example model too.
-- **`import`** reads requirements that DOORS, Polarion or another tool
-  exported as ReqIF, a `.reqif` or `.reqifz`, or that an Excel sheet or a CSV
-  file lists under a header row such as *ID*, *Requirement*, *Status*, and
-  writes them once as SysML v2, the source from then on: `requirements.sysml`,
-  a package for each specification, sheet and heading and each requirement
-  with its ID, title and text, and `verification.sysml` for its test cases
-  and planned methods. It writes over nothing, and says what SysML v2 has no
-  place for.
-- **`lsp`** is a language server for Zed, Neovim, Helix, Emacs or any editor
-  that speaks LSP: problems as you type, the editor basics, and a live
-  preview in the browser.
+- **`render`** writes each view as an SVG file, and a table of requirements as a
+  Markdown file. The name of the file comes from the view: `view 'Logical view'`
+  gives `logical-view.svg`, and `view <logical> 'Logical view'` gives `logical.svg`.
+  With `--watch`, it writes them again when you save.
+- **`check`** writes no files. It shows each problem with its file, line and
+  [code](LANGUAGE.md#problem-codes). The exit code is 0 for no errors or warnings, 1
+  for errors or warnings, and 2 if it cannot read the files.
+- **`site`** writes the model as one web page, `index.html`. With `--source`, a click
+  on a box opens `<url>/<file>#L<line>`. A link can open one view:
+  `index.html#logical-view.svg`.
+- **`init`** writes instructions for Claude Code, GitHub Copilot and other agents.
+  With `--example`, it also copies an example.
+- **`import`** reads requirements from ReqIF (DOORS, Polarion and other tools), Excel
+  or CSV, and writes them as SysML v2. Do this one time. Then the model is the
+  source. It does not write over files, and it tells you what it did not import.
+- **`lsp`** is a language server with a live preview, for Zed, Neovim, Helix, Emacs
+  and other editors.
 
-`render`, `site`, `init`, `import` and `lsp` exit 0 when they succeed and 1
-when they fail. `ortho <command> --help` gives every option.
+The exit code of the other commands is 0 if they are successful, and 1 if not.
 
 ## In CI
 
-Commit the models and the diagrams ortho writes from them, so a pull
-request shows each view it changes, before and after, under *Files changed*.
-This workflow checks the model, fails if a diagram is out of date, since
-rendering is deterministic, and on `main` publishes the model as a website
-with GitHub Pages:
+Commit the model and its diagrams. A pull request then shows each changed view. This
+workflow checks the model and its diagrams, and publishes the model as a website:
 
 ```yaml
 name: Model
@@ -226,48 +203,38 @@ jobs:
         uses: actions/deploy-pages@v5
 ```
 
-Paths from the repository's root, as here, let `--format github` put each
-problem on its line in a pull request, and the site name the model's files
-at the commit it was built from. The run gives the server's address, so this
-works on github.com and GitHub Enterprise Cloud alike, GHE.com included: set
-Settings → Pages → Source to *GitHub Actions*. On Enterprise Cloud the site
-can be private, seen only by those who can read the repository, and on
-GHE.com it must be; where Pages is not allowed, upload `site` with
-`actions/upload-artifact` for readers to download. A new release may redraw
-a diagram, so pin the version, `releases/download/v1.2.1/`.
+- Run ortho from the root of the repository. Then `--format github` can show each
+  problem on its line.
+- In the settings of the repository, set Pages → Source to *GitHub Actions*. This is
+  the same on github.com and on GHE.com, where the site is private.
+- If you cannot use Pages, upload `site` with `actions/upload-artifact`.
+- A new release can change a diagram. To prevent this, use one version:
+  `releases/download/v1.2.1/`.
 
 ## Examples
 
-Three complete models, their views and requirements in `diagrams/`:
+| Model | Website | What it shows |
+|---|---|---|
+| [Coffee machine](examples/coffee-machine/) | [open](https://ola-coding.github.io/ortho/coffee-machine/) | a product with four subsystems. Start here. |
+| [Survey drone](examples/survey-drone/) | [open](https://ola-coding.github.io/ortho/survey-drone/) | a large product, from the flight controller to the cloud |
+| [Web shop](examples/web-shop/) | [open](https://ola-coding.github.io/ortho/web-shop/) | software on AWS, with four of the six views |
 
-- [coffee-machine](examples/coffee-machine/): a bean-to-cup coffee machine in
-  four subsystems, the best place to start reading.
-- [survey-drone](examples/survey-drone/): an autonomous drone that maps a
-  ground area, from planning the mission to a layered 3D map, with hardware
-  from a flight controller to the cloud.
-- [web-shop](examples/web-shop/): an online shop on AWS, software only, so
-  four of the six views.
-
-Each is also a website to click through, written by `ortho site` on every
-change: the [coffee machine](https://ola-coding.github.io/ortho/coffee-machine/),
-the [survey drone](https://ola-coding.github.io/ortho/survey-drone/) and the
-[web shop](https://ola-coding.github.io/ortho/web-shop/). The
-[pitch deck](https://ola-coding.github.io/ortho/) shows every view of the
-first two beside the model source.
+The [pitch deck](https://ola-coding.github.io/ortho/) shows the views beside the
+model text.
 
 ## Limits
 
-- **Six views, not every SysML v2 diagram.** Calculations and the rest of
-  SysML v2 load, but no view draws them
-  ([LANGUAGE.md](LANGUAGE.md#parsed-not-drawn)).
-- **Arithmetic, not analysis.** ortho knows the standard library's names,
-  units and quantities, but does not load it. It works out values and
-  constraints made of numbers, units and attributes, not calculations,
-  functions or simulations.
+- ortho draws six views, not all SysML v2 diagrams. It loads the other elements, but
+  [does not draw them](LANGUAGE.md#parsed-not-drawn).
+- ortho calculates values and constraints that contain numbers, units and attributes.
+  It does not do calculations with functions, or simulations.
 
-[STABILITY.md](STABILITY.md) says what stays the same from release to
-release, [DEVELOPMENT.md](DEVELOPMENT.md) how ortho works inside and what
-comes next, and issues are welcome.
+## More
+
+- [STABILITY.md](STABILITY.md): what stays the same in new releases
+- [SECURITY.md](SECURITY.md): how to report a vulnerability
+- [DEVELOPMENT.md](DEVELOPMENT.md): how ortho works, and what comes next
+- [Issues](https://github.com/ola-coding/ortho/issues): questions and problems
 
 ## License
 

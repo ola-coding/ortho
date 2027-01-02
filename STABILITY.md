@@ -1,63 +1,44 @@
-# What stays stable
+# What stays the same
 
-From 1.0, ortho follows [semantic versioning](https://semver.org/): what this
-page lists as stable changes only in a new major version, 2.0. A minor
-release, 1.1, adds; a patch release, 1.0.1, fixes. Every change a user
-could notice is in the release notes.
+ortho uses [semantic versioning](https://semver.org/). The items below change only
+in version 2.0. A minor release (1.1) adds functions. A patch release (1.0.1)
+corrects mistakes. The release notes tell about all changes.
 
 ## Stable
 
-- **The commands, their options and exit codes,** as the README's
-  [Commands](README.md#commands) lists them. A 1.x release may add a
-  command, an option or a value, such as a theme, but renames or removes
-  none.
-- **The names of the files `render` writes,** by the rule in
-  [Commands](README.md#commands), so a folder of diagrams committed beside
-  the model keeps its names and links.
-- **The page `site` writes:** `index.html`, a link to a view by the name of
-  its file, `index.html#logical-view.svg`, and a line opened at
-  `<url>/<file>#L<line>`, so a link to the site, and a workflow that
-  publishes it, keep working.
-- **The SysML v2 that [LANGUAGE.md](LANGUAGE.md) describes.** A model that
-  ortho 1.0 reads with no errors is read with no errors by every 1.x, and
-  draws the same views. The one exception is the standard: where ortho failed
-  to report what SysML v2 forbids, any release may start reporting it as an
-  error, since the model was never valid SysML v2.
-- **Problems and their codes.** A problem is a line of its own,
-  `<file> line <n>: <message>`, which editors and scripts read; `check` puts
-  its level before it and its [code](LANGUAGE.md#problem-codes) after it. A
-  code keeps its meaning and its level, and is never reused. A minor release
-  may add codes, warnings among them, so a model that passed `check` may fail
-  it after an upgrade; each new code is named in the release notes, and a
-  patch release adds no warning. The JSON of `--format json` keeps
-  `"format": 1` and its fields through 1.x; a new field may appear beside
-  them.
-- **`ortho lsp` speaks the Language Server Protocol** over stdin and stdout,
-  so an editor set up to start it keeps working.
+- **Commands, options and exit codes,** as in [Commands](README.md#commands). A 1.x
+  release can add to them, but does not remove or rename them.
+- **The names of the files** that `render` writes.
+- **The links of a website** from `site`: `index.html#logical-view.svg` to a view, and
+  `<url>/<file>#L<line>` to a line.
+- **The SysML v2 in [LANGUAGE.md](LANGUAGE.md).** If ortho 1.0 reads a model without
+  errors, all 1.x releases do, and draw the same views. There is one exception: a
+  release can start to report something that SysML v2 does not permit.
+- **Problem codes.** A [code](LANGUAGE.md#problem-codes) keeps its meaning and its
+  level. A minor release can add warnings, so a model can fail `check` after an
+  upgrade. A patch release does not add warnings.
+- **The format of a problem:** `<file> line <n>: <message>`. `check` puts the level
+  before it and the code after it.
+- **The JSON of `check`.** It keeps `"format": 1` and its fields. A release can add
+  fields.
+- **`ortho lsp`** uses the Language Server Protocol on stdin and stdout.
 
 ## Not stable
 
-These may change in any release, and the release notes say when they do.
+These can change in all releases:
 
-- **How a view looks:** layout, sizes, colours and the words inside an SVG or
-  a requirements table, and how the page `site` writes looks and is moved
-  around in. So [pin the version](README.md#in-ci) in CI.
-- **The wording of a message.** Act on a problem's code, not on its text.
-- **Everything `render`, `site` and `import` print but the problems,** such
-  as their `Wrote …` lines.
-- **The model `ortho import` writes** from a ReqIF file or a sheet, which is
-  the source from then on.
-- **The AI instructions and examples `ortho init` writes.** `--force` brings
-  them up to date.
-- **The editor extensions** and the live preview, each released with the
-  ortho it runs.
-- **The Rust library** the binary is built from, published only so that
-  `cargo install ortho` works.
-- **The systems ortho is built for,** and the Rust version it needs.
+- how a diagram, a table or the website looks. Thus, [use one
+  version](README.md#in-ci) in CI.
+- the text of a message. Use the code instead.
+- all other output of `render`, `site` and `import`
+- the model that `import` writes
+- the instructions and examples that `init` writes. `ortho init --force` updates
+  them.
+- the editor extensions and the live preview
+- the Rust library, which is only for `cargo install ortho`
+- the systems that ortho is built for, and the necessary Rust version
 
 ## Support
 
-Fixes, security fixes too, go into the latest release only
-([SECURITY.md](SECURITY.md)). A model that 1.0 reads with no errors, and the
-latest 1.x does not, is a bug: an
-[issue](https://github.com/ola-coding/ortho/issues) is welcome.
+Only the latest release gets corrections. If a model has no errors in 1.0, but has
+errors in the latest 1.x, [tell us](https://github.com/ola-coding/ortho/issues).

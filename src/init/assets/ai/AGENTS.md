@@ -2,6 +2,8 @@
 
 # SysML v2 models
 
-The `.sysml` files in this project are SysML v2 models that ortho draws as architecture views. Before you write, change or review one, read `.claude/skills/sysml-v2-ortho/SKILL.md` and the files beside it, and follow them.
+The `.sysml` files in this project are SysML v2 models that ortho draws as architecture views. Before you write, change or review one, read `.claude/skills/sysml-v2-ortho/SKILL.md` and the files beside it, and obey them.
 
-In short: write only the SysML v2 that `LANGUAGE.md` there describes, check the model's folder after every change with `ortho check <model folder>`, and fix every error and warning at its cause. Never delete the line a problem points at, and never drop model elements to make a view fit its page: split it into levels instead.
+- To start one with the user, ask, draft and draw one view at a time. Do not write the full model at once.
+- After each change, run `ortho check <model folder>`. Correct the cause of each error and warning. Do not delete the line that has the problem.
+- If a view is too big for its page, divide it into levels. Never drop elements to make it fit.

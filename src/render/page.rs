@@ -13,6 +13,8 @@ const MM_PER_PX: f64 = 25.4 / 96.0;
 const NAME_POINTS: f64 = 9.0;
 /// The smallest a name may print and still be read.
 pub const MIN_NAME_POINTS: f64 = 6.0;
+/// The widest a diagram may be and still be read on the page.
+pub const READABLE_WIDTH: f64 = PAGE_WIDTH * NAME_POINTS / MIN_NAME_POINTS;
 
 /// The scale a diagram of this size is printed at to fit the page; diagrams that
 /// fit are printed at their own size, never enlarged.

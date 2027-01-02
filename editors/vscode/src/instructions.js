@@ -16,8 +16,8 @@ const SKILL_FOLDER = `.claude/skills/${SKILL}`;
 /** When the skill is used: whenever an agent works on a model, or is asked for one. */
 const DESCRIPTION =
   'Write, change and review SysML v2 models, .sysml files, that ortho draws as architecture views, and check them with ortho. ' +
-  'Use whenever you create, edit or review a .sysml file, or are asked to model a system in SysML v2: ' +
-  'its use cases, requirements, functions, software, hardware or deployment.';
+  'Use whenever you create, edit or review a .sysml file, are asked to model a system in SysML v2, ' +
+  'its use cases, requirements, functions, software, hardware or deployment, or to help someone start a model from scratch.';
 
 /** The reference files the skill carries beside it, by name. */
 const REFERENCES = ['LANGUAGE.md', 'VIEWS.md', 'MISTAKES.md'];
@@ -51,8 +51,8 @@ function body(text) {
 }
 
 /**
- * The language reference, a level deeper, to follow the instructions in one file:
- * its title becomes a section. A heading inside a code block is SysML, and stays.
+ * A reference, a level deeper, to follow the instructions in one file: its title
+ * becomes a section. A heading inside a code block is SysML, and stays.
  * @param {string} text
  */
 function nested(text) {
@@ -98,6 +98,7 @@ applyTo: "**/*.sysml"
 # SysML v2 models that ortho draws
 
 ${fromInstructions(workflow)}${EDITOR}
+${nested(fromInstructions(body(ai.VIEWS)))}
 ${nested(fromInstructions(body(ai.LANGUAGE)))}
 ${nested(fromInstructions(body(ai.MISTAKES)))}`;
   return [
